@@ -1,98 +1,46 @@
-<div align="center">
+# Nexus Launcher — Engine Base
 
-# 💜 Nexus Launcher
+> **Status: engine foundation / interface intentionally removed.** The old MojoLauncher launcher screens have been removed. The new Nexus Launcher interface has **not** been created yet.
 
-<img src="./app_mojo/src/main/assets/nexus-logo.webp" width="150" alt="Logo Nexus Launcher">
+This repository currently retains the Android Minecraft execution foundation derived from MojoLauncher. It is not yet a usable end-user launcher build.
 
-**Seu Minecraft, do seu jeito.**
+## Preserved engine and runtime systems
 
-Launcher de Minecraft: Java Edition para Android — em desenvolvimento ativo.
+- Java runtime discovery, extraction and JVM startup helpers.
+- Minecraft version metadata, asset and library download/verification tasks.
+- Native runtime loading and JNI integration.
+- GLFW, SDL, AWT bridge and native launcher components.
+- Rendering backends and renderer selection infrastructure.
+- Game process/service lifecycle and the in-game rendering/input path.
+- Touch, keyboard, mouse and gamepad input infrastructure.
+- Authentication providers and account data models.
+- Instance/version data and mod-loader installation backends.
+- Bundled engine components, security patches, certificates and required assets.
 
-</div>
+## Removed from the old launcher
 
----
+- Main launcher Activity implementation and old home screen.
+- Legacy launcher fragments for home, account selection, login, settings, version/mod browsing and installer screens.
+- Old launcher preference-screen fragments and their preference XML layouts.
+- Main launcher and fragment XML layouts.
 
-## 🚧 Estado do projeto
+LauncherActivity is now an intentionally empty Android entry point. It does not render a replacement UI and does not start Minecraft by itself. A new Nexus interface and its explicit connections to the preserved engine APIs must be implemented before normal launching is available again.
 
-O **Nexus Launcher ainda está em desenvolvimento**. Este repositório está sendo adaptado a partir da base do MojoLauncher para receber a identidade, a interface e os recursos próprios do Nexus.
+## Important build/runtime notes
 
-**Ainda não é uma versão estável ou pronta para uso diário.** A compilação do projeto, a inicialização real do Minecraft e a compatibilidade de cada renderizador precisam ser verificadas em dispositivo Android antes de serem consideradas concluídas.
+- The package namespace and application ID remain unchanged to avoid breaking existing package references and user data.
+- Native source directories, CMake configuration, runtime assets and game execution classes are preserved.
+- Some reusable Android views, in-game controls and supporting resources remain because they are coupled to the game display/input path or other retained Android components. They are not the old launcher home screen.
+- This repository state has not been validated by a full Android/NDK build or a device launch test. Do not treat the current branch as a working APK.
 
-## 🎯 Objetivo
+## Next integration work
 
-Criar um launcher Android com:
+1. Build the new Nexus UI independently.
+2. Connect its account, instance, runtime, renderer and installation controls to the retained engine APIs.
+3. Add a deliberate launch coordinator that prepares the selected instance and invokes the game runner.
+4. Restore any Android resources required by the new screens.
+5. Run Gradle/NDK builds and test on real ARM64 Android devices.
 
-- Interface própria do Nexus Launcher.
-- Seleção e gerenciamento de versões do Minecraft.
-- Suporte planejado a diferentes runtimes Java e renderizadores.
-- Integração com Forge e outros componentes de modificação, conforme compatibilidade.
-- Configurações de desempenho e controles adaptadas a dispositivos móveis.
-- Fluxo confiável de instalação e inicialização do jogo.
+## License
 
-Os itens acima representam objetivos do projeto; não significam que todos já estejam implementados ou validados.
-
-## 🛠️ Desenvolvimento
-
-O trabalho está sendo organizado em etapas:
-
-- [ ] Substituir a interface herdada por uma interface própria do Nexus (ainda não iniciada).
-- [x] Atualizar nome, ícone e identidade visual do aplicativo.
-- [ ] Revisar a integração entre interface, instalação e inicialização.
-- [ ] Validar JVM e runtimes Android/ARM64.
-- [ ] Validar carregamento dos componentes nativos, incluindo GLFW, LWJGL e áudio.
-- [ ] Testar os renderizadores individualmente em dispositivos reais.
-- [ ] Revisar gerenciamento de versões, contas, arquivos e controles.
-- [ ] Executar testes de regressão e corrigir falhas antes de uma versão pública.
-
-## 🔄 Migração da interface
-
-A identidade do aplicativo foi atualizada para **Nexus Launcher**. A remoção integral das telas antigas ainda está pendente: a tela inicial, autenticação, configurações, instalação de versões e controles estão conectados ao fluxo de inicialização. Em especial, a tela principal aciona o sinal usado para iniciar o jogo. Remover esses componentes antes de substituí-los deixaria o aplicativo sem o fluxo de entrada funcional.
-
-Por isso, nesta etapa foram preservados os componentes de interface necessários ao funcionamento. **A nova interface não foi criada** e a substituição das telas antigas permanece pendente.
-
-O identificador interno do pacote Android foi mantido para evitar uma mudança incompatível com instalações existentes e seus dados.
-
-## 📱 Plataforma
-
-- **Plataforma principal:** Android.
-- **Arquitetura prioritária:** ARM64.
-- **Experiência de uso:** dispositivos móveis, com foco em interface adaptável.
-
-A compatibilidade final dependerá dos testes realizados em cada dispositivo, versão do Android, runtime e renderizador.
-
-## 🧱 Base técnica e créditos
-
-O projeto utiliza como ponto de partida o código do [MojoLauncher](https://github.com/MojoLauncher/MojoLauncher), que por sua vez tem relação com o [PojavLauncher](https://github.com/PojavLauncherTeam/PojavLauncher).
-
-O repositório também contém componentes de terceiros, bibliotecas e código nativo. Seus respectivos créditos e licenças devem ser preservados. Consulte o arquivo [LICENSE](./LICENSE) e as licenças dos componentes de terceiros antes de reutilizar ou redistribuir partes do projeto.
-
-## 📦 Compilação
-
-A compilação é destinada a um ambiente com Android SDK, Android NDK e ferramentas Gradle compatíveis. Em um ambiente de desenvolvimento configurado, o comando inicial é:
-
-```bash
-./gradlew :app_mojo:assembleDebug
-```
-
-Esse comando é apenas a instrução de build do projeto; não representa confirmação de que a compilação atual esteja passando.
-
-## 🤝 Contribuição
-
-Contribuições são bem-vindas. Antes de propor alterações:
-
-1. Explique o problema ou recurso.
-2. Preserve os créditos e as licenças dos componentes existentes.
-3. Evite remover código nativo ou sistemas de inicialização sem verificar suas dependências.
-4. Inclua informações de teste e logs quando relatar uma falha.
-
-## ⚠️ Aviso
-
-Nexus Launcher é um projeto independente e não é afiliado, endossado ou mantido pela Mojang ou Microsoft. Minecraft é uma marca de seus respectivos titulares.
-
----
-
-<div align="center">
-
-**Nexus Launcher — em desenvolvimento.**
-
-</div>
+See [LICENSE](LICENSE) and the licenses under app_mojo/src/main/assets/licenses/.
