@@ -2,6 +2,8 @@
 
 # 💜 Nexus Launcher
 
+<img src="./app_mojo/src/main/assets/nexus-logo.webp" width="150" alt="Logo Nexus Launcher">
+
 **Seu Minecraft, do seu jeito.**
 
 Launcher de Minecraft: Java Edition para Android — em desenvolvimento ativo.
@@ -33,14 +35,22 @@ Os itens acima representam objetivos do projeto; não significam que todos já e
 
 O trabalho está sendo organizado em etapas:
 
-- [ ] Substituir a interface herdada por uma interface própria do Nexus.
-- [ ] Atualizar nome, ícone e identidade visual do aplicativo.
+- [ ] Substituir a interface herdada por uma interface própria do Nexus (ainda não iniciada).
+- [x] Atualizar nome, ícone e identidade visual do aplicativo.
 - [ ] Revisar a integração entre interface, instalação e inicialização.
 - [ ] Validar JVM e runtimes Android/ARM64.
 - [ ] Validar carregamento dos componentes nativos, incluindo GLFW, LWJGL e áudio.
 - [ ] Testar os renderizadores individualmente em dispositivos reais.
 - [ ] Revisar gerenciamento de versões, contas, arquivos e controles.
 - [ ] Executar testes de regressão e corrigir falhas antes de uma versão pública.
+
+## 🔄 Migração da interface
+
+A identidade do aplicativo foi atualizada para **Nexus Launcher**. A remoção integral das telas antigas ainda está pendente: a tela inicial, autenticação, configurações, instalação de versões e controles estão conectados ao fluxo de inicialização. Em especial, a tela principal aciona o sinal usado para iniciar o jogo. Remover esses componentes antes de substituí-los deixaria o aplicativo sem o fluxo de entrada funcional.
+
+Por isso, nesta etapa foram preservados os componentes de interface necessários ao funcionamento. **A nova interface não foi criada** e a substituição das telas antigas permanece pendente.
+
+O identificador interno do pacote Android foi mantido para evitar uma mudança incompatível com instalações existentes e seus dados.
 
 ## 📱 Plataforma
 
