@@ -35,7 +35,6 @@ import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputConnection;
 import android.view.inputmethod.InputMethodManager;
 import android.util.Log;
-import android.view.Surface;
 import android.widget.Toast;
 import android.window.OnBackInvokedDispatcher;
 
@@ -104,12 +103,6 @@ public class HorizonActivity extends NativeActivity {
                     OnBackInvokedDispatcher.PRIORITY_DEFAULT, () -> nativeKey(3));
         }
         immersive();
-    }
-
-    @Override
-    public void onNativeWindowCreated(Surface surface) {
-        super.onNativeWindowCreated(surface);
-        Log.i("HorizonNexus", "onNativeWindowCreated: janela nativa pronta");
     }
 
     @Override
