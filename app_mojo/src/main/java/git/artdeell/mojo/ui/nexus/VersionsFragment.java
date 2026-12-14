@@ -355,13 +355,17 @@ public class VersionsFragment extends NexusFragment {
 
     private boolean matchesFilter(VersionAdapter.Row row) {
         String id = row.id.toLowerCase();
+        // A lista remota só tem versões vanilla (ex.: "1.12.2"): filtrar por
+        // "forge"/"fabric" no nome esvaziava tudo. Chips de loader mostram
+        // todas as versões não instaladas (dá pra instalar o loader nelas
+        // pelo toque longo) + as instâncias daquele loader.
         switch (filter) {
             case 1: return !id.contains("forge") && !id.contains("fabric") && !id.contains("quilt") && !id.contains("optifine");
-            case 2: return id.contains("forge") && !id.contains("neoforge");
-            case 3: return id.contains("neoforge");
-            case 4: return id.contains("fabric") && !id.contains("quilt");
-            case 5: return id.contains("quilt");
-            case 6: return id.contains("optifine");
+            case 2: return !row.installed || (id.contains("forge") && !id.contains("neoforge"));
+            case 3: return !row.installed || id.contains("neoforge");
+            case 4: return !row.installed || (id.contains("fabric") && !id.contains("quilt"));
+            case 5: return !row.installed || id.contains("quilt");
+            case 6: return !row.installed || id.contains("optifine");
             case 0:
             default: return true;
         }
