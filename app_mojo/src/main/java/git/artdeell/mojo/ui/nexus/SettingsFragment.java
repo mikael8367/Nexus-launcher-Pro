@@ -443,6 +443,12 @@ public class SettingsFragment extends NexusFragment {
         refreshSkinSection();
     }
 
+    @Override
+    public void onHiddenChanged(boolean hidden) {
+        super.onHiddenChanged(hidden);
+        if (!hidden) refreshSkinSection();
+    }
+
     private void refreshSkinSection() {
         if (skinPreview == null || !isAdded()) return;
         Account account = Accounts.getCurrent();
