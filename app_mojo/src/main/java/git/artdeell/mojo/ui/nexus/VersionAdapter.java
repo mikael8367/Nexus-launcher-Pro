@@ -19,6 +19,7 @@ public class VersionAdapter extends BaseAdapter {
         public long size;
         public boolean installed;
         public boolean latest;
+        public String instanceName;
     }
 
     public interface Listener {

@@ -446,7 +446,7 @@ public class NexusActivity extends BaseActivity {
                     return;
                 }
                 Instance instance = Instances.createInstance(setter -> {
-                    setter.name = utils.getName() + " " + version.id;
+                    setter.name = uniqueInstanceName(utils.getName() + " " + version.id);
                     setter.versionId = installedId;
                     setter.sharedData = true;
                 }, installedId);
@@ -494,7 +494,7 @@ public class NexusActivity extends BaseActivity {
                     return;
                 }
                 Instance instance = Instances.createInstance(setter -> {
-                    setter.name = utils.getName() + " " + version.id;
+                    setter.name = uniqueInstanceName(utils.getName() + " " + version.id);
                     setter.versionId = version.id;
                     setter.sharedData = true;
                     setter.installer = installer;
@@ -529,7 +529,7 @@ public class NexusActivity extends BaseActivity {
                 OptiFineUtils.OptiFineVersion optifine = versions.optifineVersions.get(index).get(0);
                 InstanceInstaller installer = OptiFineUtils.createInstaller(optifine);
                 Instance instance = Instances.createInstance(setter -> {
-                    setter.name = "OptiFine " + version.id;
+                    setter.name = uniqueInstanceName("OptiFine " + version.id);
                     setter.versionId = version.id;
                     setter.sharedData = true;
                     setter.installer = installer;
@@ -552,14 +552,11 @@ public class NexusActivity extends BaseActivity {
             @Override
             public void onDownloadDone(File[] classpath) {
                 try {
-                    Instance instance = findInstance(version.id);
-                    if (instance == null) {
-                        instance = Instances.createInstance(setter -> {
-                            setter.name = version.id;
-                            setter.versionId = version.id;
-                            setter.sharedData = true;
-                        }, version.id);
-                    }
+                    Instance instance = Instances.createInstance(setter -> {
+                        setter.name = uniqueInstanceName(version.id);
+                        setter.versionId = version.id;
+                        setter.sharedData = true;
+                    }, version.id);
                     Instances.setSelectedInstance(instance);
                     runOnUiThread(() -> {
                         onInstanceChanged();
@@ -577,13 +574,15 @@ public class NexusActivity extends BaseActivity {
         });
     }
 
-    @Nullable
-    private static Instance findInstance(String versionId) throws IOException {
-        for (Instance instance : Instances.loadAllInstances()) {
-            // Ignora instâncias cujo instalador ainda está pendente (versão base até concluir).
-            if (versionId.equals(instance.versionId) && instance.installer == null) return instance;
+    /** Gera um nome único para uma nova instância (permite instalar a mesma versão várias vezes). */
+    private static String uniqueInstanceName(String base) throws IOException {
+        java.util.Set<String> names = new java.util.HashSet<>();
+        for (Instance instance : Instances.loadAllInstances()) names.add(instance.name);
+        if (!names.contains(base)) return base;
+        for (int n = 2; ; n++) {
+            String candidate = base + " (" + n + ")";
+            if (!names.contains(candidate)) return candidate;
         }
-        return null;
     }
 
     // ======================= SELETORES =======================

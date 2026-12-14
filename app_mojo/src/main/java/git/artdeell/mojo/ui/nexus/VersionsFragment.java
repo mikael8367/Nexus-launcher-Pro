@@ -25,6 +25,7 @@ import java.util.Set;
 
 import git.artdeell.mojo.JVersionList;
 import git.artdeell.mojo.R;
+import git.artdeell.mojo.Tools;
 import git.artdeell.mojo.extra.ExtraConstants;
 import git.artdeell.mojo.extra.ExtraCore;
 import git.artdeell.mojo.instances.Instance;
@@ -64,23 +65,9 @@ public class VersionsFragment extends NexusFragment {
 
         list.setOnItemLongClickListener((parent, v, position, id) -> {
             VersionAdapter.Row row = adapter.getItem(position);
-            NexusActivity activity = getNexusActivity();
-            if (activity == null) return true;
-            JVersionList.Version version = null;
-            JVersionList listData = NexusActivity.getVersionList();
-            if (listData != null && listData.versions != null) {
-                for (JVersionList.Version candidate : listData.versions) {
-                    if (row.id.equals(candidate.id)) {
-                        version = candidate;
-                        break;
-                    }
-                }
-            }
-            if (version == null) {
-                version = new JVersionList.Version();
-                version.id = row.id;
-            }
-            activity.showLoaderChooser(version);
+            if (getNexusActivity() == null) return true;
+            if (row.installed) showInstanceActions(row);
+            else showLoaderChooser(row);
             return true;
         });
 
@@ -201,6 +188,7 @@ public class VersionsFragment extends NexusFragment {
 
         String latestRelease = list.latest != null ? list.latest.get("release") : null;
         Set<String> seen = new HashSet<>();
+        Set<String> representedInstances = new HashSet<>();
         all.clear();
 
         if (list.versions != null) {
@@ -211,18 +199,22 @@ public class VersionsFragment extends NexusFragment {
                 row.type = version.type;
                 row.releaseTime = version.releaseTime != null ? version.releaseTime : "";
                 row.size = version.size;
-                row.installed = installed.containsKey(version.id);
+                Instance installedInstance = installed.get(version.id);
+                row.installed = installedInstance != null;
+                row.instanceName = installedInstance != null ? installedInstance.name : null;
+                if (row.instanceName != null) representedInstances.add(row.instanceName);
                 row.latest = version.id.equals(latestRelease);
                 all.add(row);
             }
         }
 
-        // Instâncias locais que não vêm da lista remota (Forge, Fabric, NeoForge, OptiFine...)
+        // Instâncias locais restantes: modloaders e cópias duplicadas da mesma versão.
         for (Instance instance : local) {
-            if (instance.versionId == null || seen.contains(instance.versionId)) continue;
+            if (instance.versionId == null || representedInstances.contains(instance.name)) continue;
             VersionAdapter.Row row = new VersionAdapter.Row();
             row.id = instance.versionId;
             row.installed = true;
+            row.instanceName = instance.name;
             row.releaseTime = "";
             all.add(row);
         }
@@ -285,27 +277,124 @@ public class VersionsFragment extends NexusFragment {
 
         if (row.installed) {
             try {
-                for (Instance instance : Instances.loadAllInstances()) {
-                    if (row.id.equals(instance.versionId)) {
-                        Instances.setSelectedInstance(instance);
-                        activity.onInstanceChanged();
-                        activity.launchSelectedInstance();
-                        return;
-                    }
+                Instance instance = findRowInstance(row);
+                if (instance != null) {
+                    Instances.setSelectedInstance(instance);
+                    activity.onInstanceChanged();
+                    activity.launchSelectedInstance();
                 }
             } catch (IOException e) {
-                git.artdeell.mojo.Tools.showError(activity, e);
+                Tools.showError(activity, e);
             }
             return;
         }
 
-        JVersionList list = NexusActivity.getVersionList();
-        if (list == null || list.versions == null) return;
-        for (JVersionList.Version version : list.versions) {
-            if (row.id.equals(version.id)) {
-                activity.showLoaderChooser(version);
-                return;
+        showLoaderChooser(row);
+    }
+
+    private void showLoaderChooser(VersionAdapter.Row row) {
+        NexusActivity activity = getNexusActivity();
+        if (activity == null) return;
+        JVersionList.Version version = null;
+        JVersionList listData = NexusActivity.getVersionList();
+        if (listData != null && listData.versions != null) {
+            for (JVersionList.Version candidate : listData.versions) {
+                if (row.id.equals(candidate.id)) {
+                    version = candidate;
+                    break;
+                }
             }
         }
+        if (version == null) {
+            version = new JVersionList.Version();
+            version.id = row.id;
+        }
+        activity.showLoaderChooser(version);
+    }
+
+    @Nullable
+    private static Instance findRowInstance(VersionAdapter.Row row) throws IOException {
+        for (Instance instance : Instances.loadAllInstances()) {
+            if (row.instanceName != null) {
+                if (row.instanceName.equals(instance.name)) return instance;
+            } else if (row.id.equals(instance.versionId)) {
+                return instance;
+            }
+        }
+        return null;
+    }
+
+    private void showInstanceActions(VersionAdapter.Row row) {
+        final Instance instance;
+        try {
+            instance = findRowInstance(row);
+        } catch (IOException e) {
+            Tools.showError(requireContext(), e);
+            return;
+        }
+        if (instance == null) return;
+
+        String[] actions = {
+                getString(R.string.nx_instance_install_loader),
+                getString(R.string.nx_instance_rename),
+                getString(R.string.nx_instance_delete)
+        };
+        new AlertDialog.Builder(requireContext())
+                .setTitle(instance.name)
+                .setItems(actions, (dialog, which) -> {
+                    switch (which) {
+                        case 0: showLoaderChooser(row); break;
+                        case 1: renameInstance(instance); break;
+                        case 2: deleteInstance(instance); break;
+                    }
+                })
+                .setNegativeButton(R.string.nx_cancel, null)
+                .show();
+    }
+
+    private void renameInstance(Instance instance) {
+        EditText edit = new EditText(requireContext());
+        edit.setText(instance.name);
+        edit.setSingleLine();
+        int pad = (int) NexusAnim.dp(requireContext(), 12);
+        edit.setPadding(pad, pad, pad, pad);
+
+        AlertDialog dialog = new AlertDialog.Builder(requireContext())
+                .setTitle(R.string.nx_instance_rename)
+                .setView(edit)
+                .setNegativeButton(R.string.nx_cancel, null)
+                .setPositiveButton(R.string.nx_ok, (d, w) -> {
+                    String newName = edit.getText().toString().trim();
+                    if (newName.isEmpty() || newName.equals(instance.name)) return;
+                    try {
+                        Instances.renameInstanceDirectory(instance, newName);
+                        instance.name = newName;
+                        instance.write();
+                        getNexusActivity().onInstanceChanged();
+                    } catch (Exception e) {
+                        Tools.showError(requireContext(), e);
+                    }
+                })
+                .create();
+        int previousUi = Tools.enterImeFriendlyMode(requireActivity());
+        dialog.setOnDismissListener(d -> Tools.exitImeFriendlyMode(requireActivity(), previousUi));
+        dialog.show();
+        edit.requestFocus();
+    }
+
+    private void deleteInstance(Instance instance) {
+        new AlertDialog.Builder(requireContext())
+                .setTitle(R.string.nx_instance_delete)
+                .setMessage(getString(R.string.nx_instance_delete_msg, instance.name))
+                .setNegativeButton(R.string.nx_cancel, null)
+                .setPositiveButton(R.string.nx_delete, (d, w) -> {
+                    try {
+                        Instances.removeInstance(instance);
+                        getNexusActivity().onInstanceChanged();
+                    } catch (IOException e) {
+                        Tools.showError(requireContext(), e);
+                    }
+                })
+                .show();
     }
 }

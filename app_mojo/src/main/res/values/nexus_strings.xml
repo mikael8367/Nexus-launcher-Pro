@@ -250,6 +250,11 @@
     <string name="nx_ce_special_toggle_ctrl">Alternar controles</string>
     <string name="nx_ce_special_keyboard_pan">Pan do teclado</string>
 
+    <string name="nx_instance_install_loader">Instalar modloader</string>
+    <string name="nx_instance_rename">Renomear versão</string>
+    <string name="nx_instance_delete">Excluir versão</string>
+    <string name="nx_instance_delete_msg">Excluir \"%s\"? Os arquivos desta instância serão apagados.</string>
+
     <!-- Diálogos -->
     <string name="nx_dialog_versions">Selecionar Versão</string>
     <string name="nx_dialog_accounts">Minha Conta</string>
