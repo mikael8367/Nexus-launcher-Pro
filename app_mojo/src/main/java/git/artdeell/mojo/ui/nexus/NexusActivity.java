@@ -306,6 +306,7 @@ public class NexusActivity extends BaseActivity {
                 getString(R.string.nx_loader_vanilla),
                 "Fabric",
                 "Quilt",
+                "Legacy Fabric",
                 getString(R.string.nx_loader_forge),
                 "NeoForge",
                 getString(R.string.nx_loader_optifine)
@@ -317,9 +318,10 @@ public class NexusActivity extends BaseActivity {
                         case 0: installVersion(version); break;
                         case 1: installFabriclike(version, FabriclikeUtils.FABRIC_UTILS); break;
                         case 2: installFabriclike(version, FabriclikeUtils.QUILT_UTILS); break;
-                        case 3: installForgelike(version, ForgelikeUtils.FORGE_UTILS); break;
-                        case 4: installForgelike(version, ForgelikeUtils.NEOFORGE_UTILS); break;
-                        case 5: installOptiFine(version); break;
+                        case 3: installFabriclike(version, FabriclikeUtils.LEGACY_FABRIC_UTILS); break;
+                        case 4: installForgelike(version, ForgelikeUtils.FORGE_UTILS); break;
+                        case 5: installForgelike(version, ForgelikeUtils.NEOFORGE_UTILS); break;
+                        case 6: installOptiFine(version); break;
                     }
                 })
                 .setNegativeButton(R.string.nx_cancel, null)
