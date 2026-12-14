@@ -103,7 +103,7 @@
     <string name="nx_mods_searching_versions">Buscando versões…</string>
     <string name="nx_mods_online_empty">Nenhum mod encontrado</string>
     <string name="nx_mods_downloading">Baixando mod…</string>
-    <string name="nx_mods_installed">Mod instalado</string>
+    <string name="nx_mods_install_done">Mod instalado</string>
     <string name="nx_mods_delete_title">Excluir mod</string>
     <string name="nx_mods_delete_msg">Deseja excluir %s?</string>
     <string name="nx_mods_applied">Alterações aplicadas</string>

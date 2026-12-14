@@ -345,7 +345,7 @@ public class ModsFragment extends NexusFragment {
                 if (activity != null) activity.runOnUiThread(() -> {
                     if (!isAdded()) return;
                     reload();
-                    Toast.makeText(requireContext(), R.string.nx_mods_installed, Toast.LENGTH_SHORT).show();
+                    Toast.makeText(requireContext(), R.string.nx_mods_install_done, Toast.LENGTH_SHORT).show();
                 });
             } catch (Exception e) {
                 if (activity != null) activity.runOnUiThread(() -> {
