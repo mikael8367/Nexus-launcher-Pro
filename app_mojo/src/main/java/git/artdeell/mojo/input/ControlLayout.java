@@ -20,6 +20,7 @@ import git.artdeell.mojo.input.buttons.ControlInterface;
 import git.artdeell.mojo.input.buttons.ControlJoystick;
 import git.artdeell.mojo.input.buttons.ControlSubButton;
 import git.artdeell.mojo.prefs.LauncherPreferences;
+import git.artdeell.mojo.ui.nexus.ControlEditDialog;
 
 import java.io.IOException;
 import java.util.ArrayList;
