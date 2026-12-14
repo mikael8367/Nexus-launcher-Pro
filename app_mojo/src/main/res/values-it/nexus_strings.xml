@@ -28,7 +28,7 @@
     <string name="nx_mods_active">Attivo</string>
     <string name="nx_mods_inactive">Disattivato</string>
     <string name="nx_settings_title">Impostazioni launcher</string>
-    <string name="nx_settings_subtitle">Configura launcher e gioco per un'esperienza migliore</string>
+    <string name="nx_settings_subtitle">Configura launcher e gioco per un\'esperienza migliore</string>
     <string name="nx_settings_nav_general">Generale</string>
     <string name="nx_settings_nav_game">Gioco</string>
     <string name="nx_settings_nav_java">Java e RAM</string>
@@ -47,7 +47,7 @@
     <string name="nx_settings_saved">Impostazioni salvate</string>
     <string name="nx_settings_lang_restart">Riavvia il launcher per applicare la lingua</string>
     <string name="nx_settings_skin_title">Skin del personaggio</string>
-    <string name="nx_settings_skin_note">Solo anteprima locale dell'avatar. La skin non viene caricata su Microsoft, Ely.by o sui server Minecraft.</string>
+    <string name="nx_settings_skin_note">Solo anteprima locale dell\'avatar. La skin non viene caricata su Microsoft, Ely.by o sui server Minecraft.</string>
     <string name="nx_settings_skin_profile">Profilo: %1$s (%2$s)</string>
     <string name="nx_settings_skin_no_account">Seleziona un account prima di personalizzare la skin.</string>
     <string name="nx_settings_skin_choose">Scegli skin PNG</string>
