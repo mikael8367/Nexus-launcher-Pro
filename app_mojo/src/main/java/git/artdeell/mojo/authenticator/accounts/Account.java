@@ -88,17 +88,54 @@ public class Account {
         }
      }
 
-    public Bitmap getSkinFace(){
-        if(isLocal()) return null;
-        File skinFaceFile = getSkinFaceFile();
-        if(!skinFaceFile.exists()) return null;
-        if(mFaceCache == null) {
+    /**
+     * Retorna primeiro uma face personalizada escolhida no launcher; se não houver,
+     * retorna a face obtida do serviço da conta online.
+     */
+    public synchronized Bitmap getSkinFace(){
+        File customFace = getCustomSkinFaceFile();
+        File skinFaceFile = customFace.exists() ? customFace : (isLocal() ? null : getSkinFaceFile());
+        if (skinFaceFile == null || !skinFaceFile.exists()) return null;
+        if (mFaceCache == null || mFaceCache.isRecycled()) {
             mFaceCache = BitmapFactory.decodeFile(skinFaceFile.getAbsolutePath());
         }
         return mFaceCache;
     }
 
+    /** Salva uma prévia 3D da skin escolhida pelo usuário, sem alterar a conta online. */
+    public synchronized void setCustomSkinFace(Bitmap face) throws IOException {
+        if (face == null || face.isRecycled()) throw new IOException("Imagem de skin inválida");
+        File file = getCustomSkinFaceFile();
+        FileUtils.ensureParentDirectory(file);
+        try (FileOutputStream output = new FileOutputStream(file)) {
+            if (!face.compress(Bitmap.CompressFormat.WEBP, 92, output)) {
+                throw new IOException("Não foi possível salvar a prévia da skin");
+            }
+            output.flush();
+        }
+        clearFaceCache();
+    }
+
+    /** Remove somente a prévia personalizada; não altera a skin no servidor da conta. */
+    public synchronized void clearCustomSkinFace() {
+        File file = getCustomSkinFaceFile();
+        if (file.exists()) {
+            // A falha ao remover é tratada mantendo o cache antigo em vez de quebrar o perfil.
+            if (!file.delete()) Log.w("SkinLoader", "Could not remove custom skin face");
+        }
+        clearFaceCache();
+    }
+
+    private void clearFaceCache() {
+        if (mFaceCache != null && !mFaceCache.isRecycled()) mFaceCache.recycle();
+        mFaceCache = null;
+    }
+
+    private File getCustomSkinFaceFile() {
+        return new File(Tools.DIR_CACHE, "skin-custom-face-" + profileId + "-" + authType.name() + ".webp");
+    }
+
     private File getSkinFaceFile() {
-        return new File(Tools.DIR_CACHE,  "skin-face-" + profileId +"-"+authType.name() + ".webp");
+        return new File(Tools.DIR_CACHE, "skin-face-" + profileId + "-" + authType.name() + ".webp");
     }
 }
