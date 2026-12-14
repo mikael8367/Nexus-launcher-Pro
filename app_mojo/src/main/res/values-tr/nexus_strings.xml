@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nx_tagline">Minecraft'in, kendi tarzın!</string>
+    <string name="nx_tagline">Minecraft\'in, kendi tarzın!</string>
     <string name="nx_ready">Oynamaya hazır!</string>
     <string name="nx_no_instance">Sürüm seçilmedi</string>
     <string name="nx_nav_home">Ana Sayfa</string>
