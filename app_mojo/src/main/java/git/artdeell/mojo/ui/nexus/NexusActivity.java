@@ -47,6 +47,7 @@ import git.artdeell.mojo.modding.fabric.FabricVersion;
 import git.artdeell.mojo.modding.fabric.FabriclikeUtils;
 import git.artdeell.mojo.modding.forge.ForgelikeUtils;
 import git.artdeell.mojo.modding.optifine.OptiFineUtils;
+import git.artdeell.mojo.progresskeeper.ProgressKeeper;
 import git.artdeell.mojo.tasks.AsyncVersionList;
 import git.artdeell.mojo.tasks.mojson.MoJsonDownloader;
 import git.artdeell.mojo.tasks.mojson.MoJsonExtras;
@@ -135,6 +136,7 @@ public class NexusActivity extends BaseActivity {
         progress.observe(ProgressLayout.DOWNLOAD_GAME);
         progress.observe(ProgressLayout.DOWNLOAD_VERSION_LIST);
         progress.observe(ProgressLayout.AUTHENTICATE);
+        ProgressKeeper.addTaskCountListener(progress);
 
         MoJsonDownloader.prepareSubstitutionMap(getAssets());
         preloadVersionList();
@@ -165,7 +167,10 @@ public class NexusActivity extends BaseActivity {
             loginDialog = null;
         }
         ProgressLayout progress = findViewById(R.id.nx_progress);
-        if (progress != null) progress.cleanUpObservers();
+        if (progress != null) {
+            ProgressKeeper.removeTaskCountListener(progress);
+            progress.cleanUpObservers();
+        }
         super.onDestroy();
     }
 
