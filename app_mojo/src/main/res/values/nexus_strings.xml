@@ -141,7 +141,8 @@
     <string name="nx_settings_game_dir_manual">Não foi possível converter a pasta escolhida. Digite o caminho manualmente.</string>
     <string name="nx_settings_browse">Procurar...</string>
     <string name="nx_settings_ram">Alocação de Memória RAM (Java)</string>
-    <string name="nx_settings_ram_format">%1$d GB / %2$d GB recomendados (Total: %3$d GB)</string>
+    <string name="nx_settings_ram_format">%1$,d MB alocados • %2$,d MB recomendados • %3$,d MB total</string>
+    <string name="nx_settings_ram_range">Faixa disponível: %1$,d–%2$,d MB</string>
     <string name="nx_settings_java_args">Argumentos Java Personalizados</string>
     <string name="nx_settings_java_version">Versão do Java:</string>
     <string name="nx_settings_notifications">Notificações &amp; Atualizações</string>
