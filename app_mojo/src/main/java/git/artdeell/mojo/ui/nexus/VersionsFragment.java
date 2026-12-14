@@ -74,11 +74,18 @@ public class VersionsFragment extends NexusFragment {
         sortButton = view.findViewById(R.id.nx_versions_sort);
         typeButton = view.findViewById(R.id.nx_versions_type);
 
+        // Hero e cards de clientes vão no header da lista (rolam junto com ela):
+        // assim a lista ocupa a tela toda menos os filtros, em qualquer orientação.
+        View headerView = getLayoutInflater().inflate(R.layout.fragment_nexus_versions_header, list, false);
+        list.addHeaderView(headerView, null, false);
+
         adapter = new VersionAdapter(getLayoutInflater(), this::onAction);
         list.setAdapter(adapter);
 
         list.setOnItemLongClickListener((parent, v, position, id) -> {
-            VersionAdapter.Row row = adapter.getItem(position);
+            int dataPosition = position - list.getHeaderViewsCount();
+            if (dataPosition < 0 || dataPosition >= adapter.getCount()) return true;
+            VersionAdapter.Row row = adapter.getItem(dataPosition);
             if (getNexusActivity() == null) return true;
             if (row.installed) showInstanceActions(row);
             else showLoaderChooser(row);
@@ -143,17 +150,17 @@ public class VersionsFragment extends NexusFragment {
         });
 
         loadVersions();
-        TextView starlingButton = view.findViewById(R.id.nx_starling_download);
-        TextView horizonButton = view.findViewById(R.id.nx_horizon_download);
+        TextView starlingButton = headerView.findViewById(R.id.nx_starling_download);
+        TextView horizonButton = headerView.findViewById(R.id.nx_horizon_download);
         boolean starlingInstalled = isInstalled(STARLING_PACKAGE);
         boolean horizonSupported = Build.VERSION.SDK_INT >= 29 && isArm64();
         starlingButton.setText(starlingInstalled ? R.string.nx_open : R.string.nx_starling_download);
         horizonButton.setText(horizonSupported ? R.string.nx_horizon_play : R.string.nx_horizon_unsupported);
         View.OnClickListener starling = v -> openNativeClient(STARLING_PACKAGE, STARLING_URL);
         View.OnClickListener horizon = v -> openEmbeddedHorizon(horizonSupported);
-        view.findViewById(R.id.nx_starling_card).setOnClickListener(starling);
+        headerView.findViewById(R.id.nx_starling_card).setOnClickListener(starling);
         starlingButton.setOnClickListener(starling);
-        view.findViewById(R.id.nx_horizon_card).setOnClickListener(horizon);
+        headerView.findViewById(R.id.nx_horizon_card).setOnClickListener(horizon);
         horizonButton.setOnClickListener(horizon);
         NexusAnim.enter(view);
     }
