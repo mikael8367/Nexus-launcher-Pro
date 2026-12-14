@@ -83,7 +83,9 @@ public class OptiFineScraper implements DownloadUtils.ParseCallback<OptiFineUtil
             mOptiFineVersions.optifineVersions.add(mListInProgress);
         }
         if(tagNode != null) {
-            mGameVersion = tagNode.getText().toString();
+            // O cabeçalho vem como "Minecraft 1.12.2": guardamos só a versão.
+            String raw = tagNode.getText().toString().trim();
+            mGameVersion = raw.startsWith("Minecraft ") ? raw.substring("Minecraft ".length()).trim() : raw;
             mListInProgress = new ArrayList<>();
         }
     }

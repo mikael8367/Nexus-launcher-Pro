@@ -523,6 +523,16 @@ public class NexusActivity extends BaseActivity {
                     return;
                 }
                 int index = versions.gameVersions.indexOf(version.id);
+                if (index == -1) {
+                    // Tolerância a prefixos/sufixos no cabeçalho da página (ex.: "Minecraft 1.12.2").
+                    for (int i = 0; i < versions.gameVersions.size(); i++) {
+                        String listed = versions.gameVersions.get(i);
+                        if (listed != null && listed.endsWith(version.id)) {
+                            index = i;
+                            break;
+                        }
+                    }
+                }
                 if (index == -1 || versions.optifineVersions.size() <= index
                         || versions.optifineVersions.get(index).isEmpty()) {
                     postLoaderUnavailable("OptiFine", version.id);
