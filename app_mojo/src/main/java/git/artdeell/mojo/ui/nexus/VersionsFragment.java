@@ -2,6 +2,7 @@ package git.artdeell.mojo.ui.nexus;
 
 import android.content.Intent;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -18,6 +19,9 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 
+import com.lukagejak.horizon.HorizonActivity;
+
+import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -41,9 +45,11 @@ public class VersionsFragment extends NexusFragment {
     private final List<VersionAdapter.Row> all = new ArrayList<>();
     private final TextView[] chips = new TextView[7];
     private static final String STARLING_PACKAGE = "io.github.juanluci.starling";
-    private static final String HORIZON_PACKAGE = "com.lukagejak.horizon";
     private static final String STARLING_URL = "https://github.com/starling-client/starling/releases/latest";
-    private static final String HORIZON_URL = "https://github.com/MocLG/horizon-android/releases/latest";
+    // Horizon embutido: motor nativo (libhorizon.so) dentro deste APK, extraído no
+    // build do APK oficial pinado — ver embedHorizonEngine em app_mojo/build.gradle
+    // e HORIZON_NOTICE.md. Nova versão embutida = atualizar URL/hash lá e o texto
+    // nx_horizon_subtitle em nexus_strings.xml.
 
     private TextView emptyView;
     private TextView sortButton;
@@ -140,11 +146,11 @@ public class VersionsFragment extends NexusFragment {
         TextView starlingButton = view.findViewById(R.id.nx_starling_download);
         TextView horizonButton = view.findViewById(R.id.nx_horizon_download);
         boolean starlingInstalled = isInstalled(STARLING_PACKAGE);
-        boolean horizonInstalled = isInstalled(HORIZON_PACKAGE);
+        boolean horizonSupported = Build.VERSION.SDK_INT >= 29 && isArm64();
         starlingButton.setText(starlingInstalled ? R.string.nx_open : R.string.nx_starling_download);
-        horizonButton.setText(horizonInstalled ? R.string.nx_open : R.string.nx_horizon_download);
+        horizonButton.setText(horizonSupported ? R.string.nx_horizon_play : R.string.nx_horizon_unsupported);
         View.OnClickListener starling = v -> openNativeClient(STARLING_PACKAGE, STARLING_URL);
-        View.OnClickListener horizon = v -> openNativeClient(HORIZON_PACKAGE, HORIZON_URL);
+        View.OnClickListener horizon = v -> openEmbeddedHorizon(horizonSupported);
         view.findViewById(R.id.nx_starling_card).setOnClickListener(starling);
         starlingButton.setOnClickListener(starling);
         view.findViewById(R.id.nx_horizon_card).setOnClickListener(horizon);
@@ -157,6 +163,31 @@ public class VersionsFragment extends NexusFragment {
             return requireContext().getPackageManager().getLaunchIntentForPackage(packageName) != null;
         } catch (Exception e) {
             return false;
+        }
+    }
+
+    private boolean isArm64() {
+        for (String abi : Build.SUPPORTED_ABIS) {
+            if ("arm64-v8a".equals(abi)) return true;
+        }
+        return false;
+    }
+
+    /** Abre o Horizon embutido: motor nativo neste APK, sem instalar outro app. */
+    private void openEmbeddedHorizon(boolean supported) {
+        if (!supported) {
+            Toast.makeText(requireContext(), R.string.nx_horizon_unsupported, Toast.LENGTH_LONG).show();
+            return;
+        }
+        try {
+            File lib = new File(requireContext().getApplicationInfo().nativeLibraryDir, "libhorizon.so");
+            if (!lib.exists()) {
+                Toast.makeText(requireContext(), R.string.nx_horizon_missing_lib, Toast.LENGTH_LONG).show();
+                return;
+            }
+            startActivity(new Intent(requireContext(), HorizonActivity.class));
+        } catch (Exception e) {
+            Toast.makeText(requireContext(), R.string.nx_horizon_missing_lib, Toast.LENGTH_LONG).show();
         }
     }
 

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      Based on Horizon Android's @style/Horizon (LGPL-3.0): black page colour
+      behind the first frame of the native engine, fullscreen.
+      Source: MocLG/horizon-android, see HORIZON_NOTICE.md.
+    -->
+    <style name="NxHorizon" parent="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen">
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+        <item name="android:windowFullscreen">true</item>
+    </style>
+</resources>

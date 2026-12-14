@@ -47,9 +47,11 @@
     <string name="nx_starling_title">Starling (Minecraft em Rust)</string>
     <string name="nx_starling_subtitle">Cliente nativo Android - app separado do Nexus</string>
     <string name="nx_starling_download">Baixar</string>
-    <string name="nx_horizon_title">Horizon Android (Minecraft em Rust)</string>
-    <string name="nx_horizon_subtitle">Outro cliente nativo Android - app separado do Nexus</string>
-    <string name="nx_horizon_download">Baixar</string>
+    <string name="nx_horizon_title">Minecraft Horizon (embutido)</string>
+    <string name="nx_horizon_subtitle">Motor em Rust dentro do Nexus · versão 0.2.0 · sem outro APK</string>
+    <string name="nx_horizon_play">Jogar</string>
+    <string name="nx_horizon_unsupported">Requer Android 10+ (ARM64)</string>
+    <string name="nx_horizon_missing_lib">Motor do Horizon não incluído nesta build</string>
     <string name="nx_open">Abrir</string>
     <string name="nx_client_not_installed">Instale o app para abrir daqui</string>
     <string name="nx_loader_title">Instalar %s</string>

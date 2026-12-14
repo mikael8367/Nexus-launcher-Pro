@@ -288,11 +288,88 @@ class AssetTaskRegistrar {
     }
 }
 
+// ===================== Minecraft Horizon embutido =====================
+// O motor do Horizon (Rust, ARM64) é distribuído como APK oficial; em vez de
+// instalar esse APK separadamente, o build do Nexus baixa o APK pinado,
+// confere o SHA-256 e extrai as .so e os assets para dentro do próprio APK
+// do Nexus. Licença LGPL-3.0 — ver HORIZON_NOTICE.md na raiz. Para atualizar
+// o motor embutido, troque URL/hash abaixo e a versão em VersionsFragment.
+def horizonApkUrl = "https://github.com/MocLG/horizon-android/releases/download/android-179638696/horizon-0.2.0-android-arm64.apk"
+def horizonApkSha256 = "6542f20a9896fdd19caa3604a1fcef1bba93bd27e0f039386e5942259e3d7847"
+def horizonBuildDir = new File(projectDir, "build/horizon-engine")
+def horizonApkFile = new File(horizonBuildDir, "horizon-0.2.0-android-arm64.apk")
+def horizonLibsDir = new File(horizonBuildDir, "jniLibs")
+def horizonAssetsDir = new File(horizonBuildDir, "assets")
+horizonLibsDir.mkdirs()
+horizonAssetsDir.mkdirs()
+
+android.sourceSets.main.jniLibs.srcDirs += horizonLibsDir.absolutePath
+android.sourceSets.main.assets.srcDirs += horizonAssetsDir.absolutePath
+
+def horizonDownload = tasks.register("downloadHorizonEngine", Download) {
+    src horizonApkUrl
+    dest horizonApkFile
+    overwrite false
+}
+
+def embedHorizonEngine = tasks.register("embedHorizonEngine") {
+    dependsOn horizonDownload
+    inputs.file(horizonApkFile)
+    outputs.dirs(horizonLibsDir, horizonAssetsDir)
+    doLast {
+        // Integridade: SHA-256 pinado do release oficial (digest do GitHub).
+        def digest = java.security.MessageDigest.getInstance("SHA-256")
+        horizonApkFile.withInputStream { input ->
+            byte[] buf = new byte[8192]
+            int n
+            while ((n = input.read(buf)) != -1) {
+                digest.update(buf, 0, n)
+            }
+        }
+        def actual = digest.digest().encodeHex().toString()
+        if (!actual.equalsIgnoreCase(horizonApkSha256)) {
+            horizonApkFile.delete()
+            throw new GradleException("Horizon embutido: SHA-256 nao confere (esperado ${horizonApkSha256}, obtido ${actual}). Arquivo apagado; rode o build de novo.")
+        }
+        def zip = new java.util.zip.ZipFile(horizonApkFile)
+        try {
+            zip.entries().each { entry ->
+                String name = entry.name
+                File target = null
+                if (name.startsWith("lib/arm64-v8a/") && name.endsWith(".so")) {
+                    target = new File(horizonLibsDir, "arm64-v8a/" + name.substring("lib/arm64-v8a/".length()))
+                } else if (name.startsWith("assets/") && !entry.directory) {
+                    target = new File(horizonAssetsDir, name.substring("assets/".length()))
+                }
+                if (target != null) {
+                    if (!target.canonicalPath.startsWith(horizonBuildDir.canonicalPath)) {
+                        throw new GradleException("Horizon embutido: entrada suspeita no zip: ${name}")
+                    }
+                    target.parentFile.mkdirs()
+                    zip.getInputStream(entry).withStream { input ->
+                        target.withOutputStream { output ->
+                            byte[] buf = new byte[8192]
+                            int n
+                            while ((n = input.read(buf)) != -1) {
+                                output.write(buf, 0, n)
+                            }
+                        }
+                    }
+                }
+            }
+        } finally {
+            zip.close()
+        }
+        logger.lifecycle("Horizon embutido: libs e assets extraidos para ${horizonBuildDir.absolutePath}")
+    }
+}
+
 afterEvaluate {
     def registrar = new AssetTaskRegistrar(project)
 
     android.applicationVariants.configureEach { variant ->
         registrar.setVariant(variant)
+        variant.getPreBuildProvider().get().dependsOn(embedHorizonEngine)
 
         registrar.projectJarDependency project(":forge_installer"), "components/forge_installer"
         registrar.projectJarDependency project(":NoBlocklist"), "components/noblocklist"

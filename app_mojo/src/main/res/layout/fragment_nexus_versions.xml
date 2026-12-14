@@ -161,7 +161,7 @@
             android:layout_height="36dp"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
-            android:text="@string/nx_horizon_download"
+            android:text="@string/nx_horizon_play"
             android:textSize="12sp" />
     </LinearLayout>
 
