@@ -29,16 +29,16 @@ public final class OAuthLoginDialog {
     private OAuthLoginDialog() {
     }
 
-    public static void showMicrosoft(Activity activity, LoginListener listener) {
-        show(activity, MS_AUTH_URL, MS_REDIRECT, AuthType.MICROSOFT, listener);
+    public static AlertDialog showMicrosoft(Activity activity, LoginListener listener) {
+        return show(activity, MS_AUTH_URL, MS_REDIRECT, AuthType.MICROSOFT, listener);
     }
 
-    public static void showElyBy(Activity activity, LoginListener listener) {
-        show(activity, ELY_AUTH_URL, ELY_REDIRECT, AuthType.ELY_BY, listener);
+    public static AlertDialog showElyBy(Activity activity, LoginListener listener) {
+        return show(activity, ELY_AUTH_URL, ELY_REDIRECT, AuthType.ELY_BY, listener);
     }
 
-    private static void show(Activity activity, String authUrl, String redirect,
-                             AuthType authType, LoginListener listener) {
+    private static AlertDialog show(Activity activity, String authUrl, String redirect,
+                                    AuthType authType, LoginListener listener) {
         WebView web = new WebView(activity);
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
@@ -80,5 +80,6 @@ public final class OAuthLoginDialog {
         dialog.setOnDismissListener(d -> web.destroy());
         dialog.show();
         web.loadUrl(authUrl);
+        return dialog;
     }
 }

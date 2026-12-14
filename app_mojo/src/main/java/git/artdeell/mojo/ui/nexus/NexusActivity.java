@@ -95,6 +95,8 @@ public class NexusActivity extends BaseActivity {
     private Instance selectedInstance;
     private boolean instanceLoaded;
     private boolean launching;
+    private boolean refreshingAccount;
+    private AlertDialog loginDialog;
 
     private android.animation.Animator logoGlow;
     private android.animation.Animator logoBreathe;
@@ -155,6 +157,13 @@ public class NexusActivity extends BaseActivity {
     protected void onDestroy() {
         if (logoGlow != null) logoGlow.cancel();
         if (logoBreathe != null) logoBreathe.cancel();
+        if (loginDialog != null) {
+            try {
+                loginDialog.dismiss();
+            } catch (Throwable ignored) {
+            }
+            loginDialog = null;
+        }
         ProgressLayout progress = findViewById(R.id.nx_progress);
         if (progress != null) progress.cleanUpObservers();
         super.onDestroy();
@@ -262,6 +271,10 @@ public class NexusActivity extends BaseActivity {
     // ======================= INICIAR JOGO =======================
 
     public void launchSelectedInstance() {
+        launchSelectedInstance(true);
+    }
+
+    private void launchSelectedInstance(boolean allowRefresh) {
         Instance instance = getSelectedInstance();
         if (instance == null) {
             // Cria/seleciona uma instância inicial em vez de simplesmente não fazer nada.
@@ -283,6 +296,10 @@ public class NexusActivity extends BaseActivity {
         if (account == null) {
             Toast.makeText(this, R.string.nx_account, Toast.LENGTH_SHORT).show();
             showAccountPicker();
+            return;
+        }
+        if (allowRefresh && isAccountExpired(account)) {
+            refreshAccount(account);
             return;
         }
         String versionId = MoJsonExtras.normalizeVersionId(instance.versionId);
@@ -323,6 +340,47 @@ public class NexusActivity extends BaseActivity {
                 if (canTouchUi()) Tools.showError(NexusActivity.this, throwable, true);
             });
         }
+    }
+
+    private static boolean isAccountExpired(Account account) {
+        return account.expiresAt > 0 && account.expiresAt < System.currentTimeMillis() + 60_000L;
+    }
+
+    /** Renova o token da conta em segundo plano e então inicia o jogo. */
+    private void refreshAccount(Account account) {
+        if (refreshingAccount) return;
+        if (account.authType == null || !account.authType.requiresLogin()
+                || account.refreshToken == null || account.refreshToken.equals("0")) {
+            // Não é possível renovar: segue com o token atual.
+            launchSelectedInstance(false);
+            return;
+        }
+        refreshingAccount = true;
+        Toast.makeText(this, R.string.nx_account_refreshing, Toast.LENGTH_SHORT).show();
+        account.authType.createAuth().refreshAccount(new LoginListener() {
+            @Override
+            public void onLoginDone(Account refreshedAccount) {
+                refreshingAccount = false;
+                if (!canTouchUi()) return;
+                Accounts.setCurrent(refreshedAccount);
+                refreshChrome();
+                launchSelectedInstance(false);
+            }
+
+            @Override
+            public void onLoginError(Throwable errorMessage) {
+                refreshingAccount = false;
+                if (canTouchUi()) Tools.showError(NexusActivity.this, errorMessage);
+            }
+
+            @Override
+            public void onLoginProgress(int step) {
+            }
+
+            @Override
+            public void setMaxLoginProgress(int max) {
+            }
+        }, account);
     }
 
     // ======================= INSTALAR VERSÃO =======================
@@ -600,11 +658,11 @@ public class NexusActivity extends BaseActivity {
 
         content.findViewById(R.id.nx_account_add_microsoft).setOnClickListener(v -> {
             dialog.dismiss();
-            OAuthLoginDialog.showMicrosoft(this, createLoginListener());
+            loginDialog = OAuthLoginDialog.showMicrosoft(this, createLoginListener());
         });
         content.findViewById(R.id.nx_account_add_elyby).setOnClickListener(v -> {
             dialog.dismiss();
-            OAuthLoginDialog.showElyBy(this, createLoginListener());
+            loginDialog = OAuthLoginDialog.showElyBy(this, createLoginListener());
         });
         content.findViewById(R.id.nx_account_add_offline).setOnClickListener(v -> {
             dialog.dismiss();

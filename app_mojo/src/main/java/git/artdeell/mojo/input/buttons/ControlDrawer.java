@@ -143,11 +143,8 @@ public class ControlDrawer extends ControlButton {
     @SuppressLint("ClickableViewAccessibility")
     @Override
     public boolean onTouchEvent(MotionEvent event) {
-        switch (event.getActionMasked()){
-            case MotionEvent.ACTION_UP: // 1
-            case MotionEvent.ACTION_POINTER_UP: // 6
-                switchButtonVisibility();
-                break;
+        if (event.getActionMasked() == MotionEvent.ACTION_UP) {
+            switchButtonVisibility();
         }
         return true;
     }

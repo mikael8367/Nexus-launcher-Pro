@@ -202,41 +202,45 @@ public class ControlLayout extends FrameLayout {
 
 	final HashMap<View, ControlInterface> mapTable = new HashMap<>();
 
-	private static boolean eventInViewBounds(MotionEvent event, View view) {
-		float x = event.getX();
-		float y = event.getY();
+	private static boolean eventInViewBounds(MotionEvent event, View view, int pointerId) {
+		int index = event.findPointerIndex(pointerId);
+		if (index < 0) index = 0;
+		float x = event.getX(index);
+		float y = event.getY(index);
 		return x > view.getLeft() && x < view.getRight() && y > view.getTop() && y < view.getBottom();
 	}
 
 	//While this is called onTouch, this should only be called from a ControlButton.
-	public void onTouch(View v, MotionEvent ev) {
+	public void onTouch(View v, MotionEvent ev, int pointerId) {
 		MotionEvent mapped = MotionEvent.obtain(ev);
 		mapped.offsetLocation(v.getX(), v.getY());
 		try {
-			onMappedTouch(v, mapped);
+			onMappedTouch(v, mapped, pointerId);
 		} finally {
 			mapped.recycle();
 		}
 	}
 
-	private void onMappedTouch(View v, MotionEvent ev) {
+	private void onMappedTouch(View v, MotionEvent ev, int pointerId) {
 		int action = ev.getActionMasked();
 		ControlInterface lastControlButton = mapTable.get(v);
 
-		//Check if the action is cancelling, reset the lastControl button associated to the view
-		if (action == MotionEvent.ACTION_UP
-				|| action == MotionEvent.ACTION_CANCEL
-				|| action == MotionEvent.ACTION_POINTER_UP) {
+		if (action == MotionEvent.ACTION_CANCEL
+				|| action == MotionEvent.ACTION_UP
+				|| (action == MotionEvent.ACTION_POINTER_UP
+					&& ev.getPointerId(ev.getActionIndex()) == pointerId)) {
 			if (lastControlButton != null) lastControlButton.handleReleased();
 			mapTable.put(v, null);
 			return;
 		}
+		if (action == MotionEvent.ACTION_POINTER_UP) return; // outro dedo saiu
 
 		if (action != MotionEvent.ACTION_MOVE && action != MotionEvent.ACTION_DOWN) return;
+		if (ev.findPointerIndex(pointerId) == -1) return;
 
 		//Optimization pass to avoid looking at all children again
 		if (lastControlButton != null) {
-			if (eventInViewBounds(ev, lastControlButton.getControlView())) {
+			if (eventInViewBounds(ev, lastControlButton.getControlView(), pointerId)) {
 				return;
 			}
 		}
@@ -249,7 +253,7 @@ public class ControlLayout extends FrameLayout {
 		for (ControlInterface button : getButtonChildren()) {
 			if (!button.getProperties().isSwipeable) continue;
 			if (button.getControlView().getVisibility() != View.VISIBLE) continue;
-			if (eventInViewBounds(ev, button.getControlView())) {
+			if (eventInViewBounds(ev, button.getControlView(), pointerId)) {
 				//Press the new key
 				if (!button.equals(lastControlButton)) {
 					button.handlePressed();

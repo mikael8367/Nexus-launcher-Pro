@@ -43,6 +43,7 @@ public class ControlButton extends TextView implements ControlInterface {
 
     protected boolean mIsToggled = false;
     protected boolean mPressed = false;
+    protected int mActivePointerId = -1;
 
     public ControlButton(ControlLayout layout, ControlData properties) {
         super(layout.getContext());
@@ -149,41 +150,62 @@ public class ControlButton extends TextView implements ControlInterface {
     public boolean onTouchEvent(MotionEvent event) {
         ControlData properties = getProperties();
         int action = event.getActionMasked();
-        switch (action) {
-            case MotionEvent.ACTION_MOVE:
-            case MotionEvent.ACTION_UP: // 1
-            case MotionEvent.ACTION_CANCEL: // 3
-            case MotionEvent.ACTION_POINTER_UP: // 6
-                if(properties.passThruEnabled){
-                    //Send the event to be taken as a mouse action
-                    View gameSurface = getControlLayoutParent().getGameSurface();
-                    if(gameSurface != null) gameSurface.dispatchTouchEvent(event);
-                }
-                break;
-        }
+
+        if(properties.passThruEnabled) passThroughEvent(event);
 
         if(getProperties().isSwipeable) {
-            getControlLayoutParent().onTouch(this, event);
+            int pointerId = mActivePointerId != -1 ? mActivePointerId : event.getPointerId(0);
+            getControlLayoutParent().onTouch(this, event, pointerId);
             return true;
         }
 
         switch (action){
             case MotionEvent.ACTION_DOWN: // 0
-            case MotionEvent.ACTION_POINTER_DOWN: // 5
+                mActivePointerId = event.getPointerId(0);
                 handlePressed();
+                break;
+            case MotionEvent.ACTION_POINTER_DOWN: // 5
+                if(mActivePointerId == -1) {
+                    mActivePointerId = event.getPointerId(event.getActionIndex());
+                    handlePressed();
+                }
                 break;
             case MotionEvent.ACTION_CANCEL: // 3
                 releaseCancelled();
+                mActivePointerId = -1;
                 break;
             case MotionEvent.ACTION_UP: // 1
+                if(mActivePointerId != -1) handleReleased();
+                mActivePointerId = -1;
+                break;
             case MotionEvent.ACTION_POINTER_UP: // 6
-                handleReleased();
+                if(event.getPointerId(event.getActionIndex()) == mActivePointerId) {
+                    handleReleased();
+                    mActivePointerId = -1;
+                }
                 break;
             default:
                 return false;
         }
 
         return super.onTouchEvent(event);
+    }
+
+    /**
+     * Repassa o evento para a surface do jogo, convertendo as coordenadas locais do botão
+     * para as coordenadas da GameView.
+     */
+    private void passThroughEvent(MotionEvent event) {
+        View gameSurface = getControlLayoutParent().getGameSurface();
+        if(gameSurface == null) return;
+        int[] buttonPos = new int[2];
+        int[] surfacePos = new int[2];
+        getLocationOnScreen(buttonPos);
+        gameSurface.getLocationOnScreen(surfacePos);
+        MotionEvent transformed = MotionEvent.obtain(event);
+        transformed.offsetLocation(buttonPos[0] - surfacePos[0], buttonPos[1] - surfacePos[1]);
+        gameSurface.dispatchTouchEvent(transformed);
+        transformed.recycle();
     }
 
 
