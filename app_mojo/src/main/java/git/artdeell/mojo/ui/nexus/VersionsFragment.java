@@ -237,6 +237,21 @@ public class VersionsFragment extends NexusFragment {
         }
     }
 
+    public void refreshInstalledVersions() {
+        if (!isAdded() || adapter == null || emptyView == null) return;
+        JVersionList cached = NexusActivity.getVersionList();
+        if (cached == null) {
+            loadVersions();
+            return;
+        }
+        List<Instance> local = new ArrayList<>();
+        try {
+            local.addAll(Instances.loadAllInstances());
+        } catch (IOException ignored) {
+        }
+        build(cached, local);
+    }
+
     private void loadVersions() {
         final List<Instance> local = new ArrayList<>();
         try {
