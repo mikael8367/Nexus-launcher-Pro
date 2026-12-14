@@ -174,6 +174,17 @@
     <string name="nx_settings_lang_pt">Português (BR)</string>
     <string name="nx_settings_lang_en">English</string>
     <string name="nx_settings_lang_restart">Reinicie o launcher para aplicar o idioma</string>
+    <string name="nx_settings_skin_title">Skin do personagem</string>
+    <string name="nx_settings_skin_note">Prévia local do avatar. Não envia a skin para Microsoft, Ely.by ou servidores Minecraft.</string>
+    <string name="nx_settings_skin_profile">Perfil: %1$s (%2$s)</string>
+    <string name="nx_settings_skin_no_account">Selecione uma conta antes de personalizar a skin.</string>
+    <string name="nx_settings_skin_choose">Escolher skin PNG</string>
+    <string name="nx_settings_skin_reset">Restaurar</string>
+    <string name="nx_settings_skin_invalid">Imagem inválida. Use uma skin PNG 64x64 ou 64x32 (ou em escala equivalente).</string>
+    <string name="nx_settings_skin_saved">Prévia da skin atualizada!</string>
+    <string name="nx_settings_skin_reset_done">Prévia personalizada removida.</string>
+    <string name="nx_settings_skin_loading">Carregando skin…</string>
+    
 
     <!-- Desempenho -->
     <string name="nx_perf_title">Otimização de Desempenho</string>
