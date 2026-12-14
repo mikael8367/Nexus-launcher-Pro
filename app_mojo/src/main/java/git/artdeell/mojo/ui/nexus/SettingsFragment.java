@@ -50,13 +50,11 @@ public class SettingsFragment extends NexusFragment {
     private static final String[] RES_LABELS = {"100% (Padrão)", "83%", "75%", "67%", "50%"};
     private static final int[] RES_VALUES = {100, 83, 75, 67, 50};
     private static final String[] LANGUAGE_LABELS = {
-            "Português (Brasil)", "English", "Español", "Deutsch", "简体中文", "繁體中文",
-            "Français", "Italiano", "日本語", "한국어", "Русский", "Türkçe",
-            "Nederlands", "Polski", "Українська", "Tiếng Việt", "العربية", "हिन्दी"
+            "Português (Brasil)", "English (UK)", "Español", "Deutsch", "中文（简体）", "中文（繁體）",
+            "Français", "Italiano", "日本語", "한국어", "Русский", "Türkçe"
     };
     private static final String[] LANGUAGE_TAGS = {
-            "pt-BR", "en-GB", "es", "de", "zh-CN", "zh-TW", "fr", "it", "ja", "ko",
-            "ru", "tr", "nl", "pl", "uk", "vi", "ar", "hi"
+            "pt-BR", "en-GB", "es", "de", "zh-CN", "zh-TW", "fr", "it", "ja", "ko", "ru", "tr"
     };
 
     private Spinner language;
