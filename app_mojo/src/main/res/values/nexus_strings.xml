@@ -193,7 +193,7 @@
     <string name="nx_perf_benchmark_result">Pontuação: %1$d\nOperações: %2$d\nTempo: %3$d ms</string>
     <string name="nx_perf_optimized_toast">Otimizações aplicadas!</string>
     <string name="nx_perf_analyzing">Analisando dispositivo…</string>
-    <string name="nx_perf_estimated_at">Estimado para o jogo • máx. %1$d Hz</string>
+    <string name="nx_perf_estimated_at">Estimado para o jogo • tela %1$d Hz</string>
     <string name="nx_opt_title">Otimizações aplicadas</string>
     <string name="nx_opt_ram">%1$d MB de RAM alocados</string>
     <string name="nx_opt_resolution">Resolução em %1$d%%</string>
@@ -201,6 +201,7 @@
     <string name="nx_opt_vsync">VSync: %1$s</string>
     <string name="nx_opt_sustained">Desempenho sustentado ativado</string>
     <string name="nx_opt_affinity">Prioridade em big cores (%1$d núcleos)</string>
+    <string name="nx_opt_mc_options">Minecraft: FPS sem limite, VSync %1$s, gráficos rápidos, distância de renderização %2$s</string>
     <string name="nx_perf_temperature">Temperatura: %1$s</string>
 
     <!-- Sobre -->

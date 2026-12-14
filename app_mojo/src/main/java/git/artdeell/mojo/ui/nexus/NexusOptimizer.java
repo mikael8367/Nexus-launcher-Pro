@@ -13,7 +13,11 @@ import git.artdeell.mojo.Tools;
 import git.artdeell.mojo.game.renderer.GameRenderer;
 import git.artdeell.mojo.game.renderer.RenderSpec;
 import git.artdeell.mojo.game.renderer.def.Renderers;
+import git.artdeell.mojo.instances.Instance;
+import git.artdeell.mojo.instances.Instances;
+import git.artdeell.mojo.tasks.AsyncAssetManager;
 import git.artdeell.mojo.utils.GpuUtils;
+import git.artdeell.mojo.utils.MCOptionUtils;
 
 /**
  * Aplica otimizações reais do motor de acordo com o hardware do dispositivo.
@@ -91,6 +95,27 @@ public final class NexusOptimizer {
         editor.putBoolean("use_angle", false);
         editor.apply();
 
+        // Opções do próprio Minecraft: destrava o limite de FPS e reduz a carga.
+        Instance instance = Instances.loadSelectedInstance();
+        if (instance != null) {
+            File gamedir = instance.getGameDirectory();
+            AsyncAssetManager.extractDefaultSettings(context, gamedir);
+            MCOptionUtils.load(gamedir.getAbsolutePath());
+            MCOptionUtils.set("maxFps", "260");
+            MCOptionUtils.set("enableVsync", mode == 1 ? "true" : "false");
+            MCOptionUtils.set("renderDistance", mode == 1 ? "6" : "4");
+            MCOptionUtils.set("graphics", "false");
+            MCOptionUtils.set("ao", "0");
+            MCOptionUtils.set("particles", "2");
+            MCOptionUtils.set("entityShadows", "false");
+            MCOptionUtils.set("mipmapLevels", "0");
+            MCOptionUtils.set("renderClouds", "false");
+            MCOptionUtils.set("useVbo", "true");
+            MCOptionUtils.save();
+            result.applied.add(context.getString(R.string.nx_opt_mc_options,
+                    mode == 1 ? "ON" : "OFF", mode == 1 ? "6" : "4"));
+        }
+
         NexusPrefs.setInt(context, NexusPrefs.KEY_MODE, mode);
         NexusPrefs.reloadEngine(context);
         return result;
@@ -102,6 +127,7 @@ public final class NexusOptimizer {
         long ramGb = Math.min(totalRamMb(context) / 1024, 8);
         int cores = Runtime.getRuntime().availableProcessors();
         int fps = benchmarkScore / 3 + cores * 2 + (int) ramGb;
-        return Math.max(20, Math.min(Math.max(refreshRate, 60), fps));
+        // Sem teto da taxa de atualização: com VSync desligado o jogo pode passar dos Hz da tela.
+        return Math.max(20, fps);
     }
 }
