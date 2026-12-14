@@ -333,11 +333,12 @@
                 android:paddingEnd="12dp">
 
                 <ImageView
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
+                    android:id="@+id/nx_account_avatar"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
                     android:contentDescription="@string/nx_account"
-                    android:src="@drawable/ic_nx_account"
-                    android:tint="@color/nx_purple_bright" />
+                    android:scaleType="centerInside"
+                    android:src="@drawable/ic_nx_account" />
 
                 <TextView
                     android:id="@+id/nx_account_name"
