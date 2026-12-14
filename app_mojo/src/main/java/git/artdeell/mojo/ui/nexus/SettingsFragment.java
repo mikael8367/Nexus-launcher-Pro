@@ -433,6 +433,16 @@ public class SettingsFragment extends NexusFragment {
         refreshSkinSection();
     }
 
+    public void refreshAccountSkinSection() {
+        refreshSkinSection();
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        refreshSkinSection();
+    }
+
     private void refreshSkinSection() {
         if (skinPreview == null || !isAdded()) return;
         Account account = Accounts.getCurrent();
