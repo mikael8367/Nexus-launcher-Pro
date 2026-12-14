@@ -39,7 +39,10 @@ public class CompleteMetadataTask extends DownloaderTask {
         if(LauncherPreferences.PREF_RAPID_START && mMetadata.size != -1 && mMetadata.path.length() == mMetadata.size) return;
 
         try {
-            mMetadata.sha1Hash = mDownloader.downloadString(new URL(mMetadata.url + ".sha1"));
+            String hash = mDownloader.downloadString(new URL(mMetadata.url + ".sha1")).trim();
+            int space = hash.indexOf(' ');
+            if (space > 0) hash = hash.substring(0, space);
+            mMetadata.sha1Hash = hash;
         }catch (IOException e) {
             Log.i("CompleteMetadataTask", "Failed to get server hash for "+mMetadata.path.getName(), e);
         }

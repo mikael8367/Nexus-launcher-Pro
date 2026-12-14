@@ -21,6 +21,8 @@ public class ControlDrawer extends ControlButton {
     public final ControlDrawerData drawerData;
     public final ControlLayout parentLayout;
     public boolean areButtonsVisible;
+    private float lastSyncX = Float.NaN;
+    private float lastSyncY = Float.NaN;
 
 
     public ControlDrawer(ControlLayout layout, ControlDrawerData drawerData) {
@@ -53,6 +55,23 @@ public class ControlDrawer extends ControlButton {
         for(ControlButton button : buttons){
             button.getControlView().setVisibility(visibility);
         }
+    }
+
+    public void setSubButtonsVisible(boolean visible) {
+        areButtonsVisible = visible;
+        for(ControlButton button : buttons){
+            button.getControlView().setVisibility(visible ? VISIBLE : GONE);
+        }
+    }
+
+    /** Recalcula a posição dos sub-botões depois que o layout posicionou o drawer de verdade. */
+    public void syncIfMoved() {
+        float x = getX();
+        float y = getY();
+        if (x == lastSyncX && y == lastSyncY) return;
+        lastSyncX = x;
+        lastSyncY = y;
+        syncButtons();
     }
 
     //Syncing stuff

@@ -81,6 +81,7 @@
     <string name="nx_mods_category">Categoria: Todos</string>
     <string name="nx_mods_version">Versão: %s</string>
     <string name="nx_mods_sort_popular">Populares</string>
+    <string name="nx_mods_sort_name">Nome</string>
     <string name="nx_mods_install_manual">Instalar Mod Manual (jar)</string>
     <string name="nx_mods_installed">Instalado</string>
     <string name="nx_mods_active">Ativo</string>

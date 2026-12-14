@@ -5,8 +5,10 @@
 #ifndef POJAVLAUNCHER_ELF_HINTER_H
 #define POJAVLAUNCHER_ELF_HINTER_H
 
+#define HINTER_STACK_SIZE 512
+
 typedef struct {
-    void* popstack[512];
+    void* popstack[HINTER_STACK_SIZE];
     int stack_top;
 } hinter_t;
 

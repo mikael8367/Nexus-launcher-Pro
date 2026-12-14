@@ -51,9 +51,11 @@ public interface ControlInterface extends PlatformGrabListener {
 
     @Override
     default void onGrabState(boolean isGrabbing) {
-        if (getControlLayoutParent().isEditing()) return;
+        ControlLayout parent = getControlLayoutParent();
+        if (parent == null) return;
+        if (parent.isEditing()) return;
         setVisible(((getProperties().displayInGame && isGrabbing) || (getProperties().displayInMenu && !isGrabbing))
-                && getControlLayoutParent().areControlVisible());
+                && parent.areControlVisible());
     }
 
     default ControlLayout getControlLayoutParent() {
@@ -138,6 +140,7 @@ public interface ControlInterface extends PlatformGrabListener {
      */
     default String generateDynamicX(float x) {
         int width = getControlLayoutParent().getWidth();
+        if (width <= 0) return Float.toString(Math.max(0, x));
         if (x + (getProperties().getWidth() / 2f) > width / 2f) {
             return (x + getProperties().getWidth()) / width + " * ${screen_width} - ${width}";
         } else {
@@ -153,6 +156,7 @@ public interface ControlInterface extends PlatformGrabListener {
      */
     default String generateDynamicY(float y) {
         int height = getControlLayoutParent().getHeight();
+        if (height <= 0) return Float.toString(Math.max(0, y));
         if (y + (getProperties().getHeight() / 2f) > height / 2f) {
             return (y + getProperties().getHeight()) / height + " * ${screen_height} - ${height}";
         } else {
@@ -196,7 +200,9 @@ public interface ControlInterface extends PlatformGrabListener {
             }
 
             @Override
-            public void onViewDetachedFromWindow(@NonNull View v) {}
+            public void onViewDetachedFromWindow(@NonNull View v) {
+                Platform.removeGrabListener(ControlInterface.this);
+            }
         });
 
 
@@ -235,22 +241,25 @@ public interface ControlInterface extends PlatformGrabListener {
                     case MotionEvent.ACTION_MOVE: {
                         float dx = event.getRawX() - downRawX;
                         float dy = event.getRawY() - downRawY;
-                        if (Math.abs(dx) > 8 || Math.abs(dy) > 8) moved = true;
+                        if (!moved && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) moved = true;
+                        if (!moved) return true;
                         view.setX(Math.max(0, Math.min(parent.getWidth() - view.getWidth(), startX + dx)));
                         view.setY(Math.max(0, Math.min(parent.getHeight() - view.getHeight(), startY + dy)));
                         return true;
                     }
                     case MotionEvent.ACTION_UP:
                     case MotionEvent.ACTION_CANCEL:
-                        if (!moved && event.getActionMasked() == MotionEvent.ACTION_UP) {
-                            parent.openEditDialog(ControlInterface.this);
-                        } else if (moved) {
-                            view.setTranslationX(0);
-                            view.setTranslationY(0);
-                            getProperties().dynamicX = generateDynamicX(view.getX());
-                            getProperties().dynamicY = generateDynamicY(view.getY());
+                        float finalX = view.getX();
+                        float finalY = view.getY();
+                        view.setTranslationX(0);
+                        view.setTranslationY(0);
+                        if (moved) {
+                            getProperties().dynamicX = generateDynamicX(finalX);
+                            getProperties().dynamicY = generateDynamicY(finalY);
                             updateProperties();
                             view.requestLayout();
+                        } else if (event.getActionMasked() == MotionEvent.ACTION_UP) {
+                            parent.openEditDialog(ControlInterface.this);
                         }
                         return true;
                     default:

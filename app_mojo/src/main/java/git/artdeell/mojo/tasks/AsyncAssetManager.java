@@ -139,6 +139,10 @@ public class AsyncAssetManager {
         File componentTarget = new File(rootDir, component);
         String installedVersion = readInstalledComponentVersion(componentTarget);
         String builtinVersion = readBuiltinComponentVersion(am, component);
+        if (builtinVersion == null) {
+            Log.w("AssetUnpacker", "Component "+component+" is not bundled in this APK, keeping installed version");
+            return;
+        }
         if(installedVersion != null && installedVersion.equals(builtinVersion)) {
             Log.i("AssetUnpacker", "Component "+component+" is up-to-date, continuing...");
             return;

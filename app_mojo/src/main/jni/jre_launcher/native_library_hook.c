@@ -68,13 +68,15 @@ static jstring library_redirect_hook(JNIEnv* env, jstring original_name, const c
 #define NATIVES_HOOK(CALLTHROUGH, RESULT, RESULT_RETURN) \
 do { \
     const char *name_n = (*env)->GetStringUTFChars(env, name, NULL); \
+    jstring original_name = name; \
     library_preload_hook(env, name_n); \
     name = library_redirect_hook(env, name, name_n); \
     const bool hintsRequired = apiRequiresHints(); \
     hinter_t hinter; \
     if (hintsRequired) hinter_process(&hinter, name_n); \
-    (*env)->ReleaseStringUTFChars(env, name, name_n); \
+    (*env)->ReleaseStringUTFChars(env, original_name, name_n); \
     RESULT CALLTHROUGH; \
+    if (name != original_name) (*env)->DeleteLocalRef(env, name); \
     if (hintsRequired) hinter_free(&hinter); \
     RESULT_RETURN \
 } while(0);
@@ -129,7 +131,12 @@ bool installClassLoaderHooks(JNIEnv *env, JNIEnv* vm_env) {
             hookMethod.fnPtr = hook_NativeLibraries_load;
         }else {
             throwException(env, STAGE_FIND_HOOKS, JNI_ERR, "Cannot find hook target.");
+            return false;
         }
+    }
+    if(original_func.generic == NULL) {
+        throwException(env, STAGE_FIND_HOOKS, JNI_ERR, "Cannot find original native function.");
+        return false;
     }
     jint result = (*vm_env)->RegisterNatives(vm_env, hookClass, &hookMethod, 1);
     if(result != JNI_OK) {

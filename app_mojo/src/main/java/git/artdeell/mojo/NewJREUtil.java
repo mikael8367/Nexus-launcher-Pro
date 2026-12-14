@@ -155,6 +155,7 @@ public class NewJREUtil {
         int gameRequiredVersion = versionInfo.javaVersion.majorVersion;
 
         Instance instance = Instances.loadSelectedInstance();
+        if (instance == null) return; // sem instância selecionada não há runtime a configurar
         String profileRuntime = Tools.getSelectedRuntime(instance);
         Runtime runtime = MultiRTUtils.read(profileRuntime);
         // Partly trust the user with his own selection, if the game can even try to run in this case

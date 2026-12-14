@@ -58,7 +58,11 @@ public class TestStorageActivity extends Activity {
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if(requestCode == REQUEST_STORAGE_REQUEST_CODE) {
-            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+            boolean allGranted = grantResults.length > 0;
+            for (int grantResult : grantResults) {
+                if (grantResult != PackageManager.PERMISSION_GRANTED) allGranted = false;
+            }
+            if (allGranted) {
                 mPermsRequired = false;
                 exit();
             } else {
@@ -88,6 +92,7 @@ public class TestStorageActivity extends Activity {
     private void exit() {
         if(!Tools.checkStorageRoot(this)) {
             startActivity(new Intent(this, MissingStorageActivity.class));
+            finish();
             return;
         }
         //Initialize constants (implicitly) and preferences after we confirm that we have storage.

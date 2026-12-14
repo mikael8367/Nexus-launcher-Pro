@@ -172,9 +172,12 @@ public class ControlEditDialog extends Dialog {
     private void save() {
         ControlData data = button.getProperties();
         data.name = name.getText().toString();
-        data.keycodes = new int[]{keycode, 0, 0, 0};
-        data.setWidth(Tools.dpToPx(width.getProgress()));
-        data.setHeight(Tools.dpToPx(height.getProgress()));
+        int[] keycodes = data.keycodes != null && data.keycodes.length > 1
+                ? data.keycodes.clone() : new int[]{0, 0, 0, 0};
+        keycodes[0] = keycode;
+        data.keycodes = keycodes;
+        data.setWidth(Tools.dpToPx(Math.max(24, width.getProgress())));
+        data.setHeight(Tools.dpToPx(Math.max(24, height.getProgress())));
         data.opacity = opacity.getProgress() / 100f;
         data.cornerRadius = corner.getProgress();
         data.isToggle = toggle.isChecked();

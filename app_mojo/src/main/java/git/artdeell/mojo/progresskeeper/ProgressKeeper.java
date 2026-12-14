@@ -64,18 +64,21 @@ public class ProgressKeeper {
 
     public static synchronized void removeListener(String progressRecord, ProgressListener listener) {
         List<ProgressListener> listenerWeakReferenceList = sProgressListeners.get(progressRecord);
-        if(listenerWeakReferenceList != null) listenerWeakReferenceList.remove(listener);
+        if(listenerWeakReferenceList != null) {
+            listenerWeakReferenceList.remove(listener);
+            if (listenerWeakReferenceList.isEmpty()) sProgressListeners.remove(progressRecord);
+        }
     }
 
     public static void addTaskCountListener(TaskCountListener listener) {
         addTaskCountListener(listener, true);
     }
     public static void addTaskCountListener(TaskCountListener listener, boolean runUpdate) {
-        if(runUpdate) synchronized (ProgressKeeper.class) {
-            listener.onUpdateTaskCount(sProgressStates.size());
-        }
-        synchronized (sTaskCountListeners) {
-            if(!sTaskCountListeners.contains(listener)) sTaskCountListeners.add(listener);
+        synchronized (ProgressKeeper.class) {
+            if(runUpdate && listener.onUpdateTaskCount(sProgressStates.size())) return;
+            synchronized (sTaskCountListeners) {
+                if(!sTaskCountListeners.contains(listener)) sTaskCountListeners.add(listener);
+            }
         }
     }
     public static void removeTaskCountListener(TaskCountListener listener) {

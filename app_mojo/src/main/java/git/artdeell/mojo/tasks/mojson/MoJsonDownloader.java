@@ -68,6 +68,7 @@ public class MoJsonDownloader extends Downloader {
     private SubstitutionMap mSubstitutionMap;
     private File mSourceJarFile; // The source client JAR picked during the inheritance process
     private File mTargetJarFile; // The destination client JAR to which the source will be copied to.
+    private final Set<String> mVisitedVersions = new HashSet<>();
 
     public MoJsonDownloader() {
         super(ProgressLayout.DOWNLOAD_GAME);
@@ -124,6 +125,8 @@ public class MoJsonDownloader extends Downloader {
         mScheduledDownloadTasks = new ArrayList<>();
         mDeclaredNatives = new ArrayList<>();
         mAllLibraries = new LinkedHashSet<>();
+        mVisitedVersions.clear();
+        mVisitedVersions.add(versionName);
 
         try {
             mSubstitutionMap = sSubstitutionMapFuture.get();
@@ -322,9 +325,12 @@ public class MoJsonDownloader extends Downloader {
         if(verInfo.logging != null) scheduleLoggingAssetDownloadIfNeeded(verInfo.logging);
 
         if(Tools.isValidString(verInfo.inheritsFrom)) {
-            JVersionList.Version inheritedVersion = MoJsonExtras.getListedVersion(verInfo.inheritsFrom);
-            // Infinite inheritance !?! :noway:
-            downloadAndProcessMetadata(assetManager, inheritedVersion, verInfo.inheritsFrom);
+            if (verInfo.inheritsFrom.equals(versionName) || !mVisitedVersions.add(verInfo.inheritsFrom)) {
+                Log.w("MoJsonDownloader", "Inheritance cycle detected at " + verInfo.inheritsFrom);
+            } else {
+                JVersionList.Version inheritedVersion = MoJsonExtras.getListedVersion(verInfo.inheritsFrom);
+                downloadAndProcessMetadata(assetManager, inheritedVersion, verInfo.inheritsFrom);
+            }
         }
     }
 

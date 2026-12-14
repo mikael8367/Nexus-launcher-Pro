@@ -124,6 +124,11 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
             finish();
             return;
         }
+        if(account == null) {
+            Toast.makeText(this, R.string.nx_account, Toast.LENGTH_LONG).show();
+            finish();
+            return;
+        }
         mGameRenderer = new GameRenderer(instance.getLaunchRenderer());
 
         if(!PREF_ZINK_PREFER_SYSTEM_DRIVER) {
@@ -425,9 +430,10 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
 
         findViewById(R.id.nx_editor_add).setOnClickListener(v -> mControlLayout.addNewButton());
         findViewById(R.id.nx_editor_save).setOnClickListener(v -> {
-            mControlLayout.saveToPath(instance.getLaunchControls());
-            Toast.makeText(this, R.string.nx_editor_saved, Toast.LENGTH_SHORT).show();
-            exitEditor();
+            if (mControlLayout.saveToPath(instance.getLaunchControls())) {
+                Toast.makeText(this, R.string.nx_editor_saved, Toast.LENGTH_SHORT).show();
+                exitEditor();
+            }
         });
         findViewById(R.id.nx_editor_exit).setOnClickListener(v -> exitEditor());
     }
@@ -438,10 +444,10 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         editorToolbar.setVisibility(View.GONE);
         try {
             mControlLayout.loadLayout(instance.getLaunchControls());
-        } catch (IOException e) {
+        } catch (Exception e) {
             try {
                 mControlLayout.loadLayout(Tools.CTRLDEF_FILE);
-            } catch (IOException ex) {
+            } catch (Exception ex) {
                 Tools.showError(this, ex);
             }
         }

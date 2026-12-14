@@ -132,12 +132,15 @@ public class LauncherPreferences {
         PREF_VULKAN_DRIVER = DEFAULT_PREF.getString("customVulkanDriver", null);
 
         String argLwjglLibname = "-Dorg.lwjgl.opengl.libname=";
+        String purgedJavaArgs = PREF_CUSTOM_JAVA_ARGS;
         for (String arg : JREUtils.parseJavaArguments(PREF_CUSTOM_JAVA_ARGS)) {
             if (arg.startsWith(argLwjglLibname)) {
-                // purge arg
-                DEFAULT_PREF.edit().putString("javaArgs",
-                    PREF_CUSTOM_JAVA_ARGS.replace(arg, "")).apply();
+                purgedJavaArgs = purgedJavaArgs.replace(arg, "");
             }
+        }
+        if (!purgedJavaArgs.equals(PREF_CUSTOM_JAVA_ARGS)) {
+            PREF_CUSTOM_JAVA_ARGS = purgedJavaArgs;
+            DEFAULT_PREF.edit().putString("javaArgs", purgedJavaArgs).apply();
         }
         if(DEFAULT_PREF.contains("defaultRuntime")) {
             PREF_DEFAULT_RUNTIME = DEFAULT_PREF.getString("defaultRuntime","");

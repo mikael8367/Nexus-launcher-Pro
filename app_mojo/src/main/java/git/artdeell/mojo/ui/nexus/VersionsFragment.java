@@ -62,6 +62,28 @@ public class VersionsFragment extends NexusFragment {
         adapter = new VersionAdapter(getLayoutInflater(), this::onAction);
         list.setAdapter(adapter);
 
+        list.setOnItemLongClickListener((parent, v, position, id) -> {
+            VersionAdapter.Row row = adapter.getItem(position);
+            NexusActivity activity = getNexusActivity();
+            if (activity == null) return true;
+            JVersionList.Version version = null;
+            JVersionList listData = NexusActivity.getVersionList();
+            if (listData != null && listData.versions != null) {
+                for (JVersionList.Version candidate : listData.versions) {
+                    if (row.id.equals(candidate.id)) {
+                        version = candidate;
+                        break;
+                    }
+                }
+            }
+            if (version == null) {
+                version = new JVersionList.Version();
+                version.id = row.id;
+            }
+            activity.showLoaderChooser(version);
+            return true;
+        });
+
         EditText search = view.findViewById(R.id.nx_versions_search);
         search.addTextChangedListener(new TextWatcher() {
             @Override

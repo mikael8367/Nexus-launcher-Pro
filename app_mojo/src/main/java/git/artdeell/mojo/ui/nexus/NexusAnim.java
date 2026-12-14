@@ -100,20 +100,21 @@ public final class NexusAnim {
     }
 
     /** Brilho pulsante (alpha) em uma view, ex.: halo do logo. */
-    public static void glow(View view) {
-        start(view, R.animator.nx_pulse);
+    public static Animator glow(View view) {
+        return start(view, R.animator.nx_pulse);
     }
 
     /** Respiração suave (escala) em uma view. */
-    public static void breathe(View view) {
-        start(view, R.animator.nx_breathe);
+    public static Animator breathe(View view) {
+        return start(view, R.animator.nx_breathe);
     }
 
-    private static void start(View view, int animatorRes) {
-        if (view == null) return;
+    private static Animator start(View view, int animatorRes) {
+        if (view == null) return null;
         Animator animator = AnimatorInflater.loadAnimator(view.getContext(), animatorRes);
         animator.setTarget(view);
         animator.start();
+        return animator;
     }
 
     public static void animateProgress(ProgressBar bar, int value) {

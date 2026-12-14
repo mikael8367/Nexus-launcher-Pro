@@ -199,6 +199,7 @@ public class GameRunner {
             // Switch renderer to GL4ES when running a compat context version on LTW
             if(isCompatContext(versionInfo) && !hasAngelica(gamedir) && renderer instanceof GLESRenderSpec.LTWRenderSpec) {
                 switchRendererIfSupported(true, GameRenderer.getKnownRenderer(Renderers.GL4ES_RENDERER), gameRenderer, instance, activity, 0);
+                renderer = gameRenderer.getCurrentRenderer();
             }
 
             boolean isGl4es = renderer instanceof GLESRenderSpec.GL4ESRenderSpec;
@@ -207,11 +208,14 @@ public class GameRunner {
             // Block Sodium from running with GL4ES on 1.17+
             if(!isCompatContext(versionInfo) && isGl4es && hasSodium(gamedir)) {
                 switchRendererIfSupported(ltwSupported, ltw, gameRenderer, instance, activity, R.string.compat_sodium_not_supported);
+                renderer = gameRenderer.getCurrentRenderer();
+                isGl4es = renderer instanceof GLESRenderSpec.GL4ESRenderSpec;
             }
 
             // Switch renderer to LTW when running 1.21.5
             if(!isGl4esCompatible(versionInfo) && isGl4es) {
                 switchRendererIfSupported(ltwSupported, ltw, gameRenderer, instance, activity, R.string.compat_version_not_supported);
+                renderer = gameRenderer.getCurrentRenderer();
             }
         }
 
@@ -252,6 +256,7 @@ public class GameRunner {
             String entryPath = classpathEntry.getAbsolutePath();
             if(!classpathEntry.exists()) {
                 Log.w("GameRunner", "Skipped classpath entry " + entryPath + " because it is missing");
+                continue;
             }
             launchClassPath.add(entryPath);
             // Unreference the classpath entry to avoid retaining it on heap
@@ -276,8 +281,11 @@ public class GameRunner {
             additionalNativesDir = natives.getLibraryPath();
             File dir = new File(additionalNativesDir);
             if(dir.isDirectory()){
-                String overrides = String.join(" ", dir.list((f, s) -> s.endsWith(".so")));
-                JREUtils.setLibraryOverrides(additionalNativesDir, overrides);
+                String[] nativeLibs = dir.list((f, s) -> s.endsWith(".so"));
+                if(nativeLibs != null) {
+                    String overrides = String.join(" ", nativeLibs);
+                    JREUtils.setLibraryOverrides(additionalNativesDir, overrides);
+                }
             }
             additionalNativesDir = ':' + additionalNativesDir;
         } else additionalNativesDir = "";
@@ -327,7 +335,7 @@ public class GameRunner {
 
         activity.runOnUiThread(() -> Toast.makeText(activity, activity.getString(R.string.autoram_info_msg,LauncherPreferences.PREF_RAM_ALLOCATION), Toast.LENGTH_SHORT).show());
 
-        Log.i("GameRunner", "Running with "+ launchArgs.toString());
+        Log.i("GameRunner", "Running with "+ launchArgs.toString().replaceAll("(--accessToken )\\S+", "$1***"));
 
         String mainClass = versionInfo.mainClass;
 

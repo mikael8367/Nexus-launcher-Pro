@@ -110,6 +110,10 @@ public class Accounts {
 	}
 
 	public static void delete(Account account) {
+		if (account == null || account.mSaveLocation == null) return;
+		if (account.mSaveLocation.getName().equals(getSelectedAccount())) {
+			LauncherPreferences.DEFAULT_PREF.edit().remove(PROFILE_PREF_FILE).apply();
+		}
 		boolean ignored = account.mSaveLocation.delete();
 	}
 

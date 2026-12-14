@@ -45,7 +45,7 @@ import java.util.List;
  */
 public class FolderProvider extends DocumentsProvider {
 
-    private static final List<String> BLOCKED_PACKAGES = List.of("com.dnamobile.modlymodmanager");
+    private static final List<String> BLOCKED_PACKAGES = java.util.Collections.singletonList("com.dnamobile.modlymodmanager");
     private static final String ALL_MIME_TYPES = "*/*";
 
     private File BASE_DIR;

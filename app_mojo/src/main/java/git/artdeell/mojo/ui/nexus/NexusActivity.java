@@ -94,6 +94,10 @@ public class NexusActivity extends BaseActivity {
     @Nullable
     private Instance selectedInstance;
     private boolean instanceLoaded;
+    private boolean launching;
+
+    private android.animation.Animator logoGlow;
+    private android.animation.Animator logoBreathe;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -119,8 +123,8 @@ public class NexusActivity extends BaseActivity {
         findViewById(R.id.nx_account_button).setOnClickListener(v -> showAccountPicker());
         findViewById(R.id.nx_version_button).setOnClickListener(v -> showVersionPicker());
 
-        NexusAnim.glow(findViewById(R.id.nx_logo_glow));
-        NexusAnim.breathe(findViewById(R.id.nx_logo_glow));
+        logoGlow = NexusAnim.glow(findViewById(R.id.nx_logo_glow));
+        logoBreathe = NexusAnim.breathe(findViewById(R.id.nx_logo_glow));
         NexusAnim.enter(findViewById(R.id.nx_sidebar));
         NexusAnim.pressAll(findViewById(R.id.nx_account_button));
         NexusAnim.pressAll(findViewById(R.id.nx_version_button));
@@ -132,12 +136,25 @@ public class NexusActivity extends BaseActivity {
 
         MoJsonDownloader.prepareSubstitutionMap(getAssets());
         preloadVersionList();
-        showScreen(SCREEN_HOME);
+        int screen = savedInstanceState != null ? savedInstanceState.getInt("nx_screen", SCREEN_HOME) : SCREEN_HOME;
+        showScreen(screen);
         refreshChrome();
     }
 
     @Override
+    protected void onSaveInstanceState(@androidx.annotation.NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putInt("nx_screen", currentScreen);
+    }
+
+    private boolean canTouchUi() {
+        return !isFinishing() && !isDestroyed();
+    }
+
+    @Override
     protected void onDestroy() {
+        if (logoGlow != null) logoGlow.cancel();
+        if (logoBreathe != null) logoBreathe.cancel();
         ProgressLayout progress = findViewById(R.id.nx_progress);
         if (progress != null) progress.cleanUpObservers();
         super.onDestroy();
@@ -146,9 +163,12 @@ public class NexusActivity extends BaseActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (isFinishing()) return;
         ContextExecutor.setActivity(this);
         // Reconcilia instaladores de modloader concluídos em segundo plano (Forge/NeoForge/OptiFine).
         InstanceInstaller.postInstallCheck(this);
+        // O perfil da instância pode ter mudado após o instalador: descarta o cache.
+        instanceLoaded = false;
         refreshChrome();
     }
 
@@ -229,7 +249,7 @@ public class NexusActivity extends BaseActivity {
         Instance instance = getSelectedInstance();
         View statusDot = findViewById(R.id.nx_status_dot);
         if (instance != null) {
-            bottomVersion.setText("Minecraft " + instance.versionId);
+            bottomVersion.setText("Minecraft " + (instance.versionId != null ? instance.versionId : "?"));
             statusText.setText(R.string.nx_ready);
             statusDot.setBackgroundResource(R.drawable.nx_bg_status_dot);
         } else {
@@ -267,6 +287,8 @@ public class NexusActivity extends BaseActivity {
         }
         String versionId = MoJsonExtras.normalizeVersionId(instance.versionId);
         JVersionList.Version version = MoJsonExtras.getListedVersion(versionId);
+        if (launching) return;
+        launching = true;
         if (NexusPrefs.getBool(this, NexusPrefs.KEY_MEM_CLEAN, true)) System.gc();
         new MoJsonDownloader().start(getAssets(), version, versionId, new LaunchDoneListener(versionId));
     }
@@ -281,6 +303,8 @@ public class NexusActivity extends BaseActivity {
         @Override
         public void onDownloadDone(File[] classpath) {
             runOnUiThread(() -> {
+                launching = false;
+                if (!canTouchUi()) return;
                 Intent intent = new Intent(NexusActivity.this, GameActivity.class);
                 intent.putExtra(GameActivity.INTENT_LAUNCH_VERSION, versionId);
                 intent.putExtra(GameActivity.INTENT_LAUNCH_CLASSPATH, classpath);
@@ -294,7 +318,10 @@ public class NexusActivity extends BaseActivity {
 
         @Override
         public void onDownloadFailed(Throwable throwable) {
-            runOnUiThread(() -> Tools.showError(NexusActivity.this, throwable, true));
+            runOnUiThread(() -> {
+                launching = false;
+                if (canTouchUi()) Tools.showError(NexusActivity.this, throwable, true);
+            });
         }
     }
 
@@ -329,12 +356,16 @@ public class NexusActivity extends BaseActivity {
     }
 
     private void postLoaderUnavailable(String loader, String versionId) {
-        runOnUiThread(() -> Toast.makeText(this,
-                getString(R.string.nx_loader_unavailable, loader, versionId), Toast.LENGTH_LONG).show());
+        runOnUiThread(() -> {
+            if (!canTouchUi()) return;
+            Toast.makeText(this, getString(R.string.nx_loader_unavailable, loader, versionId), Toast.LENGTH_LONG).show();
+        });
     }
 
     private void postLoaderError(Throwable throwable) {
-        runOnUiThread(() -> Tools.showError(this, throwable));
+        runOnUiThread(() -> {
+            if (canTouchUi()) Tools.showError(this, throwable);
+        });
     }
 
     private void installFabriclike(JVersionList.Version version, FabriclikeUtils utils) {
@@ -390,12 +421,11 @@ public class NexusActivity extends BaseActivity {
                         if (utils.isVersionOrderInversed()) break;
                     }
                 }
-                if (best == null || best.length() <= version.id.length() + 1) {
+                if (best == null) {
                     postLoaderUnavailable(utils.getName(), version.id);
                     return;
                 }
-                String loaderVersion = best.substring(version.id.length() + 1);
-                InstanceInstaller installer = utils.createInstaller(version.id, loaderVersion);
+                InstanceInstaller installer = utils.createInstaller(best);
                 if (installer == null) {
                     postLoaderUnavailable(utils.getName(), version.id);
                     return;
@@ -595,6 +625,7 @@ public class NexusActivity extends BaseActivity {
         return new LoginListener() {
             @Override
             public void onLoginDone(Account account) {
+                if (!canTouchUi()) return;
                 Accounts.setCurrent(account);
                 refreshChrome();
                 Toast.makeText(NexusActivity.this,
@@ -603,7 +634,7 @@ public class NexusActivity extends BaseActivity {
 
             @Override
             public void onLoginError(Throwable errorMessage) {
-                Tools.showError(NexusActivity.this, errorMessage);
+                if (canTouchUi()) Tools.showError(NexusActivity.this, errorMessage);
             }
 
             @Override

@@ -1,6 +1,7 @@
 package git.artdeell.mojo.ui.nexus;
 
 import android.app.Activity;
+import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -26,8 +27,10 @@ import java.util.Collections;
 import java.util.List;
 
 import git.artdeell.mojo.R;
+import git.artdeell.mojo.MojoApplication;
 import git.artdeell.mojo.Tools;
 import git.artdeell.mojo.instances.Instance;
+import git.artdeell.mojo.utils.FileUtils;
 
 public class ModsFragment extends NexusFragment {
     private static final int REQUEST_INSTALL_MOD = 41;
@@ -103,7 +106,7 @@ public class ModsFragment extends NexusFragment {
 
         sortPill.setOnClickListener(v -> {
             sort = (sort + 1) % 2;
-            sortPill.setText(sort == 0 ? R.string.nx_mods_sort_popular : R.string.nx_versions_sort_recent);
+            sortPill.setText(sort == 0 ? R.string.nx_mods_sort_name : R.string.nx_versions_sort_recent);
             applyFilter();
         });
 
@@ -125,6 +128,9 @@ public class ModsFragment extends NexusFragment {
         if (instance == null) {
             empty.setText(R.string.nx_mods_no_instance);
             empty.setVisibility(View.VISIBLE);
+            TextView install = view.findViewById(R.id.nx_mods_install_manual);
+            install.setEnabled(false);
+            install.setAlpha(0.5f);
             return;
         }
         modsDir = new File(instance.getGameDirectory(), "mods");
@@ -143,7 +149,7 @@ public class ModsFragment extends NexusFragment {
                     ModAdapter.Row row = new ModAdapter.Row();
                     row.file = file;
                     row.enabled = name.endsWith(".jar");
-                    row.name = name.replace(".disabled", "").replace(".jar", "");
+                    row.name = displayName(name);
                     all.add(row);
                 }
             }
@@ -176,10 +182,16 @@ public class ModsFragment extends NexusFragment {
         if (shown.isEmpty()) empty.setText(R.string.nx_mods_empty);
     }
 
+    private static String displayName(String fileName) {
+        String name = fileName;
+        if (name.endsWith(".disabled")) name = name.substring(0, name.length() - ".disabled".length());
+        if (name.endsWith(".jar")) name = name.substring(0, name.length() - ".jar".length());
+        return name;
+    }
+
     private void toggleMod(ModAdapter.Row row, boolean enabled) {
         if (row.file == null) return;
-        String name = row.file.getName().replace(".disabled", "");
-        if (!name.endsWith(".jar")) name = name + ".jar";
+        String name = displayName(row.file.getName()) + ".jar";
         File target = new File(row.file.getParentFile(), enabled ? name : name + ".disabled");
         if (row.file.renameTo(target)) {
             reload();
@@ -213,18 +225,33 @@ public class ModsFragment extends NexusFragment {
         if (requestCode != REQUEST_INSTALL_MOD || resultCode != Activity.RESULT_OK || data == null) return;
         Uri uri = data.getData();
         if (uri == null || modsDir == null) return;
-        try {
-            if (!modsDir.exists() && !modsDir.mkdirs()) throw new IOException("mkdirs failed");
-            String name = Tools.getFileName(requireContext(), uri);
-            File destination = new File(modsDir, name);
-            try (InputStream input = requireContext().getContentResolver().openInputStream(uri)) {
-                if (input == null) return;
-                Tools.write(input, destination);
+        final Context context = requireContext().getApplicationContext();
+        final File targetDir = modsDir;
+        MojoApplication.sExecutorService.execute(() -> {
+            try {
+                if (!targetDir.exists() && !targetDir.mkdirs()) throw new IOException("mkdirs failed");
+                String name = FileUtils.escapeFileName(Tools.getFileName(context, uri));
+                if (!name.endsWith(".jar")) name = name + ".jar";
+                File destination = new File(targetDir, name);
+                for (int i = 1; destination.exists(); i++) {
+                    destination = new File(targetDir, name.replace(".jar", " (" + i + ").jar"));
+                }
+                try (InputStream input = context.getContentResolver().openInputStream(uri)) {
+                    if (input == null) return;
+                    Tools.write(input, destination);
+                }
+                Activity activity = getActivity();
+                if (activity != null) activity.runOnUiThread(() -> {
+                    if (!isAdded()) return;
+                    reload();
+                    Toast.makeText(requireContext(), R.string.nx_mods_applied, Toast.LENGTH_SHORT).show();
+                });
+            } catch (Exception e) {
+                Activity activity = getActivity();
+                if (activity != null) activity.runOnUiThread(() -> {
+                    if (isAdded()) Tools.showError(requireContext(), e);
+                });
             }
-            reload();
-            Toast.makeText(requireContext(), R.string.nx_mods_applied, Toast.LENGTH_SHORT).show();
-        } catch (IOException e) {
-            Tools.showError(requireContext(), e);
-        }
+        });
     }
 }

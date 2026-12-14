@@ -153,6 +153,7 @@ public class ControlLayout extends FrameLayout {
 	private void removeAllButtons() {
 		mButtons = null;
 		for(ControlInterface button : getButtonChildren()){
+			if (button instanceof ControlButton) ((ControlButton) button).releaseIfPressed();
 			removeView(button.getControlView());
 		}
 
@@ -209,12 +210,18 @@ public class ControlLayout extends FrameLayout {
 
 	//While this is called onTouch, this should only be called from a ControlButton.
 	public void onTouch(View v, MotionEvent ev) {
+		MotionEvent mapped = MotionEvent.obtain(ev);
+		mapped.offsetLocation(v.getX(), v.getY());
+		try {
+			onMappedTouch(v, mapped);
+		} finally {
+			mapped.recycle();
+		}
+	}
+
+	private void onMappedTouch(View v, MotionEvent ev) {
 		int action = ev.getActionMasked();
 		ControlInterface lastControlButton = mapTable.get(v);
-
-		// Map location to screen coordinates
-		ev.offsetLocation(v.getX(), v.getY());
-
 
 		//Check if the action is cancelling, reset the lastControl button associated to the view
 		if (action == MotionEvent.ACTION_UP
@@ -241,6 +248,7 @@ public class ControlLayout extends FrameLayout {
 		// Update the state of all swipeable buttons
 		for (ControlInterface button : getButtonChildren()) {
 			if (!button.getProperties().isSwipeable) continue;
+			if (button.getControlView().getVisibility() != View.VISIBLE) continue;
 			if (eventInViewBounds(ev, button.getControlView())) {
 				//Press the new key
 				if (!button.equals(lastControlButton)) {
@@ -366,6 +374,7 @@ public class ControlLayout extends FrameLayout {
 				int b = t + height;
 				interfaceView.layout(l, t, r, b);
 			}
+			if (controlInterface instanceof ControlDrawer) ((ControlDrawer) controlInterface).syncIfMoved();
 		}
 	}
 
@@ -383,15 +392,12 @@ public class ControlLayout extends FrameLayout {
 		mEditing = editing;
 		for (ControlInterface button : getButtonChildren()) {
 			if (button instanceof ControlDrawer) {
-				((ControlDrawer) button).areButtonsVisible = editing;
+				ControlDrawer drawer = (ControlDrawer) button;
+				drawer.areButtonsVisible = editing;
+				drawer.setSubButtonsVisible(editing);
 			}
 			button.setVisible(true);
 			button.getControlView().setAlpha(editing ? 1f : mButtonsOpacity * button.getProperties().opacity);
-		}
-		if (editing) {
-			for (ControlInterface button : getButtonChildren()) {
-				if (button instanceof ControlDrawer) ((ControlDrawer) button).setVisible(true);
-			}
 		}
 	}
 
@@ -399,8 +405,11 @@ public class ControlLayout extends FrameLayout {
 	public void reload() {
 		CustomControls data = mLayout;
 		if (data == null) return;
+		boolean editing = mEditing;
 		mLayout = null;
 		loadLayout(data);
+		setControlVisible(mControlVisible);
+		if (editing) setEditing(true);
 	}
 
 	public void addNewButton() {
@@ -434,15 +443,17 @@ public class ControlLayout extends FrameLayout {
 		new ControlEditDialog(getContext(), this, button).show();
 	}
 
-	public void saveToPath(String path) {
-		if (mLayout == null) return;
+	public boolean saveToPath(String path) {
+		if (mLayout == null) return false;
 		mLayout.scaledAt = LauncherPreferences.PREF_BUTTONSIZE;
 		try {
 			java.io.File parent = new java.io.File(path).getParentFile();
 			if (parent != null && !parent.exists()) parent.mkdirs();
 			mLayout.save(path);
+			return true;
 		} catch (IOException e) {
 			git.artdeell.mojo.Tools.showError(getContext(), e);
+			return false;
 		}
 	}
 

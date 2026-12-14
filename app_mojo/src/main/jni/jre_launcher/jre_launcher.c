@@ -174,7 +174,7 @@ static bool executeMain(JNIEnv* vm_env, const char* mainClass, jobjectArray vm_a
 static void unloadJavaVM(java_vm_t* java_vm) {
     JavaVM *vm = java_vm->vm;
     (*vm)->DestroyJavaVM(vm);
-    dlclose(java_vm->handle);
+    java_vm->vm = NULL;
 }
 
 static void prepareSignalHandlers() {
@@ -208,6 +208,7 @@ Java_git_artdeell_mojo_utils_jre_JavaRunner_nativeLoadJVM(JNIEnv *env, jclass cl
     JNIEnv *vm_env = java_vm.vm_env;
     if(!installClassLoaderHooks(env, vm_env)) {
         hstr_free(appArgs);
+        unloadJavaVM(&java_vm);
         return JNI_FALSE;
     }
 
@@ -222,8 +223,6 @@ Java_git_artdeell_mojo_utils_jre_JavaRunner_nativeLoadJVM(JNIEnv *env, jclass cl
     (*env)->ReleaseStringUTFChars(env, mainClass, mainClassNameBuf);
 
     bool main_result = executeMain(vm_env, mainClassName, vm_appArgs);
-    (*java_vm.vm)->DetachCurrentThread(java_vm.vm);
-    (*java_vm.vm)->DestroyJavaVM(java_vm.vm);
     unloadJavaVM(&java_vm);
     if(!main_result) {
         throwException(env, STAGE_RUN_MAIN, JNI_ERR, "Failed to start the main class. Check latestlog.txt");

@@ -29,7 +29,10 @@ import git.artdeell.mojo.multirt.Runtime;
 public class SettingsFragment extends NexusFragment {
     private static final String[] RES_LABELS = {"100% (Padrão)", "83%", "75%", "67%", "50%"};
     private static final int[] RES_VALUES = {100, 83, 75, 67, 50};
-    private static final String[] RENDERER_VALUES = {"opengles2", "opengles3_ltw", "vulkan_zink", "freedreno_kgsl"};
+    private static final String[] RENDERER_VALUES = {
+            "opengles2", "opengles3_ltw", "vulkan_zink", "freedreno_kgsl",
+            "mesa_desktop", "mesa_desktop_ext", "vulkan_legacyzink"
+    };
 
     private Spinner language;
     private Spinner resolution;
@@ -57,6 +60,7 @@ public class SettingsFragment extends NexusFragment {
     private ScrollView scroll;
 
     private final List<String> javaRuntimeNames = new ArrayList<>();
+    private final List<String> javaRuntimeValues = new ArrayList<>();
     private String javaArgsValue = "";
     private long totalRamMb;
 
@@ -135,22 +139,25 @@ public class SettingsFragment extends NexusFragment {
 
     private void setupJavaRuntime() {
         javaRuntimeNames.clear();
+        javaRuntimeValues.clear();
         List<Runtime> runtimes = MultiRTUtils.getRuntimes();
         for (Runtime runtime : runtimes) {
+            javaRuntimeValues.add(runtime.name);
             javaRuntimeNames.add(runtime.javaVersion > 0
                     ? runtime.name + "  (Java " + runtime.javaVersion + ")"
                     : runtime.name);
         }
         if (javaRuntimeNames.isEmpty()) {
             javaRuntimeNames.add("Nenhum runtime instalado");
+            javaRuntimeValues.add("");
             java.setEnabled(false);
         }
         ArrayAdapter<String> adapter = spinnerAdapter(javaRuntimeNames.toArray(new String[0]));
         java.setAdapter(adapter);
         String current = NexusPrefs.getString(requireContext(), NexusPrefs.ENGINE_KEY_RUNTIME, "");
         int selection = 0;
-        for (int i = 0; i < runtimes.size(); i++) {
-            if (runtimes.get(i).name.equals(current)) {
+        for (int i = 0; i < javaRuntimeValues.size(); i++) {
+            if (javaRuntimeValues.get(i).equals(current)) {
                 selection = i;
                 break;
             }
@@ -189,7 +196,10 @@ public class SettingsFragment extends NexusFragment {
                 getString(R.string.nx_settings_renderer_gl4es),
                 getString(R.string.nx_settings_renderer_ltw),
                 getString(R.string.nx_settings_renderer_zink),
-                getString(R.string.nx_settings_renderer_freedreno)
+                getString(R.string.nx_settings_renderer_freedreno),
+                "Mesa (Desktop)",
+                "Mesa (externa)",
+                "Zink (legado)"
         };
         renderer.setAdapter(spinnerAdapter(labels));
         String current = NexusPrefs.getString(requireContext(), NexusPrefs.ENGINE_KEY_RENDERER, "opengles2");
@@ -283,6 +293,15 @@ public class SettingsFragment extends NexusFragment {
     // ===================== AÇÕES =====================
 
     private void save() {
+        boolean languageChanged = persist();
+        Toast.makeText(requireContext(), R.string.nx_settings_saved, Toast.LENGTH_SHORT).show();
+        if (languageChanged) {
+            Toast.makeText(requireContext(), R.string.nx_settings_lang_restart, Toast.LENGTH_LONG).show();
+        }
+    }
+
+    /** Grava todas as preferências da tela no SharedPreferences e recarrega o motor. */
+    private boolean persist() {
         Context context = requireContext();
         boolean wasEnglish = NexusPrefs.getBool(context, NexusPrefs.ENGINE_KEY_FORCE_ENGLISH, false);
         boolean isEnglish = language.getSelectedItemPosition() == 1;
@@ -305,16 +324,12 @@ public class SettingsFragment extends NexusFragment {
         NexusPrefs.setBool(context, "verifyManifest", verifyManifest.isChecked());
         NexusPrefs.setBool(context, "checkGameFiles", verifyFiles.isChecked());
         if (!javaRuntimeNames.isEmpty() && java.isEnabled()) {
-            NexusPrefs.setString(context, NexusPrefs.ENGINE_KEY_RUNTIME,
-                    javaRuntimeNames.get(java.getSelectedItemPosition()).split("  \\(")[0]);
+            String runtimeName = javaRuntimeValues.get(java.getSelectedItemPosition());
+            if (!runtimeName.isEmpty()) NexusPrefs.setString(context, NexusPrefs.ENGINE_KEY_RUNTIME, runtimeName);
         }
 
         NexusPrefs.reloadEngine(context);
-        Toast.makeText(context, R.string.nx_settings_saved, Toast.LENGTH_SHORT).show();
-
-        if (wasEnglish != isEnglish) {
-            Toast.makeText(context, R.string.nx_settings_lang_restart, Toast.LENGTH_LONG).show();
-        }
+        return wasEnglish != isEnglish;
     }
 
     private void restoreDefaults() {
@@ -338,6 +353,7 @@ public class SettingsFragment extends NexusFragment {
         downloadSource.setSelection(0);
         updateRamLabel();
         updateAppearanceLabels();
+        persist();
         Toast.makeText(requireContext(), R.string.nx_settings_restored, Toast.LENGTH_SHORT).show();
     }
 

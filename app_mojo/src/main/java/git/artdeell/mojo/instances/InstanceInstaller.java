@@ -87,17 +87,16 @@ public class InstanceInstaller implements ContextExecutorTask {
     public static void postInstallCheck(AssetManager assetManager) throws IOException {
         if(!sLastInstallInfo.exists() || !sLastInstallInfo.isFile()) return;
         InstanceInstaller lastInstaller = JSONUtils.readFromFile(sLastInstallInfo, InstanceInstaller.class);
-        boolean ignored = lastInstaller.installerJar().delete();
-        if(!sLastInstallInfo.delete()) throw new IOException("Failed to delete mod installer info");
         String targetVersionId = ProfileWatcher.consumePendingVersion(assetManager);
-        if(targetVersionId == null) return;
         for(Instance instance : Instances.loadAllInstances()) {
             if(!lastInstaller.equals(instance.installer)) continue;
             instance.installer = null;
-            instance.versionId = targetVersionId;
+            if(targetVersionId != null) instance.versionId = targetVersionId;
             instance.write();
         }
-        ExtraCore.setValue(ExtraConstants.REFRESH_VERSION_SPINNER, null);
+        boolean ignored = lastInstaller.installerJar().delete();
+        if(!sLastInstallInfo.delete()) throw new IOException("Failed to delete mod installer info");
+        if(targetVersionId != null) ExtraCore.setValue(ExtraConstants.REFRESH_VERSION_SPINNER, null);
     }
 
     public static void postInstallCheck(Context context) {

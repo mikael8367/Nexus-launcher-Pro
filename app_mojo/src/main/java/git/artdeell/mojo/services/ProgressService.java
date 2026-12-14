@@ -73,7 +73,7 @@ public class ProgressService extends Service implements TaskCountListener {
             startForeground(NotificationUtils.NOTIFICATION_ID_PROGRESS_SERVICE, notification);
         }
         if(ProgressKeeper.getTaskCount() < 1) stopSelf();
-        else ProgressKeeper.addTaskCountListener(this, false);
+        else ProgressKeeper.addTaskCountListener(this, true);
 
         return START_NOT_STICKY;
     }

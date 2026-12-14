@@ -227,6 +227,7 @@ public class JavaRunner {
                 case "--patch-module":
                 case "--upgrade-module-path":
                     iterator.remove();
+                    if (!iterator.hasNext()) break;
                     String argValue = iterator.next();
                     iterator.remove();
                     iterator.add(arg+"="+argValue);
@@ -242,8 +243,10 @@ public class JavaRunner {
                 case "-cp":
                     // remove classpath and the next argument (which is either garbage or pointless classpath definition)
                     iterator.remove();
-                    iterator.next();
-                    iterator.remove();
+                    if (iterator.hasNext()) {
+                        iterator.next();
+                        iterator.remove();
+                    }
                     break;
                 default:
                     if(arg.startsWith("-Xms") || arg.startsWith("-Xmx") || arg.startsWith("-XX:ActiveProcessorCount")) iterator.remove();

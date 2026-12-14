@@ -133,6 +133,11 @@ public class Instances {
     public static void removeInstance(Instance instance) throws IOException {
         File instanceDirectory = instance.mInstanceRoot;
         if(instanceDirectory == null) return;
+        if (instanceDirectory.getName().equals(LauncherPreferences.DEFAULT_PREF
+                .getString(LauncherPreferences.PREF_KEY_CURRENT_INSTANCE, ""))) {
+            LauncherPreferences.DEFAULT_PREF.edit()
+                    .remove(LauncherPreferences.PREF_KEY_CURRENT_INSTANCE).apply();
+        }
         org.apache.commons.io.FileUtils.deleteDirectory(instanceDirectory);
     }
 

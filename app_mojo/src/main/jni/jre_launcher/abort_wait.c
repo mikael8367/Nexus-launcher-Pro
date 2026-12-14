@@ -56,7 +56,7 @@ _Noreturn void abort_call(int code, bool is_signal) {
     abort_info.code = code;
     abort_info.is_signal = is_signal;
     futex_word = 0;
-    syscall(SYS_futex, &futex_word, FUTEX_WAKE, NULL);
+    syscall(SYS_futex, &futex_word, FUTEX_WAKE, 1, NULL, NULL, 0);
     while(true) {}
 }
 

@@ -53,9 +53,9 @@ public class Downloader {
         insertMetadata(downloads);
         try {
             performDownloads(downloads);
-        } catch (IOException | InterruptedException e) {
-            mDownloadService.shutdownNow();
-            mVerifyService.shutdownNow();
+        } catch (IOException | InterruptedException | RuntimeException e) {
+            if (mDownloadService != null) mDownloadService.shutdownNow();
+            if (mVerifyService != null) mVerifyService.shutdownNow();
             throw e;
         }
     }
@@ -210,7 +210,7 @@ public class Downloader {
 
     protected void downloadFile(File file, URL url, BytesCopiedListener listener) throws IOException {
         HttpURLConnection connection = openConnection(url);
-        if(Thread.interrupted()) throw new InterruptedIOException();
+        if(Thread.currentThread().isInterrupted()) throw new InterruptedIOException();
         try(FileOutputStream outputStream = new FileOutputStream(file)) {
             downloadToStream(connection, outputStream, listener);
         }finally {
@@ -228,7 +228,7 @@ public class Downloader {
             if(responseCode != 206) {
                 return false;
             }
-            if(Thread.interrupted()) throw new InterruptedIOException();
+            if(Thread.currentThread().isInterrupted()) throw new InterruptedIOException();
             try(FileOutputStream outputStream = new FileOutputStream(file, true)) {
                 downloadToStream(connection, outputStream, listener);
                 return true;
@@ -268,7 +268,7 @@ public class Downloader {
         if(files == null || files.length == 0) return 0;
         long usedSpace = 0;
         for(File f : files) {
-            if(Thread.interrupted()) return -1;
+            if(Thread.currentThread().isInterrupted()) return -1;
             long fileLen = f.length();
             if(fileLen != -1) usedSpace += fileLen;
         }

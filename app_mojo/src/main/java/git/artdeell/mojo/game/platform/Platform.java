@@ -113,7 +113,7 @@ public class Platform {
         isGrabbing = grabbing;
         Tools.runOnUiThread(() -> {
             if (mCursorImplementor != null) mCursorImplementor.onGrabState(grabbing);
-            for (PlatformGrabListener listener : grabListeners) {
+            for (PlatformGrabListener listener : new ArrayList<>(grabListeners)) {
                 listener.onGrabState(grabbing);
             }
         });
@@ -233,6 +233,10 @@ public class Platform {
      */
     public static void addGrabListener(PlatformGrabListener pgl) {
         grabListeners.add(pgl);
+    }
+
+    public static void removeGrabListener(PlatformGrabListener pgl) {
+        grabListeners.remove(pgl);
     }
 
     /**

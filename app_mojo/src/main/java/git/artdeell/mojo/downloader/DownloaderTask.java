@@ -18,7 +18,11 @@ public abstract class DownloaderTask implements Runnable {
     public final void run() {
         try {
             performTask();
-        } catch (InterruptedIOException ignored) {
+        } catch (InterruptedIOException e) {
+            // Interrupção real (shutdown) é silenciosa; timeout de socket é falha de rede.
+            if (!Thread.currentThread().isInterrupted()) {
+                mDownloader.taskException(e);
+            }
         } catch (IOException e) {
             mDownloader.taskException(e);
         } catch (Throwable t) {

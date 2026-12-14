@@ -42,6 +42,7 @@ public class ControlButton extends TextView implements ControlInterface {
     private boolean mHasBitmap;
 
     protected boolean mIsToggled = false;
+    protected boolean mPressed = false;
 
     public ControlButton(ControlLayout layout, ControlData properties) {
         super(layout.getContext());
@@ -116,6 +117,7 @@ public class ControlButton extends TextView implements ControlInterface {
 
     @Override
     public void handlePressed() {
+        mPressed = true;
         if(!getProperties().isToggle){
             sendKeyPresses(true);
         }
@@ -123,9 +125,23 @@ public class ControlButton extends TextView implements ControlInterface {
 
     @Override
     public void handleReleased() {
+        mPressed = false;
         if(!triggerToggle()) {
             sendKeyPresses(false);
         }
+    }
+
+    /** Cancelamento do gesto: solta a tecla sem alternar toggles. */
+    private void releaseCancelled() {
+        mPressed = false;
+        if (!getProperties().isToggle) sendKeyPresses(false);
+    }
+
+    /** Solta a tecla se o controle estiver pressionado (usado ao recarregar o layout). */
+    public void releaseIfPressed() {
+        if (!mPressed) return;
+        mPressed = false;
+        if (!getProperties().isToggle) sendKeyPresses(false);
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -156,8 +172,10 @@ public class ControlButton extends TextView implements ControlInterface {
             case MotionEvent.ACTION_POINTER_DOWN: // 5
                 handlePressed();
                 break;
-            case MotionEvent.ACTION_UP: // 1
             case MotionEvent.ACTION_CANCEL: // 3
+                releaseCancelled();
+                break;
+            case MotionEvent.ACTION_UP: // 1
             case MotionEvent.ACTION_POINTER_UP: // 6
                 handleReleased();
                 break;

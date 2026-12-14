@@ -16,6 +16,10 @@ public class ProfileWatcher {
         try(FileReader fileReader = new FileReader(sLauncherProfiles)) {
             store = Tools.GLOBAL_GSON.fromJson(fileReader, Profiles.class);
         }
+        if (store == null || store.profiles == null) {
+            installDefaultProfiles(assetManager);
+            return null;
+        }
         Map<String, ProfileBody> profiles = store.profiles;
         String versionId = null;
         for (Map.Entry<String, ProfileBody> entry : profiles.entrySet()) {

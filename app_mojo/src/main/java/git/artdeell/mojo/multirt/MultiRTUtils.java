@@ -28,13 +28,13 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class MultiRTUtils {
 
-    private static final HashMap<String,Runtime> sCache = new HashMap<>();
+    private static final ConcurrentHashMap<String,Runtime> sCache = new ConcurrentHashMap<>();
 
     private static final File RUNTIME_FOLDER = new File(Tools.MULTIRT_HOME);
     private static final String JAVA_VERSION_STR = "JAVA_VERSION=\"";
@@ -79,7 +79,7 @@ public class MultiRTUtils {
             uncompressTarXZ(runtimeInputStream, dest);
             runtimeInputStream.close();
             unpack200(nativeLibDir, RUNTIME_FOLDER + "/" + name);
-            read(name);
+            forceReread(name);
         } finally {
             ProgressLayout.clearProgress(ProgressLayout.UNPACK_RUNTIME);
         }
@@ -196,7 +196,7 @@ public class MultiRTUtils {
             }else{
                 returnRuntime =  new Runtime(name);
             }
-        }catch(IOException e) {
+        }catch(IOException | RuntimeException e) {
             returnRuntime =  new Runtime(name);
         }
         sCache.put(name, returnRuntime);
@@ -243,6 +243,7 @@ public class MultiRTUtils {
 
     private static void uncompressTarXZ(final InputStream tarFileInputStream, final File dest) throws IOException {
         git.artdeell.mojo.utils.FileUtils.ensureDirectory(dest);
+        final String canonicalDest = dest.getCanonicalPath();
 
         byte[] buffer = new byte[8192];
         try(TarArchiveInputStream tarIn = new TarArchiveInputStream(new XZCompressorInputStream(tarFileInputStream))) {
@@ -253,22 +254,27 @@ public class MultiRTUtils {
                 final String tarEntryName = tarEntry.getName();
                 ProgressLayout.setProgress(ProgressLayout.UNPACK_RUNTIME, 100, R.string.global_unpacking, tarEntryName);
 
-                File destPath = new File(dest, tarEntry.getName());
+                File destPath = new File(dest, tarEntryName);
+                String canonicalPath = destPath.getCanonicalPath();
+                if (!canonicalPath.startsWith(canonicalDest + File.separator)) {
+                    Log.e("MultiRT", "Blocked path traversal entry: " + tarEntryName);
+                    continue;
+                }
                 git.artdeell.mojo.utils.FileUtils.ensureParentDirectory(destPath);
                 if (tarEntry.isSymbolicLink()) {
                     try {
                         // android.system.Os
                         // Libcore one support all Android versions
-                        Os.symlink(tarEntry.getName(), tarEntry.getLinkName());
+                        Os.symlink(tarEntry.getLinkName(), destPath.getAbsolutePath());
                     } catch (Throwable e) {
                         Log.e("MultiRT", e.toString());
                     }
                 } else if (tarEntry.isDirectory()) {
                     git.artdeell.mojo.utils.FileUtils.ensureDirectory(destPath);
                 } else if (!destPath.exists() || destPath.length() != tarEntry.getSize()) {
-                    FileOutputStream os = new FileOutputStream(destPath);
-                    IOUtils.copyLarge(tarIn, os, buffer);
-                    os.close();
+                    try (FileOutputStream os = new FileOutputStream(destPath)) {
+                        IOUtils.copyLarge(tarIn, os, buffer);
+                    }
                 }
             }
         }

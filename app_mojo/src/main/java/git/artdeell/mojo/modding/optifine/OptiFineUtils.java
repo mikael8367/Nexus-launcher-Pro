@@ -28,7 +28,7 @@ public class OptiFineUtils {
         instanceInstaller.installerUrlTransformer = "optifine";
         instanceInstaller.installerDownloadUrl = version.downloadUrl;
         instanceInstaller.installerJar = installerLocation.getAbsolutePath();
-        instanceInstaller.commandLineArgs = List.of("-javaagent:"+ Tools.DIR_DATA+"/forge_installer/forge_installer.jar=OF");
+        instanceInstaller.commandLineArgs = java.util.Collections.singletonList("-javaagent:"+ Tools.DIR_DATA+"/forge_installer/forge_installer.jar=OF");
         return instanceInstaller;
     }
 

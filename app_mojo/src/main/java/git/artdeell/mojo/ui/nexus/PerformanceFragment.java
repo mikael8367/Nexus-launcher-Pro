@@ -131,14 +131,16 @@ public class PerformanceFragment extends NexusFragment {
 
     /** Mostra o FPS que o jogo deve alcançar neste dispositivo (estimativa por hardware). */
     private void updateFpsEstimate() {
-        int score = NexusPrefs.getInt(requireContext(), NexusOptimizer.KEY_BENCH_SCORE, 0);
+        Context context = getContext();
+        if (context == null) return;
+        int score = NexusPrefs.getInt(context, NexusOptimizer.KEY_BENCH_SCORE, 0);
         if (score == 0) {
             fpsValue.setText("-- FPS");
             fpsSub.setText(R.string.nx_perf_analyzing);
             runBenchmark(false);
             return;
         }
-        int fps = NexusOptimizer.estimateFps(requireContext(), score, refreshRate);
+        int fps = NexusOptimizer.estimateFps(context, score, refreshRate);
         fpsValue.setText(fps + " FPS");
         fpsSub.setText(getString(R.string.nx_perf_estimated_at, refreshRate));
         NexusAnim.animateProgress(fpsBar, Math.min(100, fps));
@@ -161,8 +163,10 @@ public class PerformanceFragment extends NexusFragment {
             final String fRenderer = renderer;
             final String fVendor = vendor;
             final int fGles = gles;
-            if (getActivity() == null) return;
-            getActivity().runOnUiThread(() -> {
+            android.app.Activity activity = getActivity();
+            if (activity == null) return;
+            activity.runOnUiThread(() -> {
+                if (!isAdded()) return;
                 gpuValue.setText(shorten(fRenderer));
                 gpuSub.setText("OpenGL ES " + Math.max(fGles, 2) + " • " + fVendor);
                 gpuBar.setProgress(Math.min(100, Math.max(fGles, 2) * 33));
@@ -251,7 +255,7 @@ public class PerformanceFragment extends NexusFragment {
     // ===================== BENCHMARK =====================
 
     private void runBenchmark(boolean showResult) {
-        final Context context = requireContext();
+        final Context context = requireContext().getApplicationContext();
         if (showResult) {
             Toast.makeText(context, R.string.nx_perf_benchmark_running, Toast.LENGTH_SHORT).show();
         }
@@ -274,9 +278,11 @@ public class PerformanceFragment extends NexusFragment {
             final int fOps = operations;
             final int fElapsed = elapsed;
             final int fScore = score;
-            if (getActivity() == null) return;
             NexusPrefs.setInt(context, NexusOptimizer.KEY_BENCH_SCORE, fScore);
-            getActivity().runOnUiThread(() -> {
+            android.app.Activity activity = getActivity();
+            if (activity == null) return;
+            activity.runOnUiThread(() -> {
+                if (!isAdded()) return;
                 updateFpsEstimate();
                 if (showResult) {
                     new AlertDialog.Builder(requireContext())

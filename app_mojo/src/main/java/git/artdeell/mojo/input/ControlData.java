@@ -257,6 +257,35 @@ public class ControlData {
         return calculate(insertedPos);
     }
 
+    /**
+     * Valida uma expressão dinâmica sem executá-la de verdade.
+     * As variáveis (${width}, ${margin}, ...) são substituídas por valores dummy.
+     */
+    public static boolean isValidExpression(String expression) {
+        if (expression == null || expression.isEmpty()) return false;
+        if (expression.contains("Infinity") || expression.contains("NaN")) return false;
+        try {
+            String test = expression.replaceAll("\\$\\{\\w+\\}", "1");
+            new ExpressionBuilder(test)
+                    .function(new Function("dp", 1) {
+                        @Override
+                        public double apply(double... args) {
+                            return args[0];
+                        }
+                    })
+                    .function(new Function("px", 1) {
+                        @Override
+                        public double apply(double... args) {
+                            return args[0];
+                        }
+                    })
+                    .build();
+            return true;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
     @SuppressWarnings("BooleanMethodIsAlwaysInverted")
     public boolean containsKeycode(int keycodeToCheck) {
         for (int keycode : keycodes)

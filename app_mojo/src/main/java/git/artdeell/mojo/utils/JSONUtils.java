@@ -33,8 +33,22 @@ public class JSONUtils {
     }
 
     public static void writeToFile(File file, Object target) throws IOException {
-        try(FileWriter fileWriter = new FileWriter(file)) {
-            Tools.GLOBAL_GSON.toJson(target, fileWriter);
+        synchronized (JSONUtils.class) {
+            File parent = file.getParentFile();
+            if (parent != null && !parent.exists() && !parent.mkdirs()) {
+                throw new IOException("Failed to create directory " + parent);
+            }
+            // Escrita atômica: um crash no meio não corrompe o arquivo original.
+            File temp = new File(file.getAbsolutePath() + ".tmp");
+            try (FileWriter fileWriter = new FileWriter(temp)) {
+                Tools.GLOBAL_GSON.toJson(target, fileWriter);
+            }
+            if (!temp.renameTo(file)) {
+                if (!file.delete() || !temp.renameTo(file)) {
+                    boolean ignored = temp.delete();
+                    throw new IOException("Failed to write " + file);
+                }
+            }
         }
     }
 

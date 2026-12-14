@@ -29,7 +29,12 @@ static void replaceLibPathInEnvBlock(JNIEnv *env, jbyteArray* envBlock, jint* en
         env_block_replacement_warning = true;
     }
     char envStr[1024];
-    jsize new_envl = snprintf(envStr, sizeof(envStr) / sizeof(char), "LD_LIBRARY_PATH=%s%cPATH=%s", directory, 0 ,directory) + 1;
+    int written = snprintf(envStr, sizeof(envStr) / sizeof(char), "LD_LIBRARY_PATH=%s%cPATH=%s", directory, 0 ,directory);
+    if(written < 0 || written >= (int)(sizeof(envStr) / sizeof(char))) {
+        printf("exec_hooks WARN: env block too long, skipping replacement\n");
+        return;
+    }
+    jsize new_envl = written + 1;
     jbyteArray newBlock = (*env)->NewByteArray(env, new_envl);
     (*env)->SetByteArrayRegion(env, newBlock, 0, new_envl, (jbyte*) envStr);
     *envBlock = newBlock;
@@ -44,7 +49,7 @@ static jint hooked_ProcessImpl_forkAndExec(JNIEnv *env, jobject process, jint mo
     const char *pProg = (char *)((*env)->GetByteArrayElements(env, prog, NULL));
     const char* pProgBaseName = basename(pProg);
     const size_t basename_len = strlen(pProgBaseName);
-    char prog_basename[basename_len];
+    char prog_basename[basename_len + 1];
     memcpy(&prog_basename, pProgBaseName, basename_len + 1);
     (*env)->ReleaseByteArrayElements(env, prog, (jbyte *)pProg, 0);
 
@@ -85,6 +90,10 @@ void hookExec(JNIEnv *env) {
         hookClass = (*env)->FindClass(env, "java/lang/ProcessImpl");
     } else {
         hookClass = (*env)->FindClass(env, "java/lang/UNIXProcess");
+    }
+    if(orig_ProcessImpl_forkAndExec == NULL) {
+        printf("Failed to register forkAndExec: original function not found\n");
+        return;
     }
     if(hookClass == NULL) {
         (*env)->ExceptionDescribe(env);
