@@ -63,6 +63,7 @@ import git.artdeell.mojo.game.platform.backend.DummyBackend;
 import git.artdeell.mojo.prefs.LauncherPreferences;
 import git.artdeell.mojo.services.GameService;
 import git.artdeell.mojo.tasks.AsyncAssetManager;
+import git.artdeell.mojo.ui.nexus.NexusAnim;
 import git.artdeell.mojo.ui.nexus.NexusPrefs;
 import git.artdeell.mojo.ui.nexus.QuickSettingsDialog;
 import git.artdeell.mojo.utils.JREUtils;
@@ -418,6 +419,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         isInEditor = true;
         mControlLayout.setEditing(true);
         editorToolbar.setVisibility(View.VISIBLE);
+        NexusAnim.pressAll(editorToolbar);
 
         findViewById(R.id.nx_editor_add).setOnClickListener(v -> mControlLayout.addNewButton());
         findViewById(R.id.nx_editor_save).setOnClickListener(v -> {

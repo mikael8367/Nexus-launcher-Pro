@@ -123,6 +123,10 @@ public class ControlEditDialog extends Dialog {
         });
         findViewById(R.id.nx_ce_cancel).setOnClickListener(v -> dismiss());
         findViewById(R.id.nx_ce_save).setOnClickListener(v -> save());
+
+        View decor = getWindow() != null ? getWindow().getDecorView() : null;
+        NexusAnim.dialogIn(decor);
+        NexusAnim.pressAll(decor);
     }
 
     private void updateLabels() {

@@ -92,6 +92,7 @@ public class SettingsFragment extends NexusFragment {
         gameDir.setText(Tools.DIR_GAME_HOME);
         view.findViewById(R.id.nx_set_game_dir_browse).setOnClickListener(v ->
                 Tools.openPath(context, new java.io.File(Tools.DIR_GAME_HOME), false));
+        NexusAnim.enter(view);
     }
 
     // ===================== SETUP =====================

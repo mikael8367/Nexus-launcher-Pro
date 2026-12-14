@@ -46,6 +46,9 @@
         <item name="android:textSize">15sp</item>
         <item name="android:clickable">true</item>
         <item name="android:focusable">true</item>
+        <item name="android:elevation">6dp</item>
+        <item name="android:outlineAmbientShadowColor">@color/nx_purple</item>
+        <item name="android:outlineSpotShadowColor">@color/nx_purple_bright</item>
     </style>
     <style name="NxButton.Secondary" parent="NxText">
         <item name="android:background">@drawable/nx_bg_secondary_button</item>

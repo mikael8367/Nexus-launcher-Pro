@@ -30,6 +30,7 @@ public class HomeFragment extends NexusFragment {
         view.findViewById(R.id.nx_home_card_config).setOnClickListener(v -> activity.showScreen(NexusActivity.SCREEN_SETTINGS));
         view.findViewById(R.id.nx_home_card_secure).setOnClickListener(v -> activity.showScreen(NexusActivity.SCREEN_ABOUT));
         refreshInstance(view);
+        NexusAnim.enter(view);
     }
 
     @Override

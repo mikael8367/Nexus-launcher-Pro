@@ -39,6 +39,7 @@ public class VersionsFragment extends NexusFragment {
     private TextView emptyView;
     private TextView sortButton;
     private TextView typeButton;
+    private ListView listView;
     private String query = "";
     private int filter = 0;
     private int typeFilter = 0;
@@ -53,6 +54,7 @@ public class VersionsFragment extends NexusFragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         ListView list = view.findViewById(R.id.nx_versions_list);
+        listView = list;
         emptyView = view.findViewById(R.id.nx_versions_empty);
         sortButton = view.findViewById(R.id.nx_versions_sort);
         typeButton = view.findViewById(R.id.nx_versions_type);
@@ -117,6 +119,7 @@ public class VersionsFragment extends NexusFragment {
         });
 
         loadVersions();
+        NexusAnim.enter(view);
     }
 
     private int typeLabel() {
@@ -221,6 +224,7 @@ public class VersionsFragment extends NexusFragment {
         }
 
         adapter.setRows(shown);
+        if (!shown.isEmpty()) NexusAnim.animateList(listView);
         emptyView.setVisibility(shown.isEmpty() ? View.VISIBLE : View.GONE);
         if (shown.isEmpty()) emptyView.setText(R.string.nx_versions_empty);
     }

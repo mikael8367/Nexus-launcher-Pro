@@ -121,6 +121,7 @@ public class ModsFragment extends NexusFragment {
         });
 
         instance = getNexusActivity().getSelectedInstance();
+        NexusAnim.enter(view);
         if (instance == null) {
             empty.setText(R.string.nx_mods_no_instance);
             empty.setVisibility(View.VISIBLE);
@@ -164,6 +165,7 @@ public class ModsFragment extends NexusFragment {
             Collections.sort(shown, (a, b) -> Long.compare(b.file.lastModified(), a.file.lastModified()));
         }
         adapter.setRows(shown);
+        if (!shown.isEmpty()) NexusAnim.animateList(list);
 
         int active = 0;
         for (ModAdapter.Row row : all) if (row.enabled) active++;

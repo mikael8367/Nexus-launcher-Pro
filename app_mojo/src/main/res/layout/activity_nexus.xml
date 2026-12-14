@@ -7,6 +7,7 @@
 
     <!-- ======= BARRA LATERAL ======= -->
     <LinearLayout
+        android:id="@+id/nx_sidebar"
         android:layout_width="232dp"
         android:layout_height="match_parent"
         android:background="@drawable/nx_bg_sidebar"
@@ -14,16 +15,31 @@
         android:padding="16dp">
 
         <FrameLayout
-            android:layout_width="72dp"
-            android:layout_height="72dp"
-            android:background="@drawable/nx_bg_logo">
+            android:layout_width="110dp"
+            android:layout_height="110dp"
+            android:layout_marginStart="-12dp"
+            android:layout_marginTop="-12dp">
 
             <ImageView
-                android:layout_width="56dp"
-                android:layout_height="56dp"
+                android:id="@+id/nx_logo_glow"
+                android:layout_width="110dp"
+                android:layout_height="110dp"
+                android:contentDescription="@null"
+                android:src="@drawable/nx_glow_purple" />
+
+            <FrameLayout
+                android:layout_width="72dp"
+                android:layout_height="72dp"
                 android:layout_gravity="center"
-                android:contentDescription="@string/nx_app_name"
-                android:src="@drawable/ic_nx_logo" />
+                android:background="@drawable/nx_bg_logo">
+
+                <ImageView
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@string/nx_app_name"
+                    android:src="@drawable/ic_nx_logo" />
+            </FrameLayout>
         </FrameLayout>
 
         <ScrollView

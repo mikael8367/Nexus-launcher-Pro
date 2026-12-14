@@ -162,6 +162,10 @@ public class QuickSettingsDialog extends Dialog {
         findViewById(R.id.nx_qs_close_icon).setOnClickListener(v -> dismiss());
         findViewById(R.id.nx_qs_close_btn).setOnClickListener(v -> dismiss());
         findViewById(R.id.nx_qs_restore).setOnClickListener(v -> restoreDefaults());
+
+        View decor = getWindow() != null ? getWindow().getDecorView() : null;
+        NexusAnim.dialogIn(decor);
+        NexusAnim.pressAll(decor);
     }
 
     private void restoreDefaults() {

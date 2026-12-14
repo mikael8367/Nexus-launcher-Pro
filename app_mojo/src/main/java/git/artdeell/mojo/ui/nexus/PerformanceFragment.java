@@ -84,6 +84,7 @@ public class PerformanceFragment extends NexusFragment {
 
         loadGpuInfo();
         monitor = new StatsMonitor(requireContext(), this::onStats);
+        NexusAnim.enter(view);
     }
 
     @Override
@@ -116,17 +117,17 @@ public class PerformanceFragment extends NexusFragment {
     private void onStats(StatsMonitor.Stats stats) {
         cpuValue.setText(Math.round(stats.cpuPercent) + "%");
         cpuSub.setText(String.format(Locale.US, "%d núcleos • Frequência dinâmica", Runtime.getRuntime().availableProcessors()));
-        cpuBar.setProgress(Math.round(stats.cpuPercent));
+        NexusAnim.animateProgress(cpuBar, Math.round(stats.cpuPercent));
 
         float usedGb = stats.ramUsedMb / 1024f;
         float totalGb = stats.ramTotalMb / 1024f;
         ramValue.setText(String.format(Locale.US, "%.1f GB", usedGb));
         ramSub.setText(String.format(Locale.US, "%.1f GB disponíveis de %.0f GB", totalGb - usedGb, totalGb));
-        ramBar.setProgress(stats.ramTotalMb > 0 ? (int) (stats.ramUsedMb * 100 / stats.ramTotalMb) : 0);
+        NexusAnim.animateProgress(ramBar, stats.ramTotalMb > 0 ? (int) (stats.ramUsedMb * 100 / stats.ramTotalMb) : 0);
 
         fpsValue.setText(stats.fps + " FPS");
         fpsSub.setText(getString(R.string.nx_perf_stable) + " • " + refreshRate + " Hz");
-        fpsBar.setProgress(Math.min(100, stats.fps));
+        NexusAnim.animateProgress(fpsBar, Math.min(100, stats.fps));
     }
 
     private void loadGpuInfo() {
@@ -176,6 +177,8 @@ public class PerformanceFragment extends NexusFragment {
     private void applyMode(int newMode, boolean persist) {
         mode = newMode;
         updateModeChips();
+        TextView selected = newMode == 0 ? modeSave : newMode == 2 ? modeTurbo : modeBalanced;
+        NexusAnim.pulse(selected);
         Context context = requireContext();
         switch (newMode) {
             case 0:

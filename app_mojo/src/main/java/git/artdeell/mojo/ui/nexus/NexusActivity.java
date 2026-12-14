@@ -112,6 +112,12 @@ public class NexusActivity extends BaseActivity {
         findViewById(R.id.nx_account_button).setOnClickListener(v -> showAccountPicker());
         findViewById(R.id.nx_version_button).setOnClickListener(v -> showVersionPicker());
 
+        NexusAnim.glow(findViewById(R.id.nx_logo_glow));
+        NexusAnim.breathe(findViewById(R.id.nx_logo_glow));
+        NexusAnim.enter(findViewById(R.id.nx_sidebar));
+        NexusAnim.pressAll(findViewById(R.id.nx_account_button));
+        NexusAnim.pressAll(findViewById(R.id.nx_version_button));
+
         ProgressLayout progress = findViewById(R.id.nx_progress);
         progress.observe(ProgressLayout.DOWNLOAD_GAME);
         progress.observe(ProgressLayout.DOWNLOAD_VERSION_LIST);
@@ -145,6 +151,7 @@ public class NexusActivity extends BaseActivity {
         headerSubtitle.setText(SUBTITLES[index]);
         Fragment fragment = createFragment(index);
         getSupportFragmentManager().beginTransaction()
+                .setCustomAnimations(R.anim.nx_fade_in, R.anim.nx_fade_out)
                 .replace(R.id.nx_content, fragment, "nx_screen_" + index)
                 .commitAllowingStateLoss();
     }
@@ -171,6 +178,7 @@ public class NexusActivity extends BaseActivity {
             text.setTextColor(ContextCompat.getColor(this, selected ? R.color.nx_white : R.color.nx_text));
             icon.setImageTintList(ColorStateList.valueOf(
                     ContextCompat.getColor(this, selected ? R.color.nx_white : R.color.nx_nav_icon)));
+            if (selected) NexusAnim.pulse(item);
         }
     }
 
