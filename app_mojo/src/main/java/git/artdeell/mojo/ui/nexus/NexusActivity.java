@@ -272,6 +272,10 @@ public class NexusActivity extends BaseActivity {
         Account account = Accounts.getCurrent();
         accountName.setText(account != null ? account.username : getString(R.string.nx_account));
         refreshAccountAvatar(account);
+        Fragment settingsFragment = getSupportFragmentManager().findFragmentByTag("nx_screen_" + SCREEN_SETTINGS);
+        if (settingsFragment instanceof SettingsFragment && !settingsFragment.isHidden()) {
+            ((SettingsFragment) settingsFragment).refreshAccountSkinSection();
+        }
 
         Instance instance = getSelectedInstance();
         View statusDot = findViewById(R.id.nx_status_dot);
