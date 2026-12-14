@@ -237,6 +237,12 @@ public class VersionsFragment extends NexusFragment {
         }
     }
 
+    @Override
+    public void onHiddenChanged(boolean hidden) {
+        super.onHiddenChanged(hidden);
+        if (!hidden) refreshInstalledVersions();
+    }
+
     public void refreshInstalledVersions() {
         if (!isAdded() || adapter == null || emptyView == null) return;
         JVersionList cached = NexusActivity.getVersionList();
