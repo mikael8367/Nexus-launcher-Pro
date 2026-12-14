@@ -27,6 +27,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import java.io.IOException;
 
 import git.artdeell.mojo.R;
+import git.artdeell.mojo.utils.LocaleUtils;
 import git.artdeell.mojo.authenticator.AuthType;
 import git.artdeell.mojo.authenticator.listener.LoginListener;
 
@@ -40,6 +41,12 @@ import git.artdeell.mojo.authenticator.listener.LoginListener;
  * tocar no campo.
  */
 public final class OAuthLoginActivity extends AppCompatActivity {
+
+    @Override
+    protected void attachBaseContext(android.content.Context newBase) {
+        super.attachBaseContext(LocaleUtils.setLocale(newBase));
+    }
+
     private static final String TAG = "OAuthLogin";
 
     private static final String MS_REDIRECT = "https://login.live.com/oauth20_desktop.srf";
