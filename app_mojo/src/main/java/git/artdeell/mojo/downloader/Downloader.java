@@ -35,6 +35,7 @@ public class Downloader {
     protected static final File sPartFileDir = new File(Tools.DIR_GAME_HOME, "partfiles");
     private final String mProgressKey;
     private final AtomicReference<IOException> mThreadException = new AtomicReference<>();
+    private final AtomicReference<Throwable> mFatalException = new AtomicReference<>();
     private final AtomicInteger mDownloadedFileCounter = new AtomicInteger();
     private final AtomicLong mDownloadedSizeCounter = new AtomicLong();
     private final AtomicLong mInternetUsageCounter = new AtomicLong();
@@ -61,6 +62,7 @@ public class Downloader {
 
     private void performDownloads(ArrayList<? extends TaskMetadata> metadata) throws IOException, InterruptedException {
         mThreadException.set(null);
+        mFatalException.set(null);
         mDownloadedFileCounter.set(0);
         mDownloadedSizeCounter.set(0);
         mDownloadService = Executors.newFixedThreadPool(6);
@@ -80,8 +82,7 @@ public class Downloader {
         }
         double totalMegabytes = totalSize / ONE_MEGABYTE;
         while(mDownloadedFileCounter.get() < totalCount) {
-            IOException exception = mThreadException.get();
-            if(exception != null) throw exception;
+            checkTaskExceptions();
             if(sizeCounter) reportSizeProgress(totalMegabytes);
             else reportCountProgress(R.string.newerdl_downloading_files_count, totalCount);
             Thread.sleep(33);
@@ -96,6 +97,7 @@ public class Downloader {
 
     private void insertMetadata(ArrayList<? extends TaskMetadata> metadata) throws IOException, InterruptedException {
         mThreadException.set(null);
+        mFatalException.set(null);
         mDownloadedFileCounter.set(0);
         ArrayList<TaskMetadata> reducedList = new ArrayList<>();
         for(TaskMetadata element : metadata) {
@@ -107,8 +109,7 @@ public class Downloader {
             for(TaskMetadata element : reducedList) executorService.submit(new CompleteMetadataTask(element, this));
             executorService.shutdown();
             while (!executorService.awaitTermination(33, TimeUnit.MILLISECONDS)) {
-                IOException exception = mThreadException.get();
-                if(exception != null) throw exception;
+                checkTaskExceptions();
                 reportCountProgress(R.string.newerdl_inserting_metadata_count, reducedList.size());
             }
         }
@@ -136,6 +137,19 @@ public class Downloader {
 
     protected void taskException(IOException e) {
         mThreadException.set(e);
+    }
+
+    protected void fatalTaskException(Throwable t) {
+        mFatalException.compareAndSet(null, t);
+    }
+
+    /** Aborta o download se alguma tarefa falhou, em vez de esperar para sempre pelo contador. */
+    private void checkTaskExceptions() throws IOException {
+        Throwable fatal = mFatalException.get();
+        if (fatal instanceof IOException) throw (IOException) fatal;
+        if (fatal != null) throw new RuntimeException(fatal);
+        IOException exception = mThreadException.get();
+        if (exception != null) throw exception;
     }
 
     protected void disableSizeCounter() {

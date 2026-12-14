@@ -102,8 +102,9 @@ public class MoJsonDownloader extends Downloader {
             } catch (InterruptedException ignored) {
             } catch (Exception e) {
                 listener.onDownloadFailed(e);
+            } finally {
+                ProgressLayout.clearProgress(ProgressLayout.DOWNLOAD_GAME);
             }
-            ProgressLayout.clearProgress(ProgressLayout.DOWNLOAD_GAME);
         });
     }
 

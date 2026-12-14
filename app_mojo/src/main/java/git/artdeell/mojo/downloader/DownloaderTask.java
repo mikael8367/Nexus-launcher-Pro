@@ -21,6 +21,10 @@ public abstract class DownloaderTask implements Runnable {
         } catch (InterruptedIOException ignored) {
         } catch (IOException e) {
             mDownloader.taskException(e);
+        } catch (Throwable t) {
+            // Nunca deixar uma exceção inesperada travar o contador de downloads.
+            mDownloader.fatalTaskException(t);
+            Log.e("DownloaderTask", "Fatal error during download task", t);
         }
     }
 

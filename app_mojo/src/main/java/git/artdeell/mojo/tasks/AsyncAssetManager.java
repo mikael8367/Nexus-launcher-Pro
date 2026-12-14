@@ -70,22 +70,26 @@ public class AsyncAssetManager {
                 Tools.copyAssetFile(ctx,"resolv.conf",Tools.DIR_DATA, false);
             } catch (IOException e) {
                 Log.e("AsyncAssetManager", "Failed to unpack critical components !");
+            } finally {
+                ProgressLayout.clearProgress(ProgressLayout.EXTRACT_SINGLE_FILES);
             }
-            ProgressLayout.clearProgress(ProgressLayout.EXTRACT_SINGLE_FILES);
         });
     }
 
     public static void unpackComponents(Context ctx){
         ProgressLayout.setProgress(ProgressLayout.EXTRACT_COMPONENTS, 0);
         sExecutorService.execute(() -> {
-            tryUnpackComponent(ctx, "caciocavallo", false);
-            tryUnpackComponent(ctx, "caciocavallo17", false);
+            try {
+                tryUnpackComponent(ctx, "caciocavallo", false);
+                tryUnpackComponent(ctx, "caciocavallo17", false);
 
-            tryUnpackComponent(ctx, "security", true);
-            tryUnpackComponent(ctx, "forge_installer", true);
-            tryUnpackComponent(ctx, "authlib-injector", true);
-            tryUnpackComponent(ctx, "noblocklist", true);
-            ProgressLayout.clearProgress(ProgressLayout.EXTRACT_COMPONENTS);
+                tryUnpackComponent(ctx, "security", true);
+                tryUnpackComponent(ctx, "forge_installer", true);
+                tryUnpackComponent(ctx, "authlib-injector", true);
+                tryUnpackComponent(ctx, "noblocklist", true);
+            } finally {
+                ProgressLayout.clearProgress(ProgressLayout.EXTRACT_COMPONENTS);
+            }
         });
     }
 

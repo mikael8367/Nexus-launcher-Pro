@@ -49,6 +49,7 @@
     <string name="nx_versions_play">Jogar</string>
     <string name="nx_versions_install">Instalar</string>
     <string name="nx_versions_loading">Carregando lista de versões…</string>
+    <string name="nx_versions_installing">Instalando…</string>
     <string name="nx_versions_empty">Nenhuma versão encontrada</string>
     <string name="nx_versions_installed">Instalada</string>
     <string name="nx_versions_sub_latest">A versão mais recente do Minecraft!</string>

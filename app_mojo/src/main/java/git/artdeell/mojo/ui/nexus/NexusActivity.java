@@ -197,12 +197,15 @@ public class NexusActivity extends BaseActivity {
         accountName.setText(account != null ? account.username : getString(R.string.nx_account));
 
         Instance instance = getSelectedInstance();
+        View statusDot = findViewById(R.id.nx_status_dot);
         if (instance != null) {
             bottomVersion.setText("Minecraft " + instance.versionId);
             statusText.setText(R.string.nx_ready);
+            statusDot.setBackgroundResource(R.drawable.nx_bg_status_dot);
         } else {
             bottomVersion.setText(R.string.nx_no_version);
             statusText.setText(R.string.nx_no_instance);
+            statusDot.setBackgroundResource(R.drawable.nx_bg_status_dot_off);
         }
     }
 
@@ -256,29 +259,42 @@ public class NexusActivity extends BaseActivity {
     // ======================= INSTALAR VERSÃO =======================
 
     public void installVersion(JVersionList.Version version) {
-        try {
-            Instance instance = Instances.createInstance(setter -> {
-                setter.name = version.id;
-                setter.versionId = version.id;
-                setter.sharedData = true;
-            }, version.id);
-            Instances.setSelectedInstance(instance);
-            onInstanceChanged();
-            Toast.makeText(this, R.string.nx_versions_installed, Toast.LENGTH_SHORT).show();
-            new MoJsonDownloader().start(getAssets(), version, version.id, new MoJsonExtras.DoneListener() {
-                @Override
-                public void onDownloadDone(File[] classpath) {
-                    runOnUiThread(() -> Toast.makeText(NexusActivity.this, R.string.nx_versions_installed, Toast.LENGTH_SHORT).show());
+        Toast.makeText(this, R.string.nx_versions_installing, Toast.LENGTH_SHORT).show();
+        new MoJsonDownloader().start(getAssets(), version, version.id, new MoJsonExtras.DoneListener() {
+            @Override
+            public void onDownloadDone(File[] classpath) {
+                try {
+                    Instance instance = findInstance(version.id);
+                    if (instance == null) {
+                        instance = Instances.createInstance(setter -> {
+                            setter.name = version.id;
+                            setter.versionId = version.id;
+                            setter.sharedData = true;
+                        }, version.id);
+                    }
+                    Instances.setSelectedInstance(instance);
+                    runOnUiThread(() -> {
+                        onInstanceChanged();
+                        Toast.makeText(NexusActivity.this, R.string.nx_versions_installed, Toast.LENGTH_SHORT).show();
+                    });
+                } catch (IOException e) {
+                    runOnUiThread(() -> Tools.showError(NexusActivity.this, e));
                 }
+            }
 
-                @Override
-                public void onDownloadFailed(Throwable throwable) {
-                    runOnUiThread(() -> Tools.showError(NexusActivity.this, throwable, true));
-                }
-            });
-        } catch (IOException e) {
-            Tools.showError(this, e);
+            @Override
+            public void onDownloadFailed(Throwable throwable) {
+                runOnUiThread(() -> Tools.showError(NexusActivity.this, throwable, true));
+            }
+        });
+    }
+
+    @Nullable
+    private static Instance findInstance(String versionId) throws IOException {
+        for (Instance instance : Instances.loadAllInstances()) {
+            if (versionId.equals(instance.versionId)) return instance;
         }
+        return null;
     }
 
     // ======================= SELETORES =======================

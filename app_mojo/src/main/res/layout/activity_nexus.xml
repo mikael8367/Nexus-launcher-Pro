@@ -372,6 +372,7 @@
             android:paddingEnd="20dp">
 
             <View
+                android:id="@+id/nx_status_dot"
                 android:layout_width="10dp"
                 android:layout_height="10dp"
                 android:background="@drawable/nx_bg_status_dot" />
