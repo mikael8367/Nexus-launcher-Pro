@@ -389,12 +389,20 @@ public class GameRunner {
     private static void addAuthlibInjectorArgs(List<String> javaArgList, Account account) {
         String injectorUrl = account.authType.injectorUrl;
         if(injectorUrl == null) return;
-        javaArgList.add("-javaagent:"+Tools.DIR_DATA+"/authlib-injector/authlib-injector.jar="+injectorUrl);
+        File injector = new File(Tools.DIR_DATA, "authlib-injector/authlib-injector.jar");
+        if(!injector.exists()) return;
+        javaArgList.add("-javaagent:"+injector.getAbsolutePath()+"="+injectorUrl);
     }
 
     private static void addNoBlocklistArgs(List<String> javaArgList) {
         if(!LauncherPreferences.PREF_DISABLE_BLOCKLIST) return;
-        javaArgList.add("-javaagent:"+Tools.DIR_DATA+"/noblocklist/NoBlocklist-1.0-SNAPSHOT-all.jar");
+        File dir = new File(Tools.DIR_DATA, "noblocklist");
+        File[] jars = dir.listFiles((d, name) -> name.endsWith(".jar"));
+        if(jars == null || jars.length == 0) {
+            // Componente ainda não extraído: segue sem o agente em vez de impedir o jogo de abrir.
+            return;
+        }
+        javaArgList.add("-javaagent:"+jars[0].getAbsolutePath());
     }
 
     // Skip setting essential flags from the version JSON as we already override them
