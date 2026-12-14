@@ -445,8 +445,9 @@ public class NexusActivity extends BaseActivity {
                     postLoaderUnavailable(utils.getName(), version.id);
                     return;
                 }
+                String instanceName = uniqueInstanceName(utils.getName() + " " + version.id);
                 Instance instance = Instances.createInstance(setter -> {
-                    setter.name = uniqueInstanceName(utils.getName() + " " + version.id);
+                    setter.name = instanceName;
                     setter.versionId = installedId;
                     setter.sharedData = true;
                 }, installedId);
@@ -493,8 +494,9 @@ public class NexusActivity extends BaseActivity {
                     postLoaderUnavailable(utils.getName(), version.id);
                     return;
                 }
+                String instanceName = uniqueInstanceName(utils.getName() + " " + version.id);
                 Instance instance = Instances.createInstance(setter -> {
-                    setter.name = uniqueInstanceName(utils.getName() + " " + version.id);
+                    setter.name = instanceName;
                     setter.versionId = version.id;
                     setter.sharedData = true;
                     setter.installer = installer;
@@ -528,8 +530,9 @@ public class NexusActivity extends BaseActivity {
                 }
                 OptiFineUtils.OptiFineVersion optifine = versions.optifineVersions.get(index).get(0);
                 InstanceInstaller installer = OptiFineUtils.createInstaller(optifine);
+                String instanceName = uniqueInstanceName("OptiFine " + version.id);
                 Instance instance = Instances.createInstance(setter -> {
-                    setter.name = uniqueInstanceName("OptiFine " + version.id);
+                    setter.name = instanceName;
                     setter.versionId = version.id;
                     setter.sharedData = true;
                     setter.installer = installer;
@@ -552,8 +555,9 @@ public class NexusActivity extends BaseActivity {
             @Override
             public void onDownloadDone(File[] classpath) {
                 try {
+                    String instanceName = uniqueInstanceName(version.id);
                     Instance instance = Instances.createInstance(setter -> {
-                        setter.name = uniqueInstanceName(version.id);
+                        setter.name = instanceName;
                         setter.versionId = version.id;
                         setter.sharedData = true;
                     }, version.id);
