@@ -35,6 +35,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import git.artdeell.mojo.MojoApplication;
 import git.artdeell.mojo.R;
@@ -628,7 +629,7 @@ public class SettingsFragment extends NexusFragment {
                 NexusPrefs.getBool(context, NexusPrefs.ENGINE_KEY_FORCE_ENGLISH, false) ? "en-GB" : "pt-BR");
         int languageIndex = Math.max(0, Math.min(language.getSelectedItemPosition(), LANGUAGE_TAGS.length - 1));
         String selectedLanguage = LANGUAGE_TAGS[languageIndex];
-        boolean isEnglish = "en".equalsIgnoreCase(java.util.Locale.forLanguageTag(selectedLanguage).getLanguage());
+        boolean isEnglish = "en".equalsIgnoreCase(Locale.forLanguageTag(selectedLanguage).getLanguage());
         NexusPrefs.setBool(context, NexusPrefs.KEY_KEEP_SCREEN, keepScreen.isChecked());
         NexusPrefs.setBool(context, NexusPrefs.KEY_CLOSE_LAUNCHER, closeLauncher.isChecked());
         NexusPrefs.setBool(context, NexusPrefs.KEY_FULLSCREEN, fullscreen.isChecked());
