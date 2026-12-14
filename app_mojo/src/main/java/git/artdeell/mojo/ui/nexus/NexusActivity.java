@@ -1,6 +1,7 @@
 package git.artdeell.mojo.ui.nexus;
 
 import android.content.Intent;
+import android.graphics.Bitmap;
 import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.text.SpannableString;
@@ -89,6 +90,8 @@ public class NexusActivity extends BaseActivity {
     private TextView headerTitle;
     private TextView headerSubtitle;
     private TextView accountName;
+    private ImageView accountAvatar;
+    private String skinRequestKey;
     private TextView bottomVersion;
     private TextView statusText;
 
@@ -109,6 +112,7 @@ public class NexusActivity extends BaseActivity {
         headerTitle = findViewById(R.id.nx_header_title);
         headerSubtitle = findViewById(R.id.nx_header_subtitle);
         accountName = findViewById(R.id.nx_account_name);
+        accountAvatar = findViewById(R.id.nx_account_avatar);
         bottomVersion = findViewById(R.id.nx_bottom_version);
         statusText = findViewById(R.id.nx_status_text);
 
@@ -251,6 +255,7 @@ public class NexusActivity extends BaseActivity {
     public void refreshChrome() {
         Account account = Accounts.getCurrent();
         accountName.setText(account != null ? account.username : getString(R.string.nx_account));
+        refreshAccountAvatar(account);
 
         Instance instance = getSelectedInstance();
         View statusDot = findViewById(R.id.nx_status_dot);
@@ -263,6 +268,48 @@ public class NexusActivity extends BaseActivity {
             statusText.setText(R.string.nx_no_instance);
             statusDot.setBackgroundResource(R.drawable.nx_bg_status_dot_off);
         }
+    }
+
+    /**
+     * Mostra a cabeça da skin em contas online. Contas offline não possuem uma skin
+     * vinculada ao perfil, então mantêm o ícone padrão sem fazer requisições externas.
+     */
+    private void refreshAccountAvatar(@Nullable Account account) {
+        if (account == null || account.isLocal()) {
+            accountAvatar.setImageResource(R.drawable.ic_nx_account);
+            skinRequestKey = null;
+            return;
+        }
+
+        Bitmap cachedFace = account.getSkinFace();
+        if (cachedFace != null && !cachedFace.isRecycled()) {
+            accountAvatar.setImageBitmap(cachedFace);
+            return;
+        }
+
+        accountAvatar.setImageResource(R.drawable.ic_nx_account);
+        final String requestKey = account.authType.name() + ":" + account.profileId;
+        if (requestKey.equals(skinRequestKey)) return;
+        skinRequestKey = requestKey;
+
+        // O download da skin ocorre fora da thread principal para não travar a interface.
+        MojoApplication.sExecutorService.execute(() -> {
+            try {
+                account.updateSkinFace();
+                Bitmap downloadedFace = account.getSkinFace();
+                runOnUiThread(() -> {
+                    if (!canTouchUi()) return;
+                    Account current = Accounts.getCurrent();
+                    if (current == null || current.authType != account.authType
+                            || !requestKey.equals(current.authType.name() + ":" + current.profileId)) return;
+                    if (downloadedFace != null && !downloadedFace.isRecycled()) {
+                        accountAvatar.setImageBitmap(downloadedFace);
+                    }
+                });
+            } catch (Exception ignored) {
+                // Mantém o ícone padrão se o serviço de skin estiver indisponível.
+            }
+        });
     }
 
     // ======================= INICIAR JOGO =======================
