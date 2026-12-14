@@ -113,6 +113,21 @@
     <string name="nx_settings_notifications">Notificações &amp; Atualizações</string>
     <string name="nx_settings_auto_updates">Atualizações Automáticas</string>
     <string name="nx_settings_mod_notifications">Exibir Notificações de Mods</string>
+    <string name="nx_settings_render">Renderização</string>
+    <string name="nx_settings_renderer">Renderizador:</string>
+    <string name="nx_settings_angle">Usar ANGLE</string>
+    <string name="nx_settings_vsync">VSync</string>
+    <string name="nx_settings_sustained">Desempenho sustentado</string>
+    <string name="nx_settings_downloads">Downloads &amp; Verificação</string>
+    <string name="nx_settings_verify_manifest">Verificar manifesto</string>
+    <string name="nx_settings_verify_files">Verificar arquivos do jogo</string>
+    <string name="nx_settings_download_source">Fonte de download:</string>
+    <string name="nx_settings_renderer_gl4es">GL4ES (OpenGL ES 2)</string>
+    <string name="nx_settings_renderer_ltw">LTW (OpenGL ES 3)</string>
+    <string name="nx_settings_renderer_zink">Zink (Vulkan)</string>
+    <string name="nx_settings_renderer_freedreno">Freedreno (Adreno)</string>
+    <string name="nx_settings_source_default">Padrão (Mojang)</string>
+    <string name="nx_settings_source_bmclapi">BMCLAPI (espelho)</string>
     <string name="nx_settings_appearance">Aparência</string>
     <string name="nx_settings_ui_scale">Escala da Interface</string>
     <string name="nx_settings_restore">Restaurar Padrões</string>
@@ -157,6 +172,15 @@
     <string name="nx_perf_benchmark_running">Executando…</string>
     <string name="nx_perf_benchmark_result">Pontuação: %1$d\nOperações: %2$d\nTempo: %3$d ms</string>
     <string name="nx_perf_optimized_toast">Otimizações aplicadas!</string>
+    <string name="nx_perf_analyzing">Analisando dispositivo…</string>
+    <string name="nx_perf_estimated_at">Estimado para o jogo • máx. %1$d Hz</string>
+    <string name="nx_opt_title">Otimizações aplicadas</string>
+    <string name="nx_opt_ram">%1$d MB de RAM alocados</string>
+    <string name="nx_opt_resolution">Resolução em %1$d%%</string>
+    <string name="nx_opt_renderer">Renderizador: %1$s</string>
+    <string name="nx_opt_vsync">VSync: %1$s</string>
+    <string name="nx_opt_sustained">Desempenho sustentado ativado</string>
+    <string name="nx_opt_affinity">Prioridade em big cores (%1$d núcleos)</string>
     <string name="nx_perf_temperature">Temperatura: %1$s</string>
 
     <!-- Sobre -->

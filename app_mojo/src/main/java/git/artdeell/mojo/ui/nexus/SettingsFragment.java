@@ -29,16 +29,24 @@ import git.artdeell.mojo.multirt.Runtime;
 public class SettingsFragment extends NexusFragment {
     private static final String[] RES_LABELS = {"100% (Padrão)", "83%", "75%", "67%", "50%"};
     private static final int[] RES_VALUES = {100, 83, 75, 67, 50};
+    private static final String[] RENDERER_VALUES = {"opengles2", "opengles3_ltw", "vulkan_zink", "freedreno_kgsl"};
 
     private Spinner language;
     private Spinner resolution;
     private Spinner java;
+    private Spinner renderer;
+    private Spinner downloadSource;
     private Switch keepScreen;
     private Switch closeLauncher;
     private Switch fullscreen;
     private Switch customArgs;
     private Switch notifyUpdates;
     private Switch notifyMods;
+    private Switch angle;
+    private Switch vsync;
+    private Switch sustained;
+    private Switch verifyManifest;
+    private Switch verifyFiles;
     private SeekBar ram;
     private SeekBar buttonSize;
     private SeekBar buttonTransparency;
@@ -65,12 +73,19 @@ public class SettingsFragment extends NexusFragment {
         language = view.findViewById(R.id.nx_set_language);
         resolution = view.findViewById(R.id.nx_set_resolution);
         java = view.findViewById(R.id.nx_set_java);
+        renderer = view.findViewById(R.id.nx_set_renderer);
+        downloadSource = view.findViewById(R.id.nx_set_download_source);
         keepScreen = view.findViewById(R.id.nx_set_keep_screen);
         closeLauncher = view.findViewById(R.id.nx_set_close_launcher);
         fullscreen = view.findViewById(R.id.nx_set_fullscreen);
         customArgs = view.findViewById(R.id.nx_set_custom_args);
         notifyUpdates = view.findViewById(R.id.nx_set_notify_updates);
         notifyMods = view.findViewById(R.id.nx_set_notify_mods);
+        angle = view.findViewById(R.id.nx_set_angle);
+        vsync = view.findViewById(R.id.nx_set_vsync);
+        sustained = view.findViewById(R.id.nx_set_sustained);
+        verifyManifest = view.findViewById(R.id.nx_set_verify_manifest);
+        verifyFiles = view.findViewById(R.id.nx_set_verify_files);
         ram = view.findViewById(R.id.nx_set_ram);
         buttonSize = view.findViewById(R.id.nx_set_button_size);
         buttonTransparency = view.findViewById(R.id.nx_set_button_transparency);
@@ -83,6 +98,8 @@ public class SettingsFragment extends NexusFragment {
         setupLanguage();
         setupResolution();
         setupJavaRuntime();
+        setupRenderer();
+        setupDownloadSource();
         setupRam();
         setupAppearance();
         setupToggles();
@@ -167,6 +184,31 @@ public class SettingsFragment extends NexusFragment {
                 Math.round(mb / 1024f), Math.round(recommended / 1024f), Math.round(totalRamMb / 1024f)));
     }
 
+    private void setupRenderer() {
+        String[] labels = {
+                getString(R.string.nx_settings_renderer_gl4es),
+                getString(R.string.nx_settings_renderer_ltw),
+                getString(R.string.nx_settings_renderer_zink),
+                getString(R.string.nx_settings_renderer_freedreno)
+        };
+        renderer.setAdapter(spinnerAdapter(labels));
+        String current = NexusPrefs.getString(requireContext(), NexusPrefs.ENGINE_KEY_RENDERER, "opengles2");
+        for (int i = 0; i < RENDERER_VALUES.length; i++) {
+            if (RENDERER_VALUES[i].equals(current)) {
+                renderer.setSelection(i);
+                break;
+            }
+        }
+    }
+
+    private void setupDownloadSource() {
+        downloadSource.setAdapter(spinnerAdapter(
+                getString(R.string.nx_settings_source_default),
+                getString(R.string.nx_settings_source_bmclapi)));
+        String current = NexusPrefs.getString(requireContext(), "downloadSource", "default");
+        downloadSource.setSelection("bmclapi".equals(current) ? 1 : 0);
+    }
+
     private void setupAppearance() {
         buttonSize.setProgress((int) NexusPrefs.getInt(requireContext(), NexusPrefs.ENGINE_KEY_BUTTON_SIZE, 100));
         buttonTransparency.setProgress(NexusPrefs.getInt(requireContext(), NexusPrefs.ENGINE_KEY_BUTTON_TRANSPARENCY, 100));
@@ -193,6 +235,11 @@ public class SettingsFragment extends NexusFragment {
         fullscreen.setChecked(NexusPrefs.getBool(context, NexusPrefs.KEY_FULLSCREEN, true));
         notifyUpdates.setChecked(NexusPrefs.getBool(context, NexusPrefs.KEY_NOTIFY_UPDATES, true));
         notifyMods.setChecked(NexusPrefs.getBool(context, NexusPrefs.KEY_NOTIFY_MODS, true));
+        angle.setChecked(NexusPrefs.getBool(context, "use_angle", false));
+        vsync.setChecked(NexusPrefs.getBool(context, NexusPrefs.ENGINE_KEY_VSYNC, true));
+        sustained.setChecked(NexusPrefs.getBool(context, NexusPrefs.ENGINE_KEY_SUSTAINED, false));
+        verifyManifest.setChecked(NexusPrefs.getBool(context, "verifyManifest", true));
+        verifyFiles.setChecked(NexusPrefs.getBool(context, "checkGameFiles", true));
 
         javaArgsValue = NexusPrefs.getString(context, NexusPrefs.ENGINE_KEY_JAVA_ARGS, "");
         customArgs.setChecked(!javaArgsValue.isEmpty());
@@ -250,6 +297,13 @@ public class SettingsFragment extends NexusFragment {
         NexusPrefs.setInt(context, NexusPrefs.ENGINE_KEY_BUTTON_TRANSPARENCY, buttonTransparency.getProgress());
         NexusPrefs.setBool(context, NexusPrefs.ENGINE_KEY_FORCE_ENGLISH, isEnglish);
         NexusPrefs.setString(context, NexusPrefs.ENGINE_KEY_JAVA_ARGS, customArgs.isChecked() ? javaArgsValue : "");
+        NexusPrefs.setString(context, NexusPrefs.ENGINE_KEY_RENDERER, RENDERER_VALUES[renderer.getSelectedItemPosition()]);
+        NexusPrefs.setString(context, "downloadSource", downloadSource.getSelectedItemPosition() == 1 ? "bmclapi" : "default");
+        NexusPrefs.setBool(context, "use_angle", angle.isChecked());
+        NexusPrefs.setBool(context, NexusPrefs.ENGINE_KEY_VSYNC, vsync.isChecked());
+        NexusPrefs.setBool(context, NexusPrefs.ENGINE_KEY_SUSTAINED, sustained.isChecked());
+        NexusPrefs.setBool(context, "verifyManifest", verifyManifest.isChecked());
+        NexusPrefs.setBool(context, "checkGameFiles", verifyFiles.isChecked());
         if (!javaRuntimeNames.isEmpty() && java.isEnabled()) {
             NexusPrefs.setString(context, NexusPrefs.ENGINE_KEY_RUNTIME,
                     javaRuntimeNames.get(java.getSelectedItemPosition()).split("  \\(")[0]);
@@ -275,6 +329,13 @@ public class SettingsFragment extends NexusFragment {
         resolution.setSelection(0);
         buttonSize.setProgress(100);
         buttonTransparency.setProgress(100);
+        angle.setChecked(false);
+        vsync.setChecked(true);
+        sustained.setChecked(false);
+        verifyManifest.setChecked(true);
+        verifyFiles.setChecked(true);
+        renderer.setSelection(0);
+        downloadSource.setSelection(0);
         updateRamLabel();
         updateAppearanceLabels();
         Toast.makeText(requireContext(), R.string.nx_settings_restored, Toast.LENGTH_SHORT).show();

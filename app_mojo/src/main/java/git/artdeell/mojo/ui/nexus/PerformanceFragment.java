@@ -72,17 +72,20 @@ public class PerformanceFragment extends NexusFragment {
         loadMode();
 
         view.findViewById(R.id.nx_perf_optimize).setOnClickListener(v -> {
-            applyMode(2, true);
-            switchChunk.setChecked(true);
-            switchMem.setChecked(true);
-            switchPriority.setChecked(true);
-            switchBg.setChecked(true);
-            persistSwitches();
-            Toast.makeText(requireContext(), R.string.nx_perf_optimized_toast, Toast.LENGTH_SHORT).show();
+            NexusOptimizer.Result result = NexusOptimizer.optimize(requireContext(), 2);
+            mode = 2;
+            updateModeChips();
+            loadSwitches();
+            new AlertDialog.Builder(requireContext())
+                    .setTitle(R.string.nx_opt_title)
+                    .setMessage(android.text.TextUtils.join("\n", result.applied))
+                    .setPositiveButton(R.string.nx_ok, null)
+                    .show();
         });
-        view.findViewById(R.id.nx_perf_benchmark).setOnClickListener(v -> runBenchmark());
+        view.findViewById(R.id.nx_perf_benchmark).setOnClickListener(v -> runBenchmark(true));
 
         loadGpuInfo();
+        updateFpsEstimate();
         monitor = new StatsMonitor(requireContext(), this::onStats);
         NexusAnim.enter(view);
     }
@@ -124,10 +127,21 @@ public class PerformanceFragment extends NexusFragment {
         ramValue.setText(String.format(Locale.US, "%.1f GB", usedGb));
         ramSub.setText(String.format(Locale.US, "%.1f GB disponíveis de %.0f GB", totalGb - usedGb, totalGb));
         NexusAnim.animateProgress(ramBar, stats.ramTotalMb > 0 ? (int) (stats.ramUsedMb * 100 / stats.ramTotalMb) : 0);
+    }
 
-        fpsValue.setText(stats.fps + " FPS");
-        fpsSub.setText(getString(R.string.nx_perf_stable) + " • " + refreshRate + " Hz");
-        NexusAnim.animateProgress(fpsBar, Math.min(100, stats.fps));
+    /** Mostra o FPS que o jogo deve alcançar neste dispositivo (estimativa por hardware). */
+    private void updateFpsEstimate() {
+        int score = NexusPrefs.getInt(requireContext(), NexusOptimizer.KEY_BENCH_SCORE, 0);
+        if (score == 0) {
+            fpsValue.setText("-- FPS");
+            fpsSub.setText(R.string.nx_perf_analyzing);
+            runBenchmark(false);
+            return;
+        }
+        int fps = NexusOptimizer.estimateFps(requireContext(), score, refreshRate);
+        fpsValue.setText(fps + " FPS");
+        fpsSub.setText(getString(R.string.nx_perf_estimated_at, refreshRate));
+        NexusAnim.animateProgress(fpsBar, Math.min(100, fps));
     }
 
     private void loadGpuInfo() {
@@ -236,9 +250,11 @@ public class PerformanceFragment extends NexusFragment {
 
     // ===================== BENCHMARK =====================
 
-    private void runBenchmark() {
+    private void runBenchmark(boolean showResult) {
         final Context context = requireContext();
-        Toast.makeText(context, R.string.nx_perf_benchmark_running, Toast.LENGTH_SHORT).show();
+        if (showResult) {
+            Toast.makeText(context, R.string.nx_perf_benchmark_running, Toast.LENGTH_SHORT).show();
+        }
         MojoApplication.sExecutorService.execute(() -> {
             byte[] data = new byte[1024 * 1024];
             for (int i = 0; i < data.length; i++) data[i] = (byte) i;
@@ -259,12 +275,17 @@ public class PerformanceFragment extends NexusFragment {
             final int fElapsed = elapsed;
             final int fScore = score;
             if (getActivity() == null) return;
-            getActivity().runOnUiThread(() ->
+            NexusPrefs.setInt(context, NexusOptimizer.KEY_BENCH_SCORE, fScore);
+            getActivity().runOnUiThread(() -> {
+                updateFpsEstimate();
+                if (showResult) {
                     new AlertDialog.Builder(requireContext())
                             .setTitle(R.string.nx_perf_benchmark_title)
                             .setMessage(getString(R.string.nx_perf_benchmark_result, fScore, fOps, fElapsed))
                             .setPositiveButton(R.string.nx_ok, null)
-                            .show());
+                            .show();
+                }
+            });
         });
     }
 }
