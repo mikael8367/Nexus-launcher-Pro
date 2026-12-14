@@ -65,7 +65,7 @@ public class AsyncAssetManager {
         ProgressLayout.setProgress(ProgressLayout.EXTRACT_SINGLE_FILES, 0);
         sExecutorService.execute(() -> {
             try {
-                Tools.copyAssetFile(ctx, "default.json", Tools.CTRLMAP_PATH, false);
+                migrateDefaultControls(ctx);
                 Tools.copyAssetFile(ctx, "launcher_profiles.json", Tools.DIR_GAME_NEW, false);
                 Tools.copyAssetFile(ctx,"resolv.conf",Tools.DIR_DATA, false);
             } catch (IOException e) {
@@ -74,6 +74,22 @@ public class AsyncAssetManager {
                 ProgressLayout.clearProgress(ProgressLayout.EXTRACT_SINGLE_FILES);
             }
         });
+    }
+
+    /**
+     * Atualiza o layout de controles padrão quando o asset embutido muda de versão,
+     * preservando layouts personalizados de versões anteriores do arquivo.
+     */
+    private static void migrateDefaultControls(Context ctx) throws IOException {
+        File marker = new File(Tools.CTRLMAP_PATH, "default.version");
+        String bundled;
+        try (InputStream stream = ctx.getAssets().open("default.version")) {
+            bundled = IOUtils.toString(stream, StandardCharsets.UTF_8).trim();
+        }
+        String local = marker.exists() ? Tools.read(marker).trim() : null;
+        if (bundled.equals(local)) return;
+        Tools.copyAssetFile(ctx, "default.json", Tools.CTRLMAP_PATH, true);
+        Tools.write(marker, bundled);
     }
 
     public static void unpackComponents(Context ctx){

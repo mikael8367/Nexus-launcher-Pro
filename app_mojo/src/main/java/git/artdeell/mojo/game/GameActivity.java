@@ -64,6 +64,7 @@ import git.artdeell.mojo.prefs.LauncherPreferences;
 import git.artdeell.mojo.services.GameService;
 import git.artdeell.mojo.tasks.AsyncAssetManager;
 import git.artdeell.mojo.ui.nexus.NexusPrefs;
+import git.artdeell.mojo.ui.nexus.QuickSettingsDialog;
 import git.artdeell.mojo.utils.JREUtils;
 import git.artdeell.mojo.utils.MCOptionUtils;
 import git.artdeell.mojo.authenticator.accounts.Account;
@@ -91,6 +92,8 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
     private ControlLayout mControlLayout;
     private View mLoadingScreen;
     private GameRenderer mGameRenderer;
+    private View editorToolbar;
+    private boolean isInEditor;
 
     Instance instance;
     Account account;
@@ -231,12 +234,14 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
 
             // Menu
             gameActionArrayAdapter = new ArrayAdapter<>(this,
-                    android.R.layout.simple_list_item_1, getResources().getStringArray(R.array.menu_ingame));
+                    R.layout.item_nexus_menu, getResources().getStringArray(R.array.menu_ingame));
             gameActionClickListener = (parent, view, position, id) -> {
                 switch(position) {
                      case 0: dialogForceClose(GameActivity.this); break;
                      case 1: openLogOutput(); break;
                      case 2: dialogSendCustomKey(); break;
+                     case 3: openQuickSettings(); break;
+                     case 4: openCustomControls(); break;
                 }
                 drawerLayout.closeDrawers();
             };
@@ -300,6 +305,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         loggerView = findViewById(R.id.mainLoggerView);
         touchCharInput = findViewById(R.id.mainTouchCharInput);
         mDrawerPullButton = findViewById(R.id.drawer_button);
+        editorToolbar = findViewById(R.id.nx_editor_toolbar);
         mLoadingScreen = findViewById(R.id.main_loading_screen);
     }
 
@@ -404,6 +410,40 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         loggerView.setVisibility(View.VISIBLE);
     }
 
+    private void openQuickSettings() {
+        new QuickSettingsDialog(this, launcherGLView, mControlLayout, mGyroControl).show();
+    }
+
+    private void openCustomControls() {
+        isInEditor = true;
+        mControlLayout.setEditing(true);
+        editorToolbar.setVisibility(View.VISIBLE);
+
+        findViewById(R.id.nx_editor_add).setOnClickListener(v -> mControlLayout.addNewButton());
+        findViewById(R.id.nx_editor_save).setOnClickListener(v -> {
+            mControlLayout.saveToPath(instance.getLaunchControls());
+            Toast.makeText(this, R.string.nx_editor_saved, Toast.LENGTH_SHORT).show();
+            exitEditor();
+        });
+        findViewById(R.id.nx_editor_exit).setOnClickListener(v -> exitEditor());
+    }
+
+    private void exitEditor() {
+        isInEditor = false;
+        mControlLayout.setEditing(false);
+        editorToolbar.setVisibility(View.GONE);
+        try {
+            mControlLayout.loadLayout(instance.getLaunchControls());
+        } catch (IOException e) {
+            try {
+                mControlLayout.loadLayout(Tools.CTRLDEF_FILE);
+            } catch (IOException ex) {
+                Tools.showError(this, ex);
+            }
+        }
+        mDrawerPullButton.setVisibility(mControlLayout.hasMenuButton() ? View.GONE : View.VISIBLE);
+    }
+
     public static void toggleMouse(Context ctx) {
         // Avoid going through the JNI each time.
         if (Platform.isGrabbing()) return;
@@ -427,6 +467,13 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
+        if(isInEditor) {
+            if(event.getKeyCode() == KeyEvent.KEYCODE_BACK) {
+                if(event.getAction() == KeyEvent.ACTION_DOWN) exitEditor();
+                return true;
+            }
+            return super.dispatchKeyEvent(event);
+        }
         boolean handleEvent;
         if(!(handleEvent = launcherGLView.processKeyEvent(event))) {
             if (event.getKeyCode() == KeyEvent.KEYCODE_BACK && !touchCharInput.isEnabled()) {

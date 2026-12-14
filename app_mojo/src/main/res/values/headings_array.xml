@@ -4,6 +4,8 @@
         <item>@string/control_forceclose</item>
         <item>@string/control_viewout</item>
         <item>@string/control_customkey</item>
+        <item>@string/nx_menu_quick_settings</item>
+        <item>@string/nx_menu_edit_controls</item>
     </string-array>
 
     <string-array name="download_source_names">

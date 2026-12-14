@@ -171,6 +171,51 @@
     <string name="nx_about_source_value">github.com/mikael8367/Nexus-launcher-Pro</string>
     <string name="nx_about_credits">Baseado no MojoLauncher / PojavLauncher</string>
 
+    <!-- In-game -->
+    <string name="nx_menu_quick_settings">Configurações rápidas</string>
+    <string name="nx_menu_edit_controls">Editar controles</string>
+    <string name="nx_qs_title">Configurações Rápidas</string>
+    <string name="nx_qs_resolution">Resolução</string>
+    <string name="nx_qs_button_size">Tamanho dos botões</string>
+    <string name="nx_qs_transparency">Transparência dos botões</string>
+    <string name="nx_qs_mouse_speed">Velocidade do mouse</string>
+    <string name="nx_qs_gyro">Giroscópio</string>
+    <string name="nx_qs_sustained">Desempenho sustentado</string>
+    <string name="nx_qs_vsync">VSync</string>
+    <string name="nx_qs_restore">Restaurar padrões</string>
+    <string name="nx_qs_close">Fechar</string>
+    <string name="nx_qs_percent">%d%%</string>
+    <string name="nx_editor_add">Adicionar botão</string>
+    <string name="nx_editor_save">Salvar</string>
+    <string name="nx_editor_exit">Sair</string>
+    <string name="nx_editor_hint">Arraste para mover, toque para editar</string>
+    <string name="nx_editor_saved">Layout de controles salvo</string>
+    <string name="nx_editor_added">Botão adicionado</string>
+    <string name="nx_ce_title">Editar controle</string>
+    <string name="nx_ce_name">Nome</string>
+    <string name="nx_ce_key">Tecla</string>
+    <string name="nx_ce_width">Largura</string>
+    <string name="nx_ce_height">Altura</string>
+    <string name="nx_ce_opacity">Opacidade</string>
+    <string name="nx_ce_corner">Arredondamento</string>
+    <string name="nx_ce_toggle">Alternável (toggle)</string>
+    <string name="nx_ce_swipeable">Deslizável (swipe)</string>
+    <string name="nx_ce_ingame">Exibir no jogo</string>
+    <string name="nx_ce_inmenu">Exibir no menu</string>
+    <string name="nx_ce_delete">Excluir</string>
+    <string name="nx_ce_save">Salvar</string>
+    <string name="nx_ce_key_pick">Escolher tecla</string>
+    <string name="nx_ce_special_keyboard">Teclado</string>
+    <string name="nx_ce_special_menu">Menu</string>
+    <string name="nx_ce_special_mouse_pri">Mouse esquerdo</string>
+    <string name="nx_ce_special_mouse_sec">Mouse direito</string>
+    <string name="nx_ce_special_mouse_mid">Mouse do meio</string>
+    <string name="nx_ce_special_scroll_up">Scroll +</string>
+    <string name="nx_ce_special_scroll_down">Scroll -</string>
+    <string name="nx_ce_special_virtual_mouse">Mouse virtual</string>
+    <string name="nx_ce_special_toggle_ctrl">Alternar controles</string>
+    <string name="nx_ce_special_keyboard_pan">Pan do teclado</string>
+
     <!-- Diálogos -->
     <string name="nx_dialog_versions">Selecionar Versão</string>
     <string name="nx_dialog_accounts">Minha Conta</string>

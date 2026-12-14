@@ -39,6 +39,8 @@ public class ControlLayout extends FrameLayout {
 
 	private ControlButtonMenuListener mMenuListener;
 
+	private boolean mEditing = false;
+
 	public ControlLayout(Context ctx) {
 		super(ctx);
 	}
@@ -148,6 +150,7 @@ public class ControlLayout extends FrameLayout {
 
 
 	private void removeAllButtons() {
+		mButtons = null;
 		for(ControlInterface button : getButtonChildren()){
 			removeView(button.getControlView());
 		}
@@ -367,6 +370,79 @@ public class ControlLayout extends FrameLayout {
 
 	public boolean areControlVisible(){
 		return mControlVisible;
+	}
+
+	// ==================== MODO DE EDIÇÃO ====================
+
+	public boolean isEditing() {
+		return mEditing;
+	}
+
+	public void setEditing(boolean editing) {
+		mEditing = editing;
+		for (ControlInterface button : getButtonChildren()) {
+			if (button instanceof ControlDrawer) {
+				((ControlDrawer) button).areButtonsVisible = editing;
+			}
+			button.setVisible(true);
+			button.getControlView().setAlpha(editing ? 1f : mButtonsOpacity * button.getProperties().opacity);
+		}
+		if (editing) {
+			for (ControlInterface button : getButtonChildren()) {
+				if (button instanceof ControlDrawer) ((ControlDrawer) button).setVisible(true);
+			}
+		}
+	}
+
+	/** Recarrega o layout atual (usado após editar um controle). */
+	public void reload() {
+		CustomControls data = mLayout;
+		if (data == null) return;
+		mLayout = null;
+		loadLayout(data);
+	}
+
+	public void addNewButton() {
+		if (mLayout == null) return;
+		ControlData data = new ControlData("Novo", new int[]{}, "0.5 * ${screen_width}", "0.5 * ${screen_height}");
+		data.bgColor = 0x66171222;
+		data.strokeColor = 0x668B5CF6;
+		data.strokeWidth = 1.5f;
+		data.cornerRadius = 25;
+		data.opacity = 1f;
+		mLayout.mControlDataList.add(data);
+		reload();
+	}
+
+	public void removeControl(ControlInterface button) {
+		if (mLayout == null) return;
+		ControlData properties = button.getProperties();
+		if (button instanceof ControlDrawer) {
+			mLayout.mDrawerDataList.remove(((ControlDrawer) button).getDrawerData());
+		} else if (button instanceof git.artdeell.mojo.input.buttons.ControlSubButton) {
+			((git.artdeell.mojo.input.buttons.ControlSubButton) button).parentDrawer.drawerData.buttonProperties.remove(properties);
+		} else if (button instanceof ControlJoystick) {
+			mLayout.mJoystickDataList.remove(properties);
+		} else {
+			mLayout.mControlDataList.remove(properties);
+		}
+		reload();
+	}
+
+	public void openEditDialog(ControlInterface button) {
+		new ControlEditDialog(getContext(), this, button).show();
+	}
+
+	public void saveToPath(String path) {
+		if (mLayout == null) return;
+		mLayout.scaledAt = LauncherPreferences.PREF_BUTTONSIZE;
+		try {
+			java.io.File parent = new java.io.File(path).getParentFile();
+			if (parent != null && !parent.exists()) parent.mkdirs();
+			mLayout.save(path);
+		} catch (IOException e) {
+			git.artdeell.mojo.Tools.showError(getContext(), e);
+		}
 	}
 
 	public LayoutBitmaps getBitmaps() {

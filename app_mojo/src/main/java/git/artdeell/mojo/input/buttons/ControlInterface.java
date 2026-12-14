@@ -4,12 +4,14 @@ import static android.view.View.GONE;
 import static android.view.View.VISIBLE;
 import static git.artdeell.mojo.prefs.LauncherPreferences.PREF_BUTTONSIZE;
 
+import android.annotation.SuppressLint;
 import android.graphics.Bitmap;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.util.Log;
+import android.view.MotionEvent;
 import android.view.View;
 
 import androidx.annotation.CallSuper;
@@ -49,6 +51,7 @@ public interface ControlInterface extends PlatformGrabListener {
 
     @Override
     default void onGrabState(boolean isGrabbing) {
+        if (getControlLayoutParent().isEditing()) return;
         setVisible(((getProperties().displayInGame && isGrabbing) || (getProperties().displayInMenu && !isGrabbing))
                 && getControlLayoutParent().areControlVisible());
     }
@@ -204,12 +207,56 @@ public interface ControlInterface extends PlatformGrabListener {
     }
 
     /**
-     * Inject a touch listener on the view, forwarding events to the view's own handler
+     * Inject a touch listener on the view.
+     * Em modo de edição, o controle é arrastado e um toque abre o editor.
      */
     default void injectTouchEventBehavior() {
-        getControlView().setOnTouchListener((view, event) -> {
-            view.onTouchEvent(event);
-            return true;
+        getControlView().setOnTouchListener(new View.OnTouchListener() {
+            private float downRawX, downRawY;
+            private float startX, startY;
+            private boolean moved;
+
+            @SuppressLint("ClickableViewAccessibility")
+            @Override
+            public boolean onTouch(View view, MotionEvent event) {
+                ControlLayout parent = getControlLayoutParent();
+                if (parent == null || !parent.isEditing()) {
+                    view.onTouchEvent(event);
+                    return true;
+                }
+                switch (event.getActionMasked()) {
+                    case MotionEvent.ACTION_DOWN:
+                        downRawX = event.getRawX();
+                        downRawY = event.getRawY();
+                        startX = view.getX();
+                        startY = view.getY();
+                        moved = false;
+                        return true;
+                    case MotionEvent.ACTION_MOVE: {
+                        float dx = event.getRawX() - downRawX;
+                        float dy = event.getRawY() - downRawY;
+                        if (Math.abs(dx) > 8 || Math.abs(dy) > 8) moved = true;
+                        view.setX(Math.max(0, Math.min(parent.getWidth() - view.getWidth(), startX + dx)));
+                        view.setY(Math.max(0, Math.min(parent.getHeight() - view.getHeight(), startY + dy)));
+                        return true;
+                    }
+                    case MotionEvent.ACTION_UP:
+                    case MotionEvent.ACTION_CANCEL:
+                        if (!moved && event.getActionMasked() == MotionEvent.ACTION_UP) {
+                            parent.openEditDialog(ControlInterface.this);
+                        } else if (moved) {
+                            view.setTranslationX(0);
+                            view.setTranslationY(0);
+                            getProperties().dynamicX = generateDynamicX(view.getX());
+                            getProperties().dynamicY = generateDynamicY(view.getY());
+                            updateProperties();
+                            view.requestLayout();
+                        }
+                        return true;
+                    default:
+                        return true;
+                }
+            }
         });
     }
 
