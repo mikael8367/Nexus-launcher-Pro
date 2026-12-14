@@ -9,12 +9,16 @@ import android.os.Message;
 import android.util.Log;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
+import android.view.WindowManager;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.ProgressBar;
+import android.widget.TextView;
 
 import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
@@ -69,6 +73,17 @@ public final class OAuthLoginActivity extends AppCompatActivity {
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // Janela comum, sem fullscreen: pré-requisito para o teclado virtual
+        // abrir nos campos do WebView (a NexusActivity é imersiva, esta não).
+        getWindow().clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+        if (Build.VERSION.SDK_INT >= 30) {
+            getWindow().setDecorFitsSystemWindows(true);
+            if (getWindow().getInsetsController() != null) {
+                getWindow().getInsetsController().setSystemBarsBehavior(
+                        WindowInsetsController.BEHAVIOR_DEFAULT);
+                getWindow().getInsetsController().show(WindowInsets.Type.systemBars());
+            }
+        }
         setContentView(R.layout.activity_nx_oauth_login);
 
         String typeName = getIntent().getStringExtra(EXTRA_AUTH_TYPE);
@@ -76,6 +91,8 @@ public final class OAuthLoginActivity extends AppCompatActivity {
         boolean microsoft = authType == AuthType.MICROSOFT;
         redirect = microsoft ? MS_REDIRECT : ELY_REDIRECT;
         String authUrl = microsoft ? MS_AUTH_URL : ELY_AUTH_URL;
+        TextView title = findViewById(R.id.nx_oauth_title);
+        title.setText(microsoft ? R.string.nx_dialog_login_title : R.string.nx_dialog_login_elyby_title);
 
         web = findViewById(R.id.nx_oauth_web);
         ProgressBar progress = findViewById(R.id.nx_oauth_progress);
@@ -85,6 +102,12 @@ public final class OAuthLoginActivity extends AppCompatActivity {
         web.getSettings().setDatabaseEnabled(true);
         // Alguns fluxos OAuth abrem o retorno em uma popup; carregamos na mesma WebView.
         web.getSettings().setSupportMultipleWindows(true);
+        // Garante o caminho padrão de foco do teclado: toque*foca o WebView interno.
+        web.setFocusableInTouchMode(true);
+        web.setOnTouchListener((v, event) -> {
+            v.requestFocusFromTouch();
+            return false;
+        });
 
         web.setWebChromeClient(new WebChromeClient() {
             @Override

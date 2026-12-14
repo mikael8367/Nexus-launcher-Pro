@@ -47,6 +47,10 @@ acima.
    versionCode do Nexus, concluiria que há update para sempre e baixaria
    o APK de update a cada abertura. Ao atualizar o motor embutido,
    ajuste esse valor junto com URL/hash do build.
+3. Diagnóstico só do Nexus (sem mudar comportamento): toast/aviso ao abrir
+   e `Log` (tag `HorizonNexus`) no onCreate, na criação da janela nativa e
+   nas operações `platform()` chamadas pelo motor — para distinguir
+   "activity nem abriu" de "motor preparando arquivos/renderizando".
 
 ## Limitações conhecidas
 

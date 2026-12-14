@@ -83,7 +83,7 @@
             android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout"
             android:exported="false"
             android:screenOrientation="sensorLandscape"
-            android:theme="@style/NxTheme"
+            android:theme="@style/NxOAuthTheme"
             android:windowSoftInputMode="adjustResize" />
         <!-- Minecraft Horizon embutido: motor nativo em Rust (libhorizon.so) dentro deste APK,
              sem APK separado. Activity vendored de MocLG/horizon-android (LGPL-3.0). -->

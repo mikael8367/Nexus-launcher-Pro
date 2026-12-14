@@ -1,9 +1,10 @@
 // Vendored from MocLG/horizon-android (Minecraft Horizon for Android), LGPL-3.0.
-// Embedded in Nexus Launcher with two modifications (see HORIZON_NOTICE.md):
+// Embedded in Nexus Launcher with modifications (see HORIZON_NOTICE.md):
 // installUpdate() no longer installs a separate Horizon APK (the embedded
-// engine updates together with Nexus), and "version_code" reports the embedded
+// engine updates together with Nexus), "version_code" reports the embedded
 // Horizon versionCode instead of the host package's, so the native updater
-// does not loop forever. Source: https://github.com/MocLG/horizon-android
+// does not loop forever, plus Nexus-only diagnostic logging (Log/Toast) that
+// does not change behavior. Source: https://github.com/MocLG/horizon-android
 package com.lukagejak.horizon;
 
 import android.app.ActivityManager;
@@ -33,6 +34,8 @@ import android.view.inputmethod.BaseInputConnection;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputConnection;
 import android.view.inputmethod.InputMethodManager;
+import android.util.Log;
+import android.view.Surface;
 import android.widget.Toast;
 import android.window.OnBackInvokedDispatcher;
 
@@ -75,6 +78,11 @@ public class HorizonActivity extends NativeActivity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        // Diagnóstico Nexus: se aparecer no logcat, activity e lib carregaram;
+        // tela preta depois disso é o motor preparando arquivos/renderizando.
+        Log.i("HorizonNexus", "onCreate: activity iniciada");
+        Toast.makeText(this, "Horizon iniciando... a primeira abertura pode demorar (preparando arquivos)",
+                Toast.LENGTH_LONG).show();
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         sink = new TextSink(this);
         addContentView(sink, new ViewGroup.LayoutParams(1, 1));
@@ -96,6 +104,12 @@ public class HorizonActivity extends NativeActivity {
                     OnBackInvokedDispatcher.PRIORITY_DEFAULT, () -> nativeKey(3));
         }
         immersive();
+    }
+
+    @Override
+    public void onNativeWindowCreated(Surface surface) {
+        super.onNativeWindowCreated(surface);
+        Log.i("HorizonNexus", "onNativeWindowCreated: janela nativa pronta");
     }
 
     @Override
@@ -137,6 +151,7 @@ public class HorizonActivity extends NativeActivity {
      * UI thread.
      */
     public String platform(String op, String arg) {
+        Log.d("HorizonNexus", "platform: " + op);
         switch (op) {
             case "clipboard_get":
                 return clipboard();

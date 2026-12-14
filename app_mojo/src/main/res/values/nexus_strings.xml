@@ -286,6 +286,7 @@
     <string name="nx_dialog_accounts">Minha Conta</string>
     <string name="nx_dialog_add_account">Adicionar conta Microsoft</string>
     <string name="nx_dialog_login_title">Entrar com a Microsoft</string>
+    <string name="nx_dialog_login_elyby_title">Entrar com o Ely.by</string>
     <string name="nx_dialog_login_loading">Carregando login…</string>
     <string name="nx_dialog_login_error">Falha no login: %s</string>
     <string name="nx_dialog_login_done">Conectado como %s</string>

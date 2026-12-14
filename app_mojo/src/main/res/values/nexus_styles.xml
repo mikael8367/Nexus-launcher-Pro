@@ -82,4 +82,14 @@
         <item name="android:statusBarColor">@color/nx_bg</item>
         <item name="android:navigationBarColor">@color/nx_bg</item>
     </style>
+
+    <!-- Login OAuth: tema comum de janela (sem fullscreen herdado), para o
+         teclado virtual conseguir abrir nos campos do WebView. -->
+    <style name="NxOAuthTheme" parent="@style/Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/nx_bg</item>
+        <item name="android:statusBarColor">@color/nx_bg</item>
+        <item name="android:navigationBarColor">@color/nx_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="colorAccent">@color/nx_purple_bright</item>
+    </style>
 </resources>
