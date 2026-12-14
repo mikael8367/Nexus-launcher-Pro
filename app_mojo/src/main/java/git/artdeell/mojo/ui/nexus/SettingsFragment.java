@@ -59,7 +59,10 @@ public class SettingsFragment extends NexusFragment {
     private SeekBar ram;
     private SeekBar buttonSize;
     private SeekBar buttonTransparency;
+    private static final int MIN_RAM_MB = 256;
+    private int maxRamMb = 1024;
     private TextView ramLabel;
+    private TextView ramRangeLabel;
     private TextView buttonSizeLabel;
     private TextView buttonTransparencyLabel;
     private TextView gameDir;
@@ -100,6 +103,7 @@ public class SettingsFragment extends NexusFragment {
         buttonSize = view.findViewById(R.id.nx_set_button_size);
         buttonTransparency = view.findViewById(R.id.nx_set_button_transparency);
         ramLabel = view.findViewById(R.id.nx_set_ram_label);
+        ramRangeLabel = view.findViewById(R.id.nx_set_ram_range);
         buttonSizeLabel = view.findViewById(R.id.nx_set_button_size_label);
         buttonTransparencyLabel = view.findViewById(R.id.nx_set_button_transparency_label);
         gameDir = view.findViewById(R.id.nx_set_game_dir);
@@ -286,10 +290,11 @@ public class SettingsFragment extends NexusFragment {
         android.app.ActivityManager.MemoryInfo info = new android.app.ActivityManager.MemoryInfo();
         if (am != null) am.getMemoryInfo(info);
         totalRamMb = info.totalMem / (1024 * 1024);
-        int max = (int) Math.min(Math.max(totalRamMb, 1024), 16384);
-        ram.setMax(max);
+        maxRamMb = (int) Math.min(Math.max(totalRamMb, 1024), 16384);
+        ram.setMax(maxRamMb - MIN_RAM_MB);
         int current = NexusPrefs.getInt(requireContext(), NexusPrefs.ENGINE_KEY_ALLOCATION, 1024);
-        ram.setProgress(Math.min(current, max));
+        int clampedCurrent = Math.max(MIN_RAM_MB, Math.min(current, maxRamMb));
+        ram.setProgress(clampedCurrent - MIN_RAM_MB);
         updateRamLabel();
         ram.setOnSeekBarChangeListener(new SimpleSeekListener() {
             @Override
@@ -300,10 +305,12 @@ public class SettingsFragment extends NexusFragment {
     }
 
     private void updateRamLabel() {
-        int mb = Math.max(ram.getProgress(), 256);
+        int mb = MIN_RAM_MB + ram.getProgress();
         int recommended = (int) Math.min(4096, Math.max(1024, totalRamMb / 2));
         ramLabel.setText(getString(R.string.nx_settings_ram_format,
-                Math.round(mb / 1024f), Math.round(recommended / 1024f), Math.round(totalRamMb / 1024f)));
+                mb, recommended, (int) totalRamMb));
+        ramRangeLabel.setText(getString(R.string.nx_settings_ram_range,
+                MIN_RAM_MB, maxRamMb));
     }
 
     private void setupRenderer() {
@@ -415,7 +422,7 @@ public class SettingsFragment extends NexusFragment {
         NexusPrefs.setBool(context, NexusPrefs.KEY_FULLSCREEN, fullscreen.isChecked());
         NexusPrefs.setBool(context, NexusPrefs.KEY_NOTIFY_UPDATES, notifyUpdates.isChecked());
         NexusPrefs.setBool(context, NexusPrefs.KEY_NOTIFY_MODS, notifyMods.isChecked());
-        NexusPrefs.setInt(context, NexusPrefs.ENGINE_KEY_ALLOCATION, Math.max(ram.getProgress(), 256));
+        NexusPrefs.setInt(context, NexusPrefs.ENGINE_KEY_ALLOCATION, MIN_RAM_MB + ram.getProgress());
         NexusPrefs.setInt(context, NexusPrefs.ENGINE_KEY_RESOLUTION, RES_VALUES[resolution.getSelectedItemPosition()]);
         NexusPrefs.setInt(context, NexusPrefs.ENGINE_KEY_BUTTON_SIZE, Math.max(50, buttonSize.getProgress()));
         NexusPrefs.setInt(context, NexusPrefs.ENGINE_KEY_BUTTON_TRANSPARENCY, buttonTransparency.getProgress());
@@ -456,7 +463,7 @@ public class SettingsFragment extends NexusFragment {
         notifyMods.setChecked(true);
         customArgs.setChecked(false);
         javaArgsValue = "";
-        ram.setProgress(Math.min(1024, ram.getMax()));
+        ram.setProgress(Math.max(0, Math.min(1024, maxRamMb) - MIN_RAM_MB));
         resolution.setSelection(0);
         buttonSize.setProgress(100);
         buttonTransparency.setProgress(100);
