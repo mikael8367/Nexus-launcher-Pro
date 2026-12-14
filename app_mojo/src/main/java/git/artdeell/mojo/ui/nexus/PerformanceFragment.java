@@ -93,7 +93,7 @@ public class PerformanceFragment extends NexusFragment {
     @Override
     public void onResume() {
         super.onResume();
-        if (monitor != null) monitor.start();
+        if (monitor != null && !isHidden()) monitor.start();
     }
 
     @Override
@@ -101,6 +101,18 @@ public class PerformanceFragment extends NexusFragment {
         if (monitor != null) monitor.stop();
         persistSwitches();
         super.onPause();
+    }
+
+    @Override
+    public void onHiddenChanged(boolean hidden) {
+        super.onHiddenChanged(hidden);
+        if (monitor == null) return;
+        if (hidden) {
+            monitor.stop();
+            persistSwitches();
+        } else if (isResumed()) {
+            monitor.start();
+        }
     }
 
     private int readRefreshRate() {
