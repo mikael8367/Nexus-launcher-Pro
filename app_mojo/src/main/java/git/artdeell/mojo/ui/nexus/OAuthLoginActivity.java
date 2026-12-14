@@ -1,32 +1,41 @@
 package git.artdeell.mojo.ui.nexus;
 
 import android.app.Activity;
-import android.content.Context;
+import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Bundle;
 import android.os.Message;
 import android.util.Log;
-import android.view.Window;
-import android.view.WindowManager;
-import android.view.inputmethod.InputMethodManager;
+import android.view.View;
+import android.view.ViewGroup;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.ProgressBar;
 
+import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
-import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatActivity;
 
 import java.io.IOException;
 
 import git.artdeell.mojo.R;
-import git.artdeell.mojo.Tools;
 import git.artdeell.mojo.authenticator.AuthType;
 import git.artdeell.mojo.authenticator.listener.LoginListener;
 
-/** WebView de login OAuth (authorization code) para Microsoft e Ely.by. */
-public final class OAuthLoginDialog {
+/**
+ * Tela cheia (não-imersiva) de login OAuth para Microsoft e Ely.by.
+ *
+ * Antes era um WebView dentro de AlertDialog sobre a NexusActivity imersiva, o que
+ * fazia o teclado virtual não aparecer nos campos da página (a janela do diálogo
+ * herdava flags de tela cheia da activity e nós forçávamos showSoftInput). Tela
+ * própria com adjustResize e barras visíveis: o WebView abre o teclado sozinho ao
+ * tocar no campo.
+ */
+public final class OAuthLoginActivity extends AppCompatActivity {
     private static final String TAG = "OAuthLogin";
 
     private static final String MS_REDIRECT = "https://login.live.com/oauth20_desktop.srf";
@@ -39,50 +48,43 @@ public final class OAuthLoginDialog {
             + "&redirect_uri=" + Uri.encode(ELY_REDIRECT)
             + "&response_type=code&scope=account_info";
 
-    private OAuthLoginDialog() {
+    private static final String EXTRA_AUTH_TYPE = "authType";
+
+    /** Listener do fluxo iniciado em NexusActivity; limpo ao terminar ou sair da tela. */
+    private static LoginListener pendingListener;
+
+    private WebView web;
+    private AuthType authType;
+    private String redirect;
+    private boolean finished;
+    private boolean handled;
+
+    public static void start(Activity activity, AuthType type, LoginListener listener) {
+        pendingListener = listener;
+        Intent intent = new Intent(activity, OAuthLoginActivity.class);
+        intent.putExtra(EXTRA_AUTH_TYPE, type.name());
+        activity.startActivity(intent);
     }
 
-    public static AlertDialog showMicrosoft(Activity activity, LoginListener listener) {
-        return show(activity, MS_AUTH_URL, MS_REDIRECT, AuthType.MICROSOFT, listener);
-    }
+    @Override
+    protected void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_nx_oauth_login);
 
-    public static AlertDialog showElyBy(Activity activity, LoginListener listener) {
-        return show(activity, ELY_AUTH_URL, ELY_REDIRECT, AuthType.ELY_BY, listener);
-    }
+        String typeName = getIntent().getStringExtra(EXTRA_AUTH_TYPE);
+        authType = typeName != null ? AuthType.valueOf(typeName) : AuthType.ELY_BY;
+        boolean microsoft = authType == AuthType.MICROSOFT;
+        redirect = microsoft ? MS_REDIRECT : ELY_REDIRECT;
+        String authUrl = microsoft ? MS_AUTH_URL : ELY_AUTH_URL;
 
-    private static AlertDialog show(Activity activity, String authUrl, String redirect,
-                                    AuthType authType, LoginListener listener) {
-        WebView web = new WebView(activity);
+        web = findViewById(R.id.nx_oauth_web);
+        ProgressBar progress = findViewById(R.id.nx_oauth_progress);
+        findViewById(R.id.nx_oauth_cancel).setOnClickListener(v -> finish());
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
         web.getSettings().setDatabaseEnabled(true);
         // Alguns fluxos OAuth abrem o retorno em uma popup; carregamos na mesma WebView.
         web.getSettings().setSupportMultipleWindows(true);
-
-        AlertDialog dialog = new AlertDialog.Builder(activity)
-                .setTitle(R.string.nx_dialog_login_title)
-                .setView(web)
-                .setNegativeButton(R.string.nx_cancel, null)
-                .create();
-
-        Window window = dialog.getWindow();
-        if (window != null) {
-            // Permite que o teclado virtual abra dentro do diálogo.
-            window.clearFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
-                    | WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM);
-            window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
-                    | WindowManager.LayoutParams.SOFT_INPUT_STATE_UNSPECIFIED);
-        }
-
-        // Sai do modo imersivo enquanto o login está aberto: em várias versões do Android
-        // o teclado não aparece por causa do modo imersivo "sticky" da Activity.
-        int previousUi = Tools.enterImeFriendlyMode(activity);
-
-        web.setOnFocusChangeListener((v, hasFocus) -> {
-            if (!hasFocus) return;
-            InputMethodManager imm = (InputMethodManager) activity.getSystemService(Context.INPUT_METHOD_SERVICE);
-            if (imm != null) imm.showSoftInput(web, InputMethodManager.SHOW_IMPLICIT);
-        });
 
         web.setWebChromeClient(new WebChromeClient() {
             @Override
@@ -93,11 +95,15 @@ public final class OAuthLoginDialog {
                 resultMsg.sendToTarget();
                 return true;
             }
+
+            @Override
+            public void onProgressChanged(WebView view, int newProgress) {
+                progress.setProgress(newProgress);
+                progress.setVisibility(newProgress >= 100 ? View.GONE : View.VISIBLE);
+            }
         });
 
         web.setWebViewClient(new WebViewClient() {
-            private boolean finished;
-
             private boolean handle(Uri uri) {
                 if (uri == null || finished) return false;
                 String url = uri.toString();
@@ -116,17 +122,10 @@ public final class OAuthLoginDialog {
                 }
                 Log.i(TAG, "Redirect recebido: " + url);
                 finished = true;
+                handled = true;
                 final String finalCode = code;
                 final String finalError = error;
-                web.post(() -> {
-                    dialog.dismiss();
-                    if (finalCode != null) {
-                        authType.createAuth().createAccount(listener, finalCode);
-                    } else {
-                        listener.onLoginError(new IOException(
-                                finalError != null ? finalError : "OAuth redirect without code"));
-                    }
-                });
+                web.post(() -> complete(finalCode, finalError));
                 return true;
             }
 
@@ -160,13 +159,32 @@ public final class OAuthLoginDialog {
             }
         });
 
-        dialog.setOnDismissListener(d -> {
-            web.destroy();
-            Tools.exitImeFriendlyMode(activity, previousUi);
-        });
-        dialog.show();
-        web.requestFocus();
         web.loadUrl(authUrl);
-        return dialog;
+    }
+
+    private void complete(@Nullable String code, @Nullable String error) {
+        LoginListener listener = pendingListener;
+        pendingListener = null;
+        finish();
+        if (listener == null) return;
+        if (code != null) {
+            authType.createAuth().createAccount(listener, code);
+        } else {
+            listener.onLoginError(new IOException(
+                    error != null ? error : "OAuth redirect without code"));
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (web != null) {
+            ViewGroup parent = (ViewGroup) web.getParent();
+            if (parent != null) parent.removeView(web);
+            web.removeAllViews();
+            web.destroy();
+            web = null;
+        }
+        if (!handled) pendingListener = null;
+        super.onDestroy();
     }
 }

@@ -75,6 +75,16 @@
             android:screenOrientation="sensorLandscape"
             android:theme="@style/NxTheme"
             android:windowSoftInputMode="adjustResize" />
+        <!-- Login OAuth (Microsoft/Ely.by) em tela própria não-imersiva: o teclado
+             virtual abre nos campos do WebView (o diálogo sobre a activity imersiva
+             bloqueava o teclado). -->
+        <activity
+            android:name=".ui.nexus.OAuthLoginActivity"
+            android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout"
+            android:exported="false"
+            android:screenOrientation="sensorLandscape"
+            android:theme="@style/NxTheme"
+            android:windowSoftInputMode="adjustResize" />
         <!-- Minecraft Horizon embutido: motor nativo em Rust (libhorizon.so) dentro deste APK,
              sem APK separado. Activity vendored de MocLG/horizon-android (LGPL-3.0). -->
         <activity

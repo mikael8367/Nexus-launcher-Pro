@@ -97,7 +97,6 @@ public class NexusActivity extends BaseActivity {
     private boolean instanceLoaded;
     private boolean launching;
     private boolean refreshingAccount;
-    private AlertDialog loginDialog;
 
     private android.animation.Animator logoGlow;
     private android.animation.Animator logoBreathe;
@@ -159,13 +158,6 @@ public class NexusActivity extends BaseActivity {
     protected void onDestroy() {
         if (logoGlow != null) logoGlow.cancel();
         if (logoBreathe != null) logoBreathe.cancel();
-        if (loginDialog != null) {
-            try {
-                loginDialog.dismiss();
-            } catch (Throwable ignored) {
-            }
-            loginDialog = null;
-        }
         ProgressLayout progress = findViewById(R.id.nx_progress);
         if (progress != null) {
             ProgressKeeper.removeTaskCountListener(progress);
@@ -676,11 +668,11 @@ public class NexusActivity extends BaseActivity {
 
         content.findViewById(R.id.nx_account_add_microsoft).setOnClickListener(v -> {
             dialog.dismiss();
-            loginDialog = OAuthLoginDialog.showMicrosoft(this, createLoginListener());
+            OAuthLoginActivity.start(this, AuthType.MICROSOFT, createLoginListener());
         });
         content.findViewById(R.id.nx_account_add_elyby).setOnClickListener(v -> {
             dialog.dismiss();
-            loginDialog = OAuthLoginDialog.showElyBy(this, createLoginListener());
+            OAuthLoginActivity.start(this, AuthType.ELY_BY, createLoginListener());
         });
         content.findViewById(R.id.nx_account_add_offline).setOnClickListener(v -> {
             dialog.dismiss();
