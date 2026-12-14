@@ -337,7 +337,7 @@ public class NexusActivity extends BaseActivity {
                         .setPositiveButton(R.string.nx_delete, (d, w) -> {
                             Accounts.delete(account);
                             List<Account> accounts = loadAccounts();
-                            adapter.setAccounts(accounts);
+                            ((AccountAdapter) list.getAdapter()).setAccounts(accounts);
                             empty.setVisibility(accounts.isEmpty() ? View.VISIBLE : View.GONE);
                             refreshChrome();
                         })
