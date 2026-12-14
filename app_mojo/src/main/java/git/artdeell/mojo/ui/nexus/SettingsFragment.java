@@ -1,7 +1,13 @@
 package git.artdeell.mojo.ui.nexus;
 
 import android.content.Context;
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
+import android.provider.DocumentsContract;
+import android.provider.Settings;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -18,6 +24,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 
+import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -108,10 +115,119 @@ public class SettingsFragment extends NexusFragment {
         setupSubNavigation(view);
         setupActions(view);
 
-        gameDir.setText(Tools.DIR_GAME_HOME);
-        view.findViewById(R.id.nx_set_game_dir_browse).setOnClickListener(v ->
-                Tools.openPath(context, new java.io.File(Tools.DIR_GAME_HOME), false));
+        setupGameDirectory(view);
         NexusAnim.enter(view);
+    }
+
+    // ===================== DIRETÓRIO DO JOGO =====================
+
+    private static final int REQUEST_GAME_DIR = 52;
+
+    private void setupGameDirectory(View root) {
+        gameDir.setText(Tools.DIR_GAME_HOME);
+        gameDir.setOnClickListener(v -> showGameDirDialog());
+        root.findViewById(R.id.nx_set_game_dir_browse).setOnClickListener(v -> pickGameDirectory());
+    }
+
+    private void pickGameDirectory() {
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
+        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+        try {
+            startActivityForResult(intent, REQUEST_GAME_DIR);
+        } catch (Exception e) {
+            Tools.showError(requireContext(), e);
+        }
+    }
+
+    @Override
+    public void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != REQUEST_GAME_DIR || resultCode != Activity.RESULT_OK
+                || data == null || data.getData() == null) return;
+        String path = treeUriToPath(data.getData());
+        if (path == null) {
+            Toast.makeText(requireContext(), R.string.nx_settings_game_dir_manual, Toast.LENGTH_LONG).show();
+            showGameDirDialog();
+            return;
+        }
+        applyGameDir(path);
+    }
+
+    @Nullable
+    private static String treeUriToPath(Uri uri) {
+        try {
+            String docId = DocumentsContract.getTreeDocumentId(uri);
+            int colon = docId.indexOf(':');
+            if (colon < 0) return null;
+            String volume = docId.substring(0, colon);
+            String relative = docId.substring(colon + 1);
+            if (!"primary".equalsIgnoreCase(volume)) return null;
+            File base = Environment.getExternalStorageDirectory();
+            return new File(base, relative).getAbsolutePath();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private void showGameDirDialog() {
+        EditText edit = new EditText(requireContext());
+        edit.setText(NexusPrefs.getString(requireContext(), "gameDir", defaultGameDir()));
+        edit.setSingleLine();
+        AlertDialog dialog = new AlertDialog.Builder(requireContext())
+                .setTitle(R.string.nx_settings_game_dir)
+                .setView(edit)
+                .setNegativeButton(R.string.nx_cancel, null)
+                .setNeutralButton(R.string.nx_settings_game_dir_default, (d, w) -> {
+                    NexusPrefs.pref(requireContext()).edit().remove("gameDir").apply();
+                    gameDir.setText(defaultGameDir());
+                    Toast.makeText(requireContext(), R.string.nx_settings_game_dir_restart, Toast.LENGTH_LONG).show();
+                })
+                .setPositiveButton(R.string.nx_ok, (d, w) -> applyGameDir(edit.getText().toString().trim()))
+                .create();
+        int previousUi = Tools.enterImeFriendlyMode(requireActivity());
+        dialog.setOnDismissListener(d -> Tools.exitImeFriendlyMode(requireActivity(), previousUi));
+        dialog.show();
+        edit.requestFocus();
+    }
+
+    private void applyGameDir(String path) {
+        if (path.isEmpty()) return;
+        File dir = new File(path);
+        if (!dir.isDirectory() && !dir.mkdirs()) {
+            Toast.makeText(requireContext(), R.string.nx_settings_game_dir_invalid, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (!dir.canWrite()) {
+            Toast.makeText(requireContext(), R.string.nx_settings_game_dir_invalid, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        NexusPrefs.setString(requireContext(), "gameDir", dir.getAbsolutePath());
+        gameDir.setText(dir.getAbsolutePath());
+        Toast.makeText(requireContext(), R.string.nx_settings_game_dir_restart, Toast.LENGTH_LONG).show();
+        requestAllFilesAccessIfNeeded(dir);
+    }
+
+    private void requestAllFilesAccessIfNeeded(File dir) {
+        if (Build.VERSION.SDK_INT < 30 || Environment.isExternalStorageManager()) return;
+        File appDir = requireContext().getExternalFilesDir(null);
+        if (appDir != null && dir.getAbsolutePath().startsWith(appDir.getAbsolutePath())) return;
+        try {
+            startActivity(new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                    Uri.parse("package:" + requireContext().getPackageName())));
+        } catch (Exception e) {
+            try {
+                startActivity(new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION));
+            } catch (Exception ignored) {
+            }
+        }
+    }
+
+    private String defaultGameDir() {
+        if (Build.VERSION.SDK_INT >= 29) {
+            File dir = requireContext().getExternalFilesDir(null);
+            return dir != null ? dir.getAbsolutePath() : Tools.DIR_GAME_HOME;
+        }
+        return Environment.getExternalStorageDirectory() + "/games/PojavLauncher";
     }
 
     // ===================== SETUP =====================

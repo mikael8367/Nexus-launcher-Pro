@@ -125,6 +125,10 @@
     <string name="nx_settings_resolution">Resolução do Jogo:</string>
     <string name="nx_settings_fullscreen">Iniciar em Tela Cheia</string>
     <string name="nx_settings_game_dir">Diretório do Jogo:</string>
+    <string name="nx_settings_game_dir_default">Usar padrão</string>
+    <string name="nx_settings_game_dir_restart">Reinicie o launcher para aplicar o novo diretório do jogo</string>
+    <string name="nx_settings_game_dir_invalid">Diretório inválido ou sem permissão de escrita</string>
+    <string name="nx_settings_game_dir_manual">Não foi possível converter a pasta escolhida. Digite o caminho manualmente.</string>
     <string name="nx_settings_browse">Procurar...</string>
     <string name="nx_settings_ram">Alocação de Memória RAM (Java)</string>
     <string name="nx_settings_ram_format">%1$d GB / %2$d GB recomendados (Total: %3$d GB)</string>

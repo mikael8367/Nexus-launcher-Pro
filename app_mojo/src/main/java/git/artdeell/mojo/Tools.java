@@ -124,6 +124,16 @@ public final class Tools {
 
 
     private static @Nullable File getAppStorageRoot(Context ctx) {
+        // Diretório personalizado escolhido pelo usuário (Configurações -> Diretório do Jogo).
+        String custom = androidx.preference.PreferenceManager.getDefaultSharedPreferences(ctx)
+                .getString("gameDir", null);
+        if(custom != null && !custom.trim().isEmpty()) {
+            File customDir = new File(custom.trim());
+            if((customDir.isDirectory() && customDir.canWrite()) || customDir.mkdirs()) {
+                return customDir;
+            }
+            Log.w("StorageRoot", "Custom game directory is not usable: " + custom);
+        }
         if(SDK_INT >= 29) {
             return ctx.getExternalFilesDir(null);
         }
