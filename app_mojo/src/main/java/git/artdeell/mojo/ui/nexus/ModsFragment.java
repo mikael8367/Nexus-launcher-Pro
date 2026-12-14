@@ -192,7 +192,11 @@ public class ModsFragment extends NexusFragment {
     @Override
     public void onHiddenChanged(boolean hidden) {
         super.onHiddenChanged(hidden);
-        if (!hidden) refreshSelectedInstance();
+        if (hidden) {
+            handler.removeCallbacks(onlineSearch);
+        } else {
+            refreshSelectedInstance();
+        }
     }
 
     public void refreshSelectedInstance() {
