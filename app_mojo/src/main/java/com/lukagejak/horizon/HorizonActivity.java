@@ -1,8 +1,9 @@
 // Vendored from MocLG/horizon-android (Minecraft Horizon for Android), LGPL-3.0.
-// Embedded in Nexus Launcher; the only modification is installUpdate(), which
-// no longer installs a separate Horizon APK: the embedded engine is updated
-// together with Nexus. See HORIZON_NOTICE.md in the repository root.
-// Source: https://github.com/MocLG/horizon-android
+// Embedded in Nexus Launcher with two modifications (see HORIZON_NOTICE.md):
+// installUpdate() no longer installs a separate Horizon APK (the embedded
+// engine updates together with Nexus), and "version_code" reports the embedded
+// Horizon versionCode instead of the host package's, so the native updater
+// does not loop forever. Source: https://github.com/MocLG/horizon-android
 package com.lukagejak.horizon;
 
 import android.app.ActivityManager;
@@ -204,12 +205,11 @@ public class HorizonActivity extends NativeActivity {
                 runOnUiThread(this::openDocuments);
                 return null;
             case "version_code":
-                try {
-                    return Long.toString(getPackageManager()
-                            .getPackageInfo(getPackageName(), 0).getLongVersionCode());
-                } catch (android.content.pm.PackageManager.NameNotFoundException e) {
-                    return null;
-                }
+                // Nexus embedado: responde o versionCode do Horizon embutido
+                // (tag android-179638696), não o do Nexus. Senão o updater nativo
+                // compararia com o versionCode do Nexus, veria "update" para
+                // sempre e baixaria o APK de update à toa a cada abertura.
+                return "179638696";
             case "install_update":
                 runOnUiThread(this::installUpdate);
                 return null;

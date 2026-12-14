@@ -293,7 +293,8 @@ class AssetTaskRegistrar {
 // instalar esse APK separadamente, o build do Nexus baixa o APK pinado,
 // confere o SHA-256 e extrai as .so e os assets para dentro do próprio APK
 // do Nexus. Licença LGPL-3.0 — ver HORIZON_NOTICE.md na raiz. Para atualizar
-// o motor embutido, troque URL/hash abaixo e a versão em VersionsFragment.
+// o motor embutido, troque URL/hash abaixo, a versão em VersionsFragment e
+// o retorno de version_code em HorizonActivity.java.
 def horizonApkUrl = "https://github.com/MocLG/horizon-android/releases/download/android-179638696/horizon-0.2.0-android-arm64.apk"
 def horizonApkSha256 = "6542f20a9896fdd19caa3604a1fcef1bba93bd27e0f039386e5942259e3d7847"
 def horizonBuildDir = new File(projectDir, "build/horizon-engine")

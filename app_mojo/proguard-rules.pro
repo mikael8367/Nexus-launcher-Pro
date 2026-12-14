@@ -24,4 +24,13 @@
 # Option screens
  -keep class git.artdeell.mojo.prefs.screens** {*;}
 
+# Minecraft Horizon embutido: os métodos nativos e o callback platform() são
+# chamados por JNI a partir de libhorizon.so; renomear/ofuscar quebra o motor.
+-keepclasseswithmembernames class com.lukagejak.horizon.HorizonActivity {
+    native <methods>;
+}
+-keep class com.lukagejak.horizon.HorizonActivity {
+    public java.lang.String platform(java.lang.String, java.lang.String);
+}
+
 
