@@ -275,7 +275,7 @@ public class NexusActivity extends BaseActivity {
      * vinculada ao perfil, então mantêm o ícone padrão sem fazer requisições externas.
      */
     private void refreshAccountAvatar(@Nullable Account account) {
-        if (account == null || account.isLocal()) {
+        if (account == null) {
             accountAvatar.setImageResource(R.drawable.ic_nx_account);
             skinRequestKey = null;
             return;
@@ -288,6 +288,11 @@ public class NexusActivity extends BaseActivity {
         }
 
         accountAvatar.setImageResource(R.drawable.ic_nx_account);
+        if (account.isLocal()) {
+            skinRequestKey = account.authType.name() + ":" + account.profileId;
+            return;
+        }
+
         final String requestKey = account.authType.name() + ":" + account.profileId;
         if (requestKey.equals(skinRequestKey)) return;
         skinRequestKey = requestKey;
