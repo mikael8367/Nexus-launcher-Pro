@@ -127,7 +127,8 @@ public class Account {
     }
 
     private void clearFaceCache() {
-        if (mFaceCache != null && !mFaceCache.isRecycled()) mFaceCache.recycle();
+        // ImageViews podem continuar referenciando o bitmap até o próximo frame.
+        // Apenas soltamos a referência do Account e deixamos o GC liberar a imagem.
         mFaceCache = null;
     }
 
