@@ -47,6 +47,9 @@
     <string name="nx_starling_title">Starling (Minecraft em Rust)</string>
     <string name="nx_starling_subtitle">Cliente nativo Android - app separado do Nexus</string>
     <string name="nx_starling_download">Baixar</string>
+    <string name="nx_horizon_title">Horizon Android (Minecraft em Rust)</string>
+    <string name="nx_horizon_subtitle">Outro cliente nativo Android - app separado do Nexus</string>
+    <string name="nx_horizon_download">Baixar</string>
     <string name="nx_loader_title">Instalar %s</string>
     <string name="nx_loader_vanilla">Vanilla (Minecraft)</string>
     <string name="nx_loader_forge">Forge</string>

@@ -132,16 +132,16 @@ public class VersionsFragment extends NexusFragment {
         });
 
         loadVersions();
-        view.findViewById(R.id.nx_starling_card).setOnClickListener(v -> openStarling());
-        view.findViewById(R.id.nx_starling_download).setOnClickListener(v -> openStarling());
+        view.findViewById(R.id.nx_starling_card).setOnClickListener(v -> openUrl("https://github.com/starling-client/starling/releases/latest"));
+        view.findViewById(R.id.nx_starling_download).setOnClickListener(v -> openUrl("https://github.com/starling-client/starling/releases/latest"));
+        view.findViewById(R.id.nx_horizon_card).setOnClickListener(v -> openUrl("https://github.com/MocLG/horizon-android/releases/latest"));
+        view.findViewById(R.id.nx_horizon_download).setOnClickListener(v -> openUrl("https://github.com/MocLG/horizon-android/releases/latest"));
         NexusAnim.enter(view);
     }
 
-    private void openStarling() {
+    private void openUrl(String url) {
         try {
-            Intent intent = new Intent(Intent.ACTION_VIEW,
-                    Uri.parse("https://github.com/starling-client/starling/releases/latest"));
-            startActivity(intent);
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
         } catch (Exception e) {
             Tools.showError(requireContext(), e);
         }

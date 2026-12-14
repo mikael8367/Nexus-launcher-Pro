@@ -48,7 +48,7 @@
         </LinearLayout>
     </FrameLayout>
 
-    <!-- STARLING (cliente nativo em Rust - app separado) -->
+    <!-- CLIENTES NATIVOS (Rust - apps separados) -->
     <LinearLayout
         android:id="@+id/nx_starling_card"
         android:layout_width="match_parent"
@@ -104,6 +104,64 @@
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
             android:text="@string/nx_starling_download"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/nx_horizon_card"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/nx_bg_card"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="10dp">
+
+        <FrameLayout
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/nx_bg_icon_box">
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:layout_gravity="center"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_nx_versions"
+                android:tint="@color/nx_purple_bright" />
+        </FrameLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/nx_horizon_title"
+                android:textColor="@color/nx_text"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/nx_horizon_subtitle"
+                android:textColor="@color/nx_text_secondary"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/nx_horizon_download"
+            style="@style/NxButton.Secondary"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:text="@string/nx_horizon_download"
             android:textSize="12sp" />
     </LinearLayout>
 
