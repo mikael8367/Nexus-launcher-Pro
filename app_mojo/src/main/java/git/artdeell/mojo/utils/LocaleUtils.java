@@ -21,30 +21,35 @@ public class LocaleUtils extends ContextWrapper {
     public static ContextWrapper setLocale(Context context) {
         if (DEFAULT_PREF == null) {
             DEFAULT_PREF = PreferenceManager.getDefaultSharedPreferences(context);
-            // Too early to initialize all prefs here, as this is called by PojavApplication
-            // before storage checks are done and before the storage paths are initialized.
-            // So only initialize PREF_FORCE_ENGLISH for the check below.
+            // Inicializa somente o necessário antes que os diretórios do launcher estejam prontos.
             PREF_FORCE_ENGLISH = DEFAULT_PREF.getBoolean("force_english", false);
         }
 
-        if(PREF_FORCE_ENGLISH){
-            Resources resources = context.getResources();
-            Configuration configuration = resources.getConfiguration();
-
-            configuration.setLocale(Locale.ENGLISH);
-            Locale.setDefault(Locale.ENGLISH);
-            if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.N){
-                LocaleList localeList = new LocaleList(Locale.ENGLISH);
-                LocaleList.setDefault(localeList);
-                configuration.setLocales(localeList);
-            }
-
-            resources.updateConfiguration(configuration, resources.getDisplayMetrics());
-            if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1){
-                context = context.createConfigurationContext(configuration);
-            }
+        String languageTag = DEFAULT_PREF.getString("app_language", "");
+        if (languageTag == null || languageTag.trim().isEmpty()) {
+            languageTag = PREF_FORCE_ENGLISH ? "en-GB" : "pt-BR";
         }
 
+        Locale selectedLocale = Locale.forLanguageTag(languageTag);
+        if (selectedLocale.getLanguage().isEmpty()) selectedLocale = new Locale("pt", "BR");
+        Locale.setDefault(selectedLocale);
+        PREF_FORCE_ENGLISH = "en".equalsIgnoreCase(selectedLocale.getLanguage());
+
+        Resources resources = context.getResources();
+        Configuration configuration = new Configuration(resources.getConfiguration());
+        configuration.setLocale(selectedLocale);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            LocaleList localeList = new LocaleList(selectedLocale);
+            LocaleList.setDefault(localeList);
+            configuration.setLocales(localeList);
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1) {
+            return new LocaleUtils(context.createConfigurationContext(configuration));
+        }
+
+        // Compatibilidade com Android 6.0 e anteriores.
+        resources.updateConfiguration(configuration, resources.getDisplayMetrics());
         return new LocaleUtils(context);
     }
 }
