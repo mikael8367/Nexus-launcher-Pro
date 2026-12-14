@@ -367,17 +367,12 @@
                         android:layout_marginTop="6dp"
                         android:max="8192" />
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
+                    <TextView
+                        android:id="@+id/nx_set_ram_range"
+                        style="@style/NxText.Small"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal">
-
-                        <TextView style="@style/NxText.Small" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="2GB" />
-                        <TextView style="@style/NxText.Small" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="4GB" />
-                        <TextView style="@style/NxText.Small" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="6GB" />
-                        <TextView style="@style/NxText.Small" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="8GB" />
-                        <TextView style="@style/NxText.Small" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="end" android:text="12GB" />
-                    </LinearLayout>
+                        android:layout_marginTop="2dp" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
