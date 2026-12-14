@@ -403,7 +403,9 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
     private void dialogSendCustomKey() {
         AlertDialog.Builder dialog = new AlertDialog.Builder(this);
         dialog.setTitle(R.string.control_customkey);
-        dialog.setItems(KeycodeUtils.generateKeyName(), (dInterface, position) -> KeycodeUtils.execKeyIndex(position));
+        dialog.setAdapter(new ArrayAdapter<>(this, R.layout.item_nx_spinner, KeycodeUtils.generateKeyName()),
+                (dInterface, position) -> KeycodeUtils.execKeyIndex(position));
+        dialog.setNegativeButton(R.string.nx_cancel, null);
         dialog.show();
     }
 

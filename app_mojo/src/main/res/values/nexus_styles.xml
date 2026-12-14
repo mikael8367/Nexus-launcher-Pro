@@ -68,6 +68,15 @@
     </style>
 
     <!-- Tema -->
+    <style name="NxAlertDialog" parent="Theme.AppCompat.Dialog.Alert">
+        <item name="colorAccent">@color/nx_purple_bright</item>
+        <item name="colorPrimary">@color/nx_purple</item>
+        <item name="android:textColorPrimary">@color/nx_text</item>
+        <item name="android:textColorSecondary">@color/nx_text_secondary</item>
+        <item name="android:windowBackground">@drawable/nx_bg_dialog</item>
+        <item name="android:backgroundDimAmount">0.6</item>
+    </style>
+
     <style name="NxTheme" parent="MojoLauncher">
         <item name="android:windowBackground">@drawable/nx_bg_app</item>
         <item name="android:statusBarColor">@color/nx_bg</item>

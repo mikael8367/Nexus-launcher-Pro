@@ -433,6 +433,11 @@ public class NexusActivity extends BaseActivity {
         EditText edit = new EditText(this);
         edit.setHint(R.string.nx_account_username);
         edit.setSingleLine();
+        edit.setTextColor(ContextCompat.getColor(this, R.color.nx_text));
+        edit.setHintTextColor(ContextCompat.getColor(this, R.color.nx_text_muted));
+        edit.setBackgroundResource(R.drawable.nx_bg_search);
+        int pad = (int) NexusAnim.dp(this, 12);
+        edit.setPadding(pad, pad, pad, pad);
         new AlertDialog.Builder(this)
                 .setTitle(R.string.nx_account_offline_title)
                 .setView(edit)

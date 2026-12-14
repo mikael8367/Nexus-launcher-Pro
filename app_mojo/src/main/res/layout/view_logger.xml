@@ -6,8 +6,16 @@
         android:id="@+id/top_log_view"
         android:layout_width="match_parent"
         android:layout_height="70dp"
-        android:background="#555555"
+        android:background="@drawable/nx_bg_sidebar"
         app:layout_constraintTop_toTopOf="parent" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/nx_stroke"
+        app:layout_constraintBottom_toBottomOf="@+id/top_log_view"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
 
     <TextView
         android:id="@+id/log_title"
@@ -15,7 +23,9 @@
         android:layout_height="wrap_content"
         android:paddingHorizontal="25dp"
         android:text="@string/log_view_label_log_output"
-        android:textAppearance="?android:attr/textAppearanceMedium"
+        android:textColor="@color/nx_text"
+        android:textSize="15sp"
+        android:textStyle="bold"
         app:layout_constraintBottom_toBottomOf="@+id/top_log_view"
         app:layout_constraintStart_toStartOf="@+id/top_log_view"
         app:layout_constraintTop_toTopOf="parent" />
@@ -23,31 +33,40 @@
     <ToggleButton
         android:id="@+id/content_log_toggle_autoscroll"
         android:layout_width="wrap_content"
-        android:layout_height="0dp"
+        android:layout_height="44dp"
         android:layout_marginHorizontal="10dp"
+        android:backgroundTint="@color/nx_purple_deep"
+        android:textColor="@color/nx_text"
         android:textOff="@string/log_view_button_scroll_off"
         android:textOn="@string/log_view_button_scroll_on"
+        android:textSize="10sp"
         app:layout_constraintBottom_toBottomOf="@+id/top_log_view"
         app:layout_constraintEnd_toStartOf="@+id/content_log_toggle_log"
-        app:layout_constraintTop_toTopOf="parent"/>
+        app:layout_constraintTop_toTopOf="@+id/top_log_view" />
 
     <ToggleButton
         android:id="@+id/content_log_toggle_log"
         android:layout_width="wrap_content"
-        android:layout_height="0dp"
+        android:layout_height="44dp"
         android:layout_marginHorizontal="10dp"
+        android:backgroundTint="@color/nx_purple_deep"
+        android:textColor="@color/nx_text"
         android:textOff="@string/log_view_button_output_off"
         android:textOn="@string/log_view_button_output_on"
+        android:textSize="10sp"
         app:layout_constraintBottom_toBottomOf="@+id/top_log_view"
         app:layout_constraintEnd_toStartOf="@+id/log_view_cancel"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toTopOf="@+id/top_log_view" />
 
     <ImageButton
         android:id="@+id/log_view_cancel"
         android:layout_width="70dp"
         android:layout_height="70dp"
-        android:scaleType="centerCrop"
-        android:src="@android:drawable/ic_delete"
+        android:background="?android:attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/nx_close"
+        android:padding="22dp"
+        android:src="@drawable/ic_nx_close"
+        android:tint="@color/nx_purple_bright"
         app:layout_constraintBottom_toBottomOf="@+id/top_log_view"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
@@ -56,8 +75,7 @@
         android:id="@+id/content_log_scroll"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:alpha="0.8"
-        android:background="#000000"
+        android:background="#080410"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/top_log_view">
 
@@ -65,7 +83,10 @@
             android:id="@+id/content_log_view"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textIsSelectable="true"/>
+            android:padding="10dp"
+            android:textColor="#CDBBE8"
+            android:textIsSelectable="true"
+            android:textSize="12sp" />
 
     </com.kdt.DefocusableScrollView>
 
