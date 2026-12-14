@@ -165,6 +165,32 @@
                     android:text="@string/nx_versions_fabric"
                     android:textColor="@color/nx_text"
                     android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/nx_chip_quilt"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/nx_bg_chip"
+                    android:gravity="center"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
+                    android:text="@string/nx_versions_quilt"
+                    android:textColor="@color/nx_text"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/nx_chip_optifine"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/nx_bg_chip"
+                    android:gravity="center"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
+                    android:text="@string/nx_versions_optifine"
+                    android:textColor="@color/nx_text"
+                    android:textSize="13sp" />
             </LinearLayout>
         </HorizontalScrollView>
 

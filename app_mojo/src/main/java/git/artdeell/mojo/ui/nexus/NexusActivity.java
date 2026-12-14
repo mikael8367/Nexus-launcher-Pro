@@ -29,6 +29,7 @@ import java.util.UUID;
 
 import git.artdeell.mojo.BaseActivity;
 import git.artdeell.mojo.JVersionList;
+import git.artdeell.mojo.MojoApplication;
 import git.artdeell.mojo.R;
 import git.artdeell.mojo.Tools;
 import git.artdeell.mojo.authenticator.AuthType;
@@ -40,10 +41,16 @@ import git.artdeell.mojo.extra.ExtraCore;
 import git.artdeell.mojo.game.GameActivity;
 import git.artdeell.mojo.instances.DisplayInstance;
 import git.artdeell.mojo.instances.Instance;
+import git.artdeell.mojo.instances.InstanceInstaller;
 import git.artdeell.mojo.instances.Instances;
+import git.artdeell.mojo.modding.fabric.FabricVersion;
+import git.artdeell.mojo.modding.fabric.FabriclikeUtils;
+import git.artdeell.mojo.modding.forge.ForgelikeUtils;
+import git.artdeell.mojo.modding.optifine.OptiFineUtils;
 import git.artdeell.mojo.tasks.AsyncVersionList;
 import git.artdeell.mojo.tasks.mojson.MoJsonDownloader;
 import git.artdeell.mojo.tasks.mojson.MoJsonExtras;
+import git.artdeell.mojo.utils.lifecycle.ContextExecutor;
 
 /**
  * Shell principal da interface Nexus: barra lateral, cabeçalho, conteúdo (fragments) e barra
@@ -134,6 +141,21 @@ public class NexusActivity extends BaseActivity {
         ProgressLayout progress = findViewById(R.id.nx_progress);
         if (progress != null) progress.cleanUpObservers();
         super.onDestroy();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        ContextExecutor.setActivity(this);
+        // Reconcilia instaladores de modloader concluídos em segundo plano (Forge/NeoForge/OptiFine).
+        InstanceInstaller.postInstallCheck(this);
+        refreshChrome();
+    }
+
+    @Override
+    protected void onPause() {
+        ContextExecutor.clearActivity();
+        super.onPause();
     }
 
     @Override
@@ -277,6 +299,157 @@ public class NexusActivity extends BaseActivity {
     }
 
     // ======================= INSTALAR VERSÃO =======================
+
+    /** Mostra todos os modloaders suportados pelo motor para a versão escolhida. */
+    public void showLoaderChooser(JVersionList.Version version) {
+        String[] options = {
+                getString(R.string.nx_loader_vanilla),
+                "Fabric",
+                "Quilt",
+                getString(R.string.nx_loader_forge),
+                "NeoForge",
+                getString(R.string.nx_loader_optifine)
+        };
+        new AlertDialog.Builder(this)
+                .setTitle(getString(R.string.nx_loader_title, version.id))
+                .setItems(options, (dialog, which) -> {
+                    switch (which) {
+                        case 0: installVersion(version); break;
+                        case 1: installFabriclike(version, FabriclikeUtils.FABRIC_UTILS); break;
+                        case 2: installFabriclike(version, FabriclikeUtils.QUILT_UTILS); break;
+                        case 3: installForgelike(version, ForgelikeUtils.FORGE_UTILS); break;
+                        case 4: installForgelike(version, ForgelikeUtils.NEOFORGE_UTILS); break;
+                        case 5: installOptiFine(version); break;
+                    }
+                })
+                .setNegativeButton(R.string.nx_cancel, null)
+                .show();
+    }
+
+    private void postLoaderUnavailable(String loader, String versionId) {
+        runOnUiThread(() -> Toast.makeText(this,
+                getString(R.string.nx_loader_unavailable, loader, versionId), Toast.LENGTH_LONG).show());
+    }
+
+    private void postLoaderError(Throwable throwable) {
+        runOnUiThread(() -> Tools.showError(this, throwable));
+    }
+
+    private void installFabriclike(JVersionList.Version version, FabriclikeUtils utils) {
+        Toast.makeText(this, getString(R.string.nx_loader_installing, utils.getName()), Toast.LENGTH_SHORT).show();
+        MojoApplication.sExecutorService.execute(() -> {
+            try {
+                FabricVersion[] loaders = utils.downloadLoaderVersions(version.id);
+                if (loaders == null || loaders.length == 0) {
+                    postLoaderUnavailable(utils.getName(), version.id);
+                    return;
+                }
+                String installedId = utils.install(version.id, loaders[0].version);
+                if (installedId == null) {
+                    postLoaderUnavailable(utils.getName(), version.id);
+                    return;
+                }
+                Instance instance = Instances.createInstance(setter -> {
+                    setter.name = utils.getName() + " " + version.id;
+                    setter.versionId = installedId;
+                    setter.sharedData = true;
+                }, installedId);
+                Instances.setSelectedInstance(instance);
+                new MoJsonDownloader().start(getAssets(), null, installedId, new MoJsonExtras.DoneListener() {
+                    @Override
+                    public void onDownloadDone(File[] classpath) {
+                    }
+
+                    @Override
+                    public void onDownloadFailed(Throwable throwable) {
+                        postLoaderError(throwable);
+                    }
+                });
+                runOnUiThread(() -> {
+                    onInstanceChanged();
+                    Toast.makeText(NexusActivity.this, R.string.nx_versions_installed, Toast.LENGTH_SHORT).show();
+                });
+            } catch (Exception e) {
+                postLoaderError(e);
+            }
+        });
+    }
+
+    private void installForgelike(JVersionList.Version version, ForgelikeUtils utils) {
+        Toast.makeText(this, getString(R.string.nx_loader_installing, utils.getName()), Toast.LENGTH_SHORT).show();
+        MojoApplication.sExecutorService.execute(() -> {
+            try {
+                List<String> versions = utils.downloadVersions();
+                String best = null;
+                if (versions != null) {
+                    for (String candidate : versions) {
+                        if (!version.id.equals(utils.processVersionString(candidate))) continue;
+                        best = candidate;
+                        if (utils.isVersionOrderInversed()) break;
+                    }
+                }
+                if (best == null || best.length() <= version.id.length() + 1) {
+                    postLoaderUnavailable(utils.getName(), version.id);
+                    return;
+                }
+                String loaderVersion = best.substring(version.id.length() + 1);
+                InstanceInstaller installer = utils.createInstaller(version.id, loaderVersion);
+                if (installer == null) {
+                    postLoaderUnavailable(utils.getName(), version.id);
+                    return;
+                }
+                Instance instance = Instances.createInstance(setter -> {
+                    setter.name = utils.getName() + " " + version.id;
+                    setter.versionId = version.id;
+                    setter.sharedData = true;
+                    setter.installer = installer;
+                }, version.id + "-" + utils.getName());
+                Instances.setSelectedInstance(instance);
+                installer.start();
+                runOnUiThread(() -> {
+                    onInstanceChanged();
+                    Toast.makeText(NexusActivity.this, R.string.nx_loader_installer_started, Toast.LENGTH_LONG).show();
+                });
+            } catch (Exception e) {
+                postLoaderError(e);
+            }
+        });
+    }
+
+    private void installOptiFine(JVersionList.Version version) {
+        Toast.makeText(this, getString(R.string.nx_loader_installing, "OptiFine"), Toast.LENGTH_SHORT).show();
+        MojoApplication.sExecutorService.execute(() -> {
+            try {
+                OptiFineUtils.OptiFineVersions versions = OptiFineUtils.downloadOptiFineVersions();
+                if (versions == null || versions.gameVersions == null || versions.optifineVersions == null) {
+                    postLoaderUnavailable("OptiFine", version.id);
+                    return;
+                }
+                int index = versions.gameVersions.indexOf(version.id);
+                if (index == -1 || versions.optifineVersions.size() <= index
+                        || versions.optifineVersions.get(index).isEmpty()) {
+                    postLoaderUnavailable("OptiFine", version.id);
+                    return;
+                }
+                OptiFineUtils.OptiFineVersion optifine = versions.optifineVersions.get(index).get(0);
+                InstanceInstaller installer = OptiFineUtils.createInstaller(optifine);
+                Instance instance = Instances.createInstance(setter -> {
+                    setter.name = "OptiFine " + version.id;
+                    setter.versionId = version.id;
+                    setter.sharedData = true;
+                    setter.installer = installer;
+                }, version.id + "-OptiFine");
+                Instances.setSelectedInstance(instance);
+                installer.start();
+                runOnUiThread(() -> {
+                    onInstanceChanged();
+                    Toast.makeText(NexusActivity.this, R.string.nx_loader_installer_started, Toast.LENGTH_LONG).show();
+                });
+            } catch (Exception e) {
+                postLoaderError(e);
+            }
+        });
+    }
 
     public void installVersion(JVersionList.Version version) {
         Toast.makeText(this, R.string.nx_versions_installing, Toast.LENGTH_SHORT).show();

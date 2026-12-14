@@ -42,6 +42,15 @@
     <string name="nx_versions_forge">Forge</string>
     <string name="nx_versions_neoforge">NeoForge</string>
     <string name="nx_versions_fabric">Fabric</string>
+    <string name="nx_versions_quilt">Quilt</string>
+    <string name="nx_versions_optifine">OptiFine</string>
+    <string name="nx_loader_title">Instalar %s</string>
+    <string name="nx_loader_vanilla">Vanilla (Minecraft)</string>
+    <string name="nx_loader_forge">Forge</string>
+    <string name="nx_loader_optifine">OptiFine</string>
+    <string name="nx_loader_installing">Instalando %s…</string>
+    <string name="nx_loader_unavailable">%1$s indisponível para %2$s</string>
+    <string name="nx_loader_installer_started">Instalador aberto. Siga as instruções na tela.</string>
     <string name="nx_versions_sort_recent">Mais recentes</string>
     <string name="nx_versions_sort_old">Mais antigos</string>
     <string name="nx_versions_sort_name">Nome</string>

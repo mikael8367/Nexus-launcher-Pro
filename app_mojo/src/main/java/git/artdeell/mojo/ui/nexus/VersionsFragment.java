@@ -34,7 +34,7 @@ import git.artdeell.mojo.tasks.AsyncVersionList;
 public class VersionsFragment extends NexusFragment {
     private VersionAdapter adapter;
     private final List<VersionAdapter.Row> all = new ArrayList<>();
-    private final TextView[] chips = new TextView[5];
+    private final TextView[] chips = new TextView[7];
 
     private TextView emptyView;
     private TextView sortButton;
@@ -84,6 +84,8 @@ public class VersionsFragment extends NexusFragment {
         chips[2] = view.findViewById(R.id.nx_chip_forge);
         chips[3] = view.findViewById(R.id.nx_chip_neoforge);
         chips[4] = view.findViewById(R.id.nx_chip_fabric);
+        chips[5] = view.findViewById(R.id.nx_chip_quilt);
+        chips[6] = view.findViewById(R.id.nx_chip_optifine);
         for (int i = 0; i < chips.length; i++) {
             final int index = i;
             chips[i].setOnClickListener(v -> {
@@ -232,10 +234,12 @@ public class VersionsFragment extends NexusFragment {
     private boolean matchesFilter(VersionAdapter.Row row) {
         String id = row.id.toLowerCase();
         switch (filter) {
-            case 1: return !id.contains("forge") && !id.contains("fabric") && !id.contains("quilt");
+            case 1: return !id.contains("forge") && !id.contains("fabric") && !id.contains("quilt") && !id.contains("optifine");
             case 2: return id.contains("forge") && !id.contains("neoforge");
             case 3: return id.contains("neoforge");
-            case 4: return id.contains("fabric");
+            case 4: return id.contains("fabric") && !id.contains("quilt");
+            case 5: return id.contains("quilt");
+            case 6: return id.contains("optifine");
             case 0:
             default: return true;
         }
@@ -277,7 +281,7 @@ public class VersionsFragment extends NexusFragment {
         if (list == null || list.versions == null) return;
         for (JVersionList.Version version : list.versions) {
             if (row.id.equals(version.id)) {
-                activity.installVersion(version);
+                activity.showLoaderChooser(version);
                 return;
             }
         }
