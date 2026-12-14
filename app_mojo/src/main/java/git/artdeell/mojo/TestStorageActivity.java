@@ -95,7 +95,7 @@ public class TestStorageActivity extends Activity {
         AsyncAssetManager.unpackComponents(this);
         AsyncAssetManager.unpackSingleFiles(this);
 
-        Intent intent =  new Intent(this, LauncherActivity.class);
+        Intent intent =  new Intent(this, git.artdeell.mojo.ui.nexus.NexusActivity.class);
         startActivity(intent);
         finish();
     }

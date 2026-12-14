@@ -25,7 +25,6 @@ import androidx.annotation.RequiresApi;
 
 import git.artdeell.mojo.CallbackBridge;
 import git.artdeell.mojo.Tools;
-import git.artdeell.mojo.input.ControlLayout;
 import git.artdeell.mojo.input.gamepad.Gamepad;
 import git.artdeell.mojo.input.mouse.AndroidPointerCapture;
 import git.artdeell.mojo.game.platform.input.PlatformGrabListener;
@@ -113,8 +112,6 @@ public class GameView extends FrameLayout implements PlatformGrabListener, Surfa
     @Override
     @SuppressWarnings("accessibility")
     public boolean onTouchEvent(MotionEvent e) {
-        // Kinda need to send this back to the layout
-        if(((ControlLayout)getParent()).getModifiable()) return false;
         // Looking for a mouse to handle, won't have an effect if no mouse exists.
         for (int i = 0; i < e.getPointerCount(); i++) {
             int toolType = e.getToolType(i);

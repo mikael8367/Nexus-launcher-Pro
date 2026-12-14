@@ -1,10 +1,29 @@
-# Nexus Launcher — Engine Base
+# Nexus Launcher
 
-> **Status: engine foundation / interface intentionally removed.** The old MojoLauncher launcher screens have been removed. The new Nexus Launcher interface has **not** been created yet.
+> **Status: nova interface Nexus implementada sobre o motor do MojoLauncher.**
 
-This repository currently retains the Android Minecraft execution foundation derived from MojoLauncher. It is not yet a usable end-user launcher build.
+A interface antiga do MojoLauncher foi removida e substituída pela interface Nexus
+(`app_mojo/src/main/java/git/artdeell/mojo/ui/nexus/`), com as telas Início, Versões,
+Mods, Configurações, Desempenho e Sobre, navegação lateral, seletor de conta/versão e
+barra de status.
 
-## Preserved engine and runtime systems
+## Interface Nexus
+
+- `NexusActivity` é o shell principal: barra lateral, cabeçalho, fragments e barra inferior.
+- Início: atalhos para jogar, selecionar versão e recursos.
+- Versões: lista remota (Mojang) + instâncias locais, busca, filtros (Todas/Vanilla/Forge/NeoForge/Fabric),
+  ordenação, instalar e jogar.
+- Mods: mods instalados na instância atual, ativar/desativar, excluir, instalar `.jar` manual,
+  abrir pasta de mods.
+- Configurações: idioma, tela cheia, resolução, diretório, RAM, runtime Java, argumentos da JVM,
+  notificações e aparência dos controles.
+- Desempenho: uso de CPU/RAM, FPS da interface, GPU, modos de desempenho, otimizações e benchmark.
+- Sobre: informações de versão, motor e licença.
+
+O tema visual usa a paleta roxa escura da Nexus (`res/values/nexus_colors.xml`,
+`res/values/nexus_styles.xml`) e recursos `nx_*`.
+
+## Motor preservado
 
 - Java runtime discovery, extraction and JVM startup helpers.
 - Minecraft version metadata, asset and library download/verification tasks.

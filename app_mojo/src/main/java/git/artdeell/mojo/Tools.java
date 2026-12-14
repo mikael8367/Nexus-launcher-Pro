@@ -915,7 +915,7 @@ public final class Tools {
     }
 
     public static void restartLauncherActivity(Context context){
-        Intent intent = new Intent(context, LauncherActivity.class);
+        Intent intent = new Intent(context, git.artdeell.mojo.ui.nexus.NexusActivity.class);
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         context.getApplicationContext().startActivity(intent);
     }

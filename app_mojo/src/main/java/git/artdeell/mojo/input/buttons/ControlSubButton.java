@@ -1,13 +1,11 @@
 package git.artdeell.mojo.input.buttons;
 
 import android.annotation.SuppressLint;
-import android.view.MotionEvent;
 import android.view.ViewGroup;
 
 import git.artdeell.mojo.input.ControlData;
 import git.artdeell.mojo.input.ControlDrawerData;
 import git.artdeell.mojo.input.ControlLayout;
-import git.artdeell.mojo.input.handleview.EditControlSideDialog;
 
 @SuppressLint("ViewConstructor")
 public class ControlSubButton extends ControlButton {
@@ -32,7 +30,6 @@ public class ControlSubButton extends ControlButton {
     @Override
     public void setVisible(boolean isVisible) {
         // STUB, visibility handled by the ControlDrawer
-        //setVisibility(isVisible ? VISIBLE : (!mProperties.isHideable && parentDrawer.getVisibility() == GONE) ? VISIBLE : View.GONE);
     }
 
     @Override
@@ -47,50 +44,5 @@ public class ControlSubButton extends ControlButton {
             params.height = (int)parentDrawer.mProperties.getHeight();
         }
         super.setLayoutParams(params);
-    }
-
-    @SuppressLint("ClickableViewAccessibility")
-    @Override
-    public boolean onTouchEvent(MotionEvent event) {
-        if(!getControlLayoutParent().getModifiable() || parentDrawer.drawerData.orientation == ControlDrawerData.Orientation.FREE){
-            return super.onTouchEvent(event);
-        }
-
-        if (event.getActionMasked() == MotionEvent.ACTION_UP) {
-            //mCanTriggerLongClick = true;
-            onLongClick(this);
-        }
-        return true;
-    }
-
-    @Override
-    public void cloneButton() {
-        ControlData cloneData = new ControlData(getProperties());
-        cloneData.dynamicX = "0.5 * ${screen_width}";
-        cloneData.dynamicY = "0.5 * ${screen_height}";
-        ((ControlLayout) getParent()).addSubButton(parentDrawer, cloneData);
-    }
-
-    @Override
-    public void removeButton() {
-        parentDrawer.drawerData.buttonProperties.remove(getProperties());
-        parentDrawer.drawerData.buttonProperties.remove(getProperties());
-        parentDrawer.buttons.remove(this);
-
-        parentDrawer.syncButtons();
-
-        super.removeButton();
-    }
-
-    @Override
-    public void snapAndAlign(float x, float y) {
-        if(parentDrawer.drawerData.orientation == ControlDrawerData.Orientation.FREE)
-            super.snapAndAlign(x, y);
-        // Else the button is forced into place
-    }
-
-    @Override
-    public void loadEditValues(EditControlSideDialog editControlPopup) {
-        editControlPopup.loadSubButtonValues(getProperties(), parentDrawer.drawerData.orientation);
     }
 }

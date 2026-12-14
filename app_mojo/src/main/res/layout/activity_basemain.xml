@@ -52,7 +52,7 @@
 				android:inputType="textFilter|textImeMultiLine|textAutoComplete|textAutoCorrect"
 				tools:ignore="TouchTargetSizeCheck" />
 
-			<git.artdeell.mojo.input.handleview.DrawerPullButton
+			<git.artdeell.mojo.input.DrawerPullButton
 				android:id="@+id/drawer_button"
 				android:layout_width="40dp"
 				android:layout_height="20dp"

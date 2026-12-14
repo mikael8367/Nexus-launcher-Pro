@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Fundos -->
+    <color name="nx_bg">#0B0614</color>
+    <color name="nx_bg_deep">#080410</color>
+    <color name="nx_bg_sidebar">#120A1E</color>
+    <color name="nx_bg_card">#171022</color>
+    <color name="nx_bg_card_alt">#1D142B</color>
+    <color name="nx_bg_field">#140C20</color>
+    <color name="nx_bg_bottom">#100919</color>
+
+    <!-- Contornos -->
+    <color name="nx_stroke">#2C1B45</color>
+    <color name="nx_stroke_bright">#4B2A78</color>
+
+    <!-- Roxos -->
+    <color name="nx_purple">#8B5CF6</color>
+    <color name="nx_purple_bright">#A855F7</color>
+    <color name="nx_purple_deep">#6D28D9</color>
+    <color name="nx_magenta">#C026D3</color>
+
+    <!-- Texto -->
+    <color name="nx_text">#F4EFFF</color>
+    <color name="nx_text_secondary">#9C8DB8</color>
+    <color name="nx_text_muted">#6E5F88</color>
+    <color name="nx_text_purple">#B98CFF</color>
+
+    <!-- Estados -->
+    <color name="nx_green">#22C55E</color>
+    <color name="nx_red">#EF4444</color>
+    <color name="nx_yellow">#EAB308</color>
+    <color name="nx_white">#FFFFFF</color>
+    <color name="nx_black">#000000</color>
+    <color name="nx_toggle_off">#33224A</color>
+    <color name="nx_nav_icon">#B9A8D6</color>
+
+    <!-- Hero -->
+    <color name="nx_hero_top">#2A1050</color>
+    <color name="nx_hero_bottom">#12081F</color>
+</resources>

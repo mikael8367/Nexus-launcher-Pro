@@ -47,30 +47,23 @@ import com.kdt.LoggerView;
 import git.artdeell.mojo.BaseActivity;
 import git.artdeell.mojo.CallbackBridge;
 import git.artdeell.mojo.game.renderer.GameRenderer;
-import git.artdeell.mojo.utils.GpuUtils;
 import git.artdeell.mojo.utils.KeycodeUtils;
 import git.artdeell.mojo.Logger;
 import git.artdeell.mojo.Tools;
 import git.artdeell.mojo.authenticator.accounts.Accounts;
 import git.artdeell.mojo.input.ControlButtonMenuListener;
-import git.artdeell.mojo.input.ControlData;
-import git.artdeell.mojo.input.ControlDrawerData;
-import git.artdeell.mojo.input.ControlJoystickData;
 import git.artdeell.mojo.input.ControlLayout;
-import git.artdeell.mojo.input.CustomControls;
-import git.artdeell.mojo.input.EditorExitable;
 import git.artdeell.mojo.input.keyboard.TouchCharInput;
 import git.artdeell.mojo.input.mouse.GyroControl;
-import git.artdeell.mojo.input.mouse.HotbarView;
 import git.artdeell.mojo.instances.Instance;
 import git.artdeell.mojo.instances.Instances;
 import git.artdeell.mojo.utils.lifecycle.ContextExecutor;
 import git.artdeell.mojo.game.platform.Platform;
 import git.artdeell.mojo.game.platform.backend.DummyBackend;
 import git.artdeell.mojo.prefs.LauncherPreferences;
-import git.artdeell.mojo.prefs.QuickSettingSideDialog;
 import git.artdeell.mojo.services.GameService;
 import git.artdeell.mojo.tasks.AsyncAssetManager;
+import git.artdeell.mojo.ui.nexus.NexusPrefs;
 import git.artdeell.mojo.utils.JREUtils;
 import git.artdeell.mojo.utils.MCOptionUtils;
 import git.artdeell.mojo.authenticator.accounts.Account;
@@ -83,7 +76,7 @@ import java.util.Objects;
 
 import git.artdeell.mojo.R;
 
-public class GameActivity extends BaseActivity implements ControlButtonMenuListener, EditorExitable, ServiceConnection {
+public class GameActivity extends BaseActivity implements ControlButtonMenuListener, ServiceConnection {
     public static final String INTENT_LAUNCH_VERSION = "intent_version";
     public static final String INTENT_LAUNCH_CLASSPATH = "intent_classpath";
 
@@ -96,7 +89,6 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
     private View mDrawerPullButton;
     private GyroControl mGyroControl = null;
     private ControlLayout mControlLayout;
-    private HotbarView mHotbarView;
     private View mLoadingScreen;
     private GameRenderer mGameRenderer;
 
@@ -105,18 +97,22 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
 
     private ArrayAdapter<String> gameActionArrayAdapter;
     private AdapterView.OnItemClickListener gameActionClickListener;
-    public ArrayAdapter<String> ingameControlsEditorArrayAdapter;
-    public AdapterView.OnItemClickListener ingameControlsEditorListener;
     private GameService.LocalBinder mServiceBinder;
-
-    private QuickSettingSideDialog mQuickSettingSideDialog;
 
     public static int mForcedPanningHeight = 0;
     public static int mImeHeight = 0;
 
     @Override
+    public boolean setFullscreen() {
+        return NexusPrefs.getBool(this, NexusPrefs.KEY_FULLSCREEN, true);
+    }
+
+    @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (NexusPrefs.getBool(this, NexusPrefs.KEY_KEEP_SCREEN, true)) {
+            getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        }
         instance = Instances.loadSelectedInstance();
         account = Accounts.getCurrent();
         if(instance == null) {
@@ -194,24 +190,9 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
             return insets;
         });
 
-        ingameControlsEditorArrayAdapter = new ArrayAdapter<>(this,
-                android.R.layout.simple_list_item_1, getResources().getStringArray(R.array.menu_customcontrol));
-        ingameControlsEditorListener = (parent, view, position, id) -> {
-            switch(position) {
-                case 0: mControlLayout.addControlButton(new ControlData("New")); break;
-                case 1: mControlLayout.addDrawer(new ControlDrawerData()); break;
-                case 2: mControlLayout.addJoystickButton(new ControlJoystickData()); break;
-                case 3: mControlLayout.openLoadDialog(); break;
-                case 4: mControlLayout.openSaveDialog(this); break;
-                case 5: mControlLayout.openSetDefaultDialog(); break;
-                case 6: mControlLayout.openExitDialog(this);
-            }
-        };
-
         // Recompute the gui scale when options are changed
         MCOptionUtils.MCOptionListener optionListener = MCOptionUtils::getMcScale;
         MCOptionUtils.addMCOptionListener(optionListener);
-        mControlLayout.setModifiable(false);
 
         // Set the activity for the executor. Must do this here, or else Tools.showErrorRemote() may not
         // execute the correct method
@@ -256,8 +237,6 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
                      case 0: dialogForceClose(GameActivity.this); break;
                      case 1: openLogOutput(); break;
                      case 2: dialogSendCustomKey(); break;
-                     case 3: openQuickSettings(); break;
-                     case 4: openCustomControls(); break;
                 }
                 drawerLayout.closeDrawers();
             };
@@ -321,7 +300,6 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         loggerView = findViewById(R.id.mainLoggerView);
         touchCharInput = findViewById(R.id.mainTouchCharInput);
         mDrawerPullButton = findViewById(R.id.drawer_button);
-        mHotbarView = findViewById(R.id.hotbar_view);
         mLoadingScreen = findViewById(R.id.main_loading_screen);
     }
 
@@ -340,9 +318,6 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         // Avoid going through the JNI each time.
         if (Platform.isGrabbing()){
             CallbackBridge.sendKeyPress(KeyEvent.KEYCODE_ESCAPE);
-        }
-        if(mQuickSettingSideDialog != null) {
-            mQuickSettingSideDialog.cancel();
         }
         PLATFORM.setHovered(false);
         super.onPause();
@@ -425,47 +400,8 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         dialog.show();
     }
 
-    boolean isInEditor;
-    private void openCustomControls() {
-        if(ingameControlsEditorListener == null || ingameControlsEditorArrayAdapter == null) return;
-
-        mControlLayout.setModifiable(true);
-        navDrawer.setAdapter(ingameControlsEditorArrayAdapter);
-        navDrawer.setOnItemClickListener(ingameControlsEditorListener);
-        mDrawerPullButton.setVisibility(View.VISIBLE);
-        isInEditor = true;
-    }
-
     private void openLogOutput() {
         loggerView.setVisibility(View.VISIBLE);
-    }
-
-    private void openQuickSettings() {
-        if(mQuickSettingSideDialog == null) {
-            mQuickSettingSideDialog = new QuickSettingSideDialog(this, mControlLayout) {
-                @Override
-                public void onResolutionChanged() {
-                    launcherGLView.refreshSize();
-                    mHotbarView.onResolutionChanged();
-                }
-
-                @Override
-                public void onGyroStateChanged() {
-                    mGyroControl.updateOrientation();
-                    if (PREF_ENABLE_GYRO) {
-                        mGyroControl.enable();
-                    } else {
-                        mGyroControl.disable();
-                    }
-                }
-
-                @Override
-                public void onButtonTransparencyChanged() {
-                    mControlLayout.updateButtonOpacity();
-                }
-            };
-        }
-        mQuickSettingSideDialog.appear(true);
     }
 
     public static void toggleMouse(Context ctx) {
@@ -491,13 +427,6 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
-        if(isInEditor) {
-            if(event.getKeyCode() == KeyEvent.KEYCODE_BACK) {
-                if(event.getAction() == KeyEvent.ACTION_DOWN) mControlLayout.askToExit(this);
-                return true;
-            }
-            return super.dispatchKeyEvent(event);
-        }
         boolean handleEvent;
         if(!(handleEvent = launcherGLView.processKeyEvent(event))) {
             if (event.getKeyCode() == KeyEvent.KEYCODE_BACK && !touchCharInput.isEnabled()) {
@@ -539,23 +468,6 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
     public void onClickedMenu() {
         drawerLayout.openDrawer(navDrawer);
         navDrawer.requestLayout();
-    }
-
-    @Override
-    public void exitEditor() {
-        try {
-            mControlLayout.loadLayout((CustomControls)null);
-            mControlLayout.setModifiable(false);
-            System.gc();
-            mControlLayout.loadLayout(instance.getLaunchControls());
-            mDrawerPullButton.setVisibility(mControlLayout.hasMenuButton() ? View.GONE : View.VISIBLE);
-        } catch (Exception e) {
-            Tools.showError(this,e);
-        }
-
-        navDrawer.setAdapter(gameActionArrayAdapter);
-        navDrawer.setOnItemClickListener(gameActionClickListener);
-        isInEditor = false;
     }
 
     @Override

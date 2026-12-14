@@ -20,7 +20,6 @@ import git.artdeell.mojo.input.ControlData;
 import git.artdeell.mojo.input.ControlJoystickData;
 import git.artdeell.mojo.input.ControlLayout;
 import git.artdeell.mojo.input.gamepad.GamepadJoystick;
-import git.artdeell.mojo.input.handleview.EditControlSideDialog;
 
 import git.artdeell.mojo.CallbackBridge;
 
@@ -100,18 +99,6 @@ public class ControlJoystick extends JoystickView implements ControlInterface {
     }
 
     @Override
-    public void removeButton() {
-        getControlLayoutParent().getLayout().mJoystickDataList.remove(getProperties());
-        getControlLayoutParent().removeView(this);
-    }
-
-    @Override
-    public void cloneButton() {
-        ControlJoystickData data = new ControlJoystickData(mControlData);
-        getControlLayoutParent().addJoystickButton(data);
-    }
-
-    @Override
     public void handlePressed() {/*STUB since non swipeable*/}
 
     @Override
@@ -123,11 +110,6 @@ public class ControlJoystick extends JoystickView implements ControlInterface {
         setBorderWidth((int) Tools.dpToPx(getProperties().strokeWidth * (getControlLayoutParent().getLayoutScale()/100f)));
         setBorderColor(getProperties().strokeColor);
         setBackgroundColor(getProperties().bgColor);
-    }
-
-    @Override
-    public void loadEditValues(EditControlSideDialog editControlPopup) {
-        editControlPopup.loadJoystickValues(mControlData);
     }
 
     private int getDirectionInt(int angle, int intensity) {

@@ -1,0 +1,297 @@
+package git.artdeell.mojo.ui.nexus;
+
+import android.content.Context;
+import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ArrayAdapter;
+import android.widget.EditText;
+import android.widget.ScrollView;
+import android.widget.SeekBar;
+import android.widget.Spinner;
+import android.widget.Switch;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import git.artdeell.mojo.R;
+import git.artdeell.mojo.Tools;
+import git.artdeell.mojo.multirt.MultiRTUtils;
+import git.artdeell.mojo.multirt.Runtime;
+
+public class SettingsFragment extends NexusFragment {
+    private static final String[] RES_LABELS = {"100% (Padrão)", "83%", "75%", "67%", "50%"};
+    private static final int[] RES_VALUES = {100, 83, 75, 67, 50};
+
+    private Spinner language;
+    private Spinner resolution;
+    private Spinner java;
+    private Switch keepScreen;
+    private Switch closeLauncher;
+    private Switch fullscreen;
+    private Switch customArgs;
+    private Switch notifyUpdates;
+    private Switch notifyMods;
+    private SeekBar ram;
+    private SeekBar buttonSize;
+    private SeekBar buttonTransparency;
+    private TextView ramLabel;
+    private TextView buttonSizeLabel;
+    private TextView buttonTransparencyLabel;
+    private TextView gameDir;
+    private ScrollView scroll;
+
+    private final List<String> javaRuntimeNames = new ArrayList<>();
+    private String javaArgsValue = "";
+    private long totalRamMb;
+
+    @Nullable
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+        return inflater.inflate(R.layout.fragment_nexus_settings, container, false);
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        Context context = requireContext();
+
+        language = view.findViewById(R.id.nx_set_language);
+        resolution = view.findViewById(R.id.nx_set_resolution);
+        java = view.findViewById(R.id.nx_set_java);
+        keepScreen = view.findViewById(R.id.nx_set_keep_screen);
+        closeLauncher = view.findViewById(R.id.nx_set_close_launcher);
+        fullscreen = view.findViewById(R.id.nx_set_fullscreen);
+        customArgs = view.findViewById(R.id.nx_set_custom_args);
+        notifyUpdates = view.findViewById(R.id.nx_set_notify_updates);
+        notifyMods = view.findViewById(R.id.nx_set_notify_mods);
+        ram = view.findViewById(R.id.nx_set_ram);
+        buttonSize = view.findViewById(R.id.nx_set_button_size);
+        buttonTransparency = view.findViewById(R.id.nx_set_button_transparency);
+        ramLabel = view.findViewById(R.id.nx_set_ram_label);
+        buttonSizeLabel = view.findViewById(R.id.nx_set_button_size_label);
+        buttonTransparencyLabel = view.findViewById(R.id.nx_set_button_transparency_label);
+        gameDir = view.findViewById(R.id.nx_set_game_dir);
+        scroll = view.findViewById(R.id.nx_settings_scroll);
+
+        setupLanguage();
+        setupResolution();
+        setupJavaRuntime();
+        setupRam();
+        setupAppearance();
+        setupToggles();
+        setupSubNavigation(view);
+        setupActions(view);
+
+        gameDir.setText(Tools.DIR_GAME_HOME);
+        view.findViewById(R.id.nx_set_game_dir_browse).setOnClickListener(v ->
+                Tools.openPath(context, new java.io.File(Tools.DIR_GAME_HOME), false));
+    }
+
+    // ===================== SETUP =====================
+
+    private void setupLanguage() {
+        ArrayAdapter<String> adapter = spinnerAdapter(
+                getString(R.string.nx_settings_lang_pt), getString(R.string.nx_settings_lang_en));
+        language.setAdapter(adapter);
+        boolean forceEnglish = NexusPrefs.getBool(requireContext(), NexusPrefs.ENGINE_KEY_FORCE_ENGLISH, false);
+        language.setSelection(forceEnglish ? 1 : 0);
+    }
+
+    private void setupResolution() {
+        ArrayAdapter<String> adapter = spinnerAdapter(RES_LABELS);
+        resolution.setAdapter(adapter);
+        int current = NexusPrefs.getInt(requireContext(), NexusPrefs.ENGINE_KEY_RESOLUTION, 100);
+        int best = 0;
+        for (int i = 0; i < RES_VALUES.length; i++) {
+            if (Math.abs(RES_VALUES[i] - current) < Math.abs(RES_VALUES[best] - current)) best = i;
+        }
+        resolution.setSelection(best);
+    }
+
+    private void setupJavaRuntime() {
+        javaRuntimeNames.clear();
+        List<Runtime> runtimes = MultiRTUtils.getRuntimes();
+        for (Runtime runtime : runtimes) {
+            javaRuntimeNames.add(runtime.javaVersion > 0
+                    ? runtime.name + "  (Java " + runtime.javaVersion + ")"
+                    : runtime.name);
+        }
+        if (javaRuntimeNames.isEmpty()) {
+            javaRuntimeNames.add("Nenhum runtime instalado");
+            java.setEnabled(false);
+        }
+        ArrayAdapter<String> adapter = spinnerAdapter(javaRuntimeNames.toArray(new String[0]));
+        java.setAdapter(adapter);
+        String current = NexusPrefs.getString(requireContext(), NexusPrefs.ENGINE_KEY_RUNTIME, "");
+        int selection = 0;
+        for (int i = 0; i < runtimes.size(); i++) {
+            if (runtimes.get(i).name.equals(current)) {
+                selection = i;
+                break;
+            }
+        }
+        java.setSelection(selection);
+    }
+
+    private void setupRam() {
+        android.app.ActivityManager am =
+                (android.app.ActivityManager) requireContext().getSystemService(Context.ACTIVITY_SERVICE);
+        android.app.ActivityManager.MemoryInfo info = new android.app.ActivityManager.MemoryInfo();
+        if (am != null) am.getMemoryInfo(info);
+        totalRamMb = info.totalMem / (1024 * 1024);
+        int max = (int) Math.min(Math.max(totalRamMb, 1024), 8192);
+        ram.setMax(max);
+        int current = NexusPrefs.getInt(requireContext(), NexusPrefs.ENGINE_KEY_ALLOCATION, 1024);
+        ram.setProgress(Math.min(current, max));
+        updateRamLabel();
+        ram.setOnSeekBarChangeListener(new SimpleSeekListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                updateRamLabel();
+            }
+        });
+    }
+
+    private void updateRamLabel() {
+        int mb = Math.max(ram.getProgress(), 256);
+        int recommended = (int) Math.min(4096, Math.max(1024, totalRamMb / 2));
+        ramLabel.setText(getString(R.string.nx_settings_ram_format,
+                Math.round(mb / 1024f), Math.round(recommended / 1024f), Math.round(totalRamMb / 1024f)));
+    }
+
+    private void setupAppearance() {
+        buttonSize.setProgress((int) NexusPrefs.getInt(requireContext(), NexusPrefs.ENGINE_KEY_BUTTON_SIZE, 100));
+        buttonTransparency.setProgress(NexusPrefs.getInt(requireContext(), NexusPrefs.ENGINE_KEY_BUTTON_TRANSPARENCY, 100));
+        updateAppearanceLabels();
+        SimpleSeekListener listener = new SimpleSeekListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                updateAppearanceLabels();
+            }
+        };
+        buttonSize.setOnSeekBarChangeListener(listener);
+        buttonTransparency.setOnSeekBarChangeListener(listener);
+    }
+
+    private void updateAppearanceLabels() {
+        buttonSizeLabel.setText("Tamanho dos botões: " + Math.max(50, buttonSize.getProgress()) + "%");
+        buttonTransparencyLabel.setText("Transparência dos botões: " + buttonTransparency.getProgress() + "%");
+    }
+
+    private void setupToggles() {
+        Context context = requireContext();
+        keepScreen.setChecked(NexusPrefs.getBool(context, NexusPrefs.KEY_KEEP_SCREEN, true));
+        closeLauncher.setChecked(NexusPrefs.getBool(context, NexusPrefs.KEY_CLOSE_LAUNCHER, false));
+        fullscreen.setChecked(NexusPrefs.getBool(context, NexusPrefs.KEY_FULLSCREEN, true));
+        notifyUpdates.setChecked(NexusPrefs.getBool(context, NexusPrefs.KEY_NOTIFY_UPDATES, true));
+        notifyMods.setChecked(NexusPrefs.getBool(context, NexusPrefs.KEY_NOTIFY_MODS, true));
+
+        javaArgsValue = NexusPrefs.getString(context, NexusPrefs.ENGINE_KEY_JAVA_ARGS, "");
+        customArgs.setChecked(!javaArgsValue.isEmpty());
+    }
+
+    private void setupSubNavigation(View root) {
+        root.findViewById(R.id.nx_subnav_general).setOnClickListener(v -> scrollTo(root, R.id.nx_card_general));
+        root.findViewById(R.id.nx_subnav_game).setOnClickListener(v -> scrollTo(root, R.id.nx_card_game));
+        root.findViewById(R.id.nx_subnav_java).setOnClickListener(v -> scrollTo(root, R.id.nx_card_ram));
+        root.findViewById(R.id.nx_subnav_appearance).setOnClickListener(v -> scrollTo(root, R.id.nx_card_appearance));
+        root.findViewById(R.id.nx_subnav_accounts).setOnClickListener(v ->
+                getNexusActivity().showAccountPicker());
+    }
+
+    private void scrollTo(View root, int cardId) {
+        View card = root.findViewById(cardId);
+        if (card != null && scroll != null) scroll.smoothScrollTo(0, card.getTop());
+    }
+
+    private void setupActions(View root) {
+        root.findViewById(R.id.nx_set_edit_args).setOnClickListener(v -> showArgsDialog());
+        root.findViewById(R.id.nx_set_save).setOnClickListener(v -> save());
+        root.findViewById(R.id.nx_set_restore).setOnClickListener(v -> restoreDefaults());
+    }
+
+    private void showArgsDialog() {
+        EditText edit = new EditText(requireContext());
+        edit.setText(javaArgsValue);
+        edit.setHint(R.string.nx_settings_args_hint);
+        new AlertDialog.Builder(requireContext())
+                .setTitle(R.string.nx_settings_java_args)
+                .setView(edit)
+                .setNegativeButton(R.string.nx_cancel, null)
+                .setPositiveButton(R.string.nx_ok, (d, w) -> {
+                    javaArgsValue = edit.getText().toString();
+                    customArgs.setChecked(!javaArgsValue.isEmpty());
+                })
+                .show();
+    }
+
+    // ===================== AÇÕES =====================
+
+    private void save() {
+        Context context = requireContext();
+        boolean wasEnglish = NexusPrefs.getBool(context, NexusPrefs.ENGINE_KEY_FORCE_ENGLISH, false);
+        boolean isEnglish = language.getSelectedItemPosition() == 1;
+        NexusPrefs.setBool(context, NexusPrefs.KEY_KEEP_SCREEN, keepScreen.isChecked());
+        NexusPrefs.setBool(context, NexusPrefs.KEY_CLOSE_LAUNCHER, closeLauncher.isChecked());
+        NexusPrefs.setBool(context, NexusPrefs.KEY_FULLSCREEN, fullscreen.isChecked());
+        NexusPrefs.setBool(context, NexusPrefs.KEY_NOTIFY_UPDATES, notifyUpdates.isChecked());
+        NexusPrefs.setBool(context, NexusPrefs.KEY_NOTIFY_MODS, notifyMods.isChecked());
+        NexusPrefs.setInt(context, NexusPrefs.ENGINE_KEY_ALLOCATION, Math.max(ram.getProgress(), 256));
+        NexusPrefs.setInt(context, NexusPrefs.ENGINE_KEY_RESOLUTION, RES_VALUES[resolution.getSelectedItemPosition()]);
+        NexusPrefs.setInt(context, NexusPrefs.ENGINE_KEY_BUTTON_SIZE, Math.max(50, buttonSize.getProgress()));
+        NexusPrefs.setInt(context, NexusPrefs.ENGINE_KEY_BUTTON_TRANSPARENCY, buttonTransparency.getProgress());
+        NexusPrefs.setBool(context, NexusPrefs.ENGINE_KEY_FORCE_ENGLISH, isEnglish);
+        NexusPrefs.setString(context, NexusPrefs.ENGINE_KEY_JAVA_ARGS, customArgs.isChecked() ? javaArgsValue : "");
+        if (!javaRuntimeNames.isEmpty() && java.isEnabled()) {
+            NexusPrefs.setString(context, NexusPrefs.ENGINE_KEY_RUNTIME,
+                    javaRuntimeNames.get(java.getSelectedItemPosition()).split("  \\(")[0]);
+        }
+
+        NexusPrefs.reloadEngine(context);
+        Toast.makeText(context, R.string.nx_settings_saved, Toast.LENGTH_SHORT).show();
+
+        if (wasEnglish != isEnglish) {
+            Toast.makeText(context, R.string.nx_settings_lang_restart, Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void restoreDefaults() {
+        keepScreen.setChecked(true);
+        closeLauncher.setChecked(false);
+        fullscreen.setChecked(true);
+        notifyUpdates.setChecked(true);
+        notifyMods.setChecked(true);
+        customArgs.setChecked(false);
+        javaArgsValue = "";
+        ram.setProgress(Math.min(1024, ram.getMax()));
+        resolution.setSelection(0);
+        buttonSize.setProgress(100);
+        buttonTransparency.setProgress(100);
+        updateRamLabel();
+        updateAppearanceLabels();
+        Toast.makeText(requireContext(), R.string.nx_settings_restored, Toast.LENGTH_SHORT).show();
+    }
+
+    private ArrayAdapter<String> spinnerAdapter(String... values) {
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(requireContext(), R.layout.item_nx_spinner, values);
+        adapter.setDropDownViewResource(R.layout.item_nx_spinner);
+        return adapter;
+    }
+
+    private abstract static class SimpleSeekListener implements SeekBar.OnSeekBarChangeListener {
+        @Override
+        public void onStartTrackingTouch(SeekBar seekBar) {
+        }
+
+        @Override
+        public void onStopTrackingTouch(SeekBar seekBar) {
+        }
+    }
+}

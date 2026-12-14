@@ -23,7 +23,6 @@ import git.artdeell.mojo.R;
 import git.artdeell.mojo.Tools;
 import git.artdeell.mojo.input.ControlData;
 import git.artdeell.mojo.input.ControlLayout;
-import git.artdeell.mojo.input.handleview.EditControlSideDialog;
 import git.artdeell.mojo.prefs.LauncherPreferences;
 
 import git.artdeell.mojo.CallbackBridge;
@@ -53,8 +52,6 @@ public class ControlButton extends TextView implements ControlInterface {
         setPadding(4, 4, 4, 4);
         setTextSize(14); // Nullify the default size setting
         setOutlineProvider(null); // Disable shadow casting, removing one drawing pass
-
-        //setOnLongClickListener(this);
 
         //When a button is created, the width/height has yet to be processed to fit the scaling.
         setProperties(preProcessProperties(properties, layout));
@@ -115,26 +112,6 @@ public class ControlButton extends TextView implements ControlInterface {
     public boolean isActivated() {
         // Any possible side effects?
         return super.isActivated() || (mProperties.isToggle && mIsToggled);
-    }
-
-    public void loadEditValues(EditControlSideDialog editControlPopup){
-        editControlPopup.loadValues(getProperties());
-    }
-
-    /** Add another instance of the ControlButton to the parent layout */
-    public void cloneButton(){
-        ControlData cloneData = new ControlData(getProperties());
-        cloneData.dynamicX = "0.5 * ${screen_width}";
-        cloneData.dynamicY = "0.5 * ${screen_height}";
-        ((ControlLayout) getParent()).addControlButton(cloneData);
-    }
-
-    /** Remove any trace of this button from the layout */
-    public void removeButton() {
-        ControlLayout parent = getControlLayoutParent();
-        if(parent == null) return;
-        parent.getLayout().mControlDataList.remove(getProperties());
-        parent.removeView(this);
     }
 
     @Override

@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Shell -->
+    <string name="nx_app_name">Nexus Launcher</string>
+    <string name="nx_tagline">Seu Minecraft, do seu jeito!</string>
+    <string name="nx_account">Minha Conta</string>
+    <string name="nx_ready">Pronto para jogar!</string>
+    <string name="nx_no_instance">Nenhuma versão selecionada</string>
+    <string name="nx_no_version">Minecraft</string>
+    <string name="nx_launcher_version">v3.0.0</string>
+    <string name="nx_loading">Carregando…</string>
+    <string name="nx_ok">OK</string>
+    <string name="nx_cancel">Cancelar</string>
+    <string name="nx_close">Fechar</string>
+    <string name="nx_delete">Excluir</string>
+    <string name="nx_add">Adicionar</string>
+
+    <!-- Navegação -->
+    <string name="nx_nav_home">Início</string>
+    <string name="nx_nav_versions">Versões</string>
+    <string name="nx_nav_mods">Mods</string>
+    <string name="nx_nav_settings">Configurações</string>
+    <string name="nx_nav_performance">Desempenho</string>
+    <string name="nx_nav_about">Sobre</string>
+
+    <!-- Início -->
+    <string name="nx_home_hero_title">Nexus</string>
+    <string name="nx_home_hero_subtitle">Launcher</string>
+    <string name="nx_home_play">Jogar</string>
+    <string name="nx_home_select_version">Selecionar Versão</string>
+    <string name="nx_home_feature_perf">Alto\nDesempenho</string>
+    <string name="nx_home_feature_mods">Suporte a\nMods</string>
+    <string name="nx_home_feature_config">Fácil de\nConfigurar</string>
+    <string name="nx_home_feature_secure">Seguro e\nConfiável</string>
+
+    <!-- Versões -->
+    <string name="nx_versions_title">Versões</string>
+    <string name="nx_versions_subtitle">Escolha uma versão do Minecraft para jogar</string>
+    <string name="nx_versions_search">Buscar versões...</string>
+    <string name="nx_versions_all">Todas</string>
+    <string name="nx_versions_vanilla">Vanilla</string>
+    <string name="nx_versions_forge">Forge</string>
+    <string name="nx_versions_neoforge">NeoForge</string>
+    <string name="nx_versions_fabric">Fabric</string>
+    <string name="nx_versions_sort_recent">Mais recentes</string>
+    <string name="nx_versions_sort_old">Mais antigos</string>
+    <string name="nx_versions_sort_name">Nome</string>
+    <string name="nx_versions_recent_badge">Mais recente</string>
+    <string name="nx_versions_play">Jogar</string>
+    <string name="nx_versions_install">Instalar</string>
+    <string name="nx_versions_loading">Carregando lista de versões…</string>
+    <string name="nx_versions_empty">Nenhuma versão encontrada</string>
+    <string name="nx_versions_installed">Instalada</string>
+    <string name="nx_versions_sub_latest">A versão mais recente do Minecraft!</string>
+    <string name="nx_versions_sub_installed">Instalada neste dispositivo</string>
+    <string name="nx_versions_sub_remote">Minecraft Java Edition</string>
+    <string name="nx_versions_error">Não foi possível carregar a lista de versões</string>
+
+    <!-- Mods -->
+    <string name="nx_mods_title">Gerenciador de Mods</string>
+    <string name="nx_mods_subtitle">Descubra, instale e gerencie seus mods favoritos</string>
+    <string name="nx_mods_search">Buscar mods...</string>
+    <string name="nx_mods_category">Categoria: Todos</string>
+    <string name="nx_mods_version">Versão: %s</string>
+    <string name="nx_mods_sort_popular">Populares</string>
+    <string name="nx_mods_install_manual">Instalar Mod Manual (jar)</string>
+    <string name="nx_mods_installed">Instalado</string>
+    <string name="nx_mods_active">Ativo</string>
+    <string name="nx_mods_inactive">Desativado</string>
+    <string name="nx_mods_install">+ Instalar</string>
+    <string name="nx_mods_active_count">Mods Ativos: %1$d</string>
+    <string name="nx_mods_total_count">Total Disponível: %1$d</string>
+    <string name="nx_mods_open_folder">Abrir Pasta de Mods</string>
+    <string name="nx_mods_save_play">Salvar e Jogar</string>
+    <string name="nx_mods_apply">Aplicar Alterações</string>
+    <string name="nx_mods_empty">Nenhum mod instalado nesta versão</string>
+    <string name="nx_mods_no_instance">Selecione uma versão para gerenciar mods</string>
+    <string name="nx_mods_delete_title">Excluir mod</string>
+    <string name="nx_mods_delete_msg">Deseja excluir %s?</string>
+    <string name="nx_mods_applied">Alterações aplicadas</string>
+    <string name="nx_mods_install_pick">Escolha o arquivo .jar do mod</string>
+
+    <!-- Configurações -->
+    <string name="nx_settings_title">Configurações do Launcher</string>
+    <string name="nx_settings_subtitle">Ajuste o launcher e o jogo para a melhor experiência</string>
+    <string name="nx_settings_nav_general">Geral</string>
+    <string name="nx_settings_nav_game">Jogo</string>
+    <string name="nx_settings_nav_java">Java &amp; RAM</string>
+    <string name="nx_settings_nav_appearance">Aparência</string>
+    <string name="nx_settings_nav_accounts">Contas</string>
+    <string name="nx_settings_general">Geral</string>
+    <string name="nx_settings_start_windows">Manter tela ligada</string>
+    <string name="nx_settings_close_launcher">Fechar launcher ao iniciar o jogo</string>
+    <string name="nx_settings_language">Idioma:</string>
+    <string name="nx_settings_game">Configurações de Jogo</string>
+    <string name="nx_settings_resolution">Resolução do Jogo:</string>
+    <string name="nx_settings_fullscreen">Iniciar em Tela Cheia</string>
+    <string name="nx_settings_game_dir">Diretório do Jogo:</string>
+    <string name="nx_settings_browse">Procurar...</string>
+    <string name="nx_settings_ram">Alocação de Memória RAM (Java)</string>
+    <string name="nx_settings_ram_format">%1$d GB / %2$d GB recomendados (Total: %3$d GB)</string>
+    <string name="nx_settings_java_args">Argumentos Java Personalizados</string>
+    <string name="nx_settings_java_version">Versão do Java:</string>
+    <string name="nx_settings_notifications">Notificações &amp; Atualizações</string>
+    <string name="nx_settings_auto_updates">Atualizações Automáticas</string>
+    <string name="nx_settings_mod_notifications">Exibir Notificações de Mods</string>
+    <string name="nx_settings_appearance">Aparência</string>
+    <string name="nx_settings_ui_scale">Escala da Interface</string>
+    <string name="nx_settings_restore">Restaurar Padrões</string>
+    <string name="nx_settings_save">Salvar Alterações</string>
+    <string name="nx_settings_saved">Configurações salvas</string>
+    <string name="nx_settings_restored">Padrões restaurados</string>
+    <string name="nx_settings_edit_args">Editar argumentos</string>
+    <string name="nx_settings_args_hint">Ex.: -XX:+UseSerialGC</string>
+    <string name="nx_settings_lang_pt">Português (BR)</string>
+    <string name="nx_settings_lang_en">English</string>
+    <string name="nx_settings_lang_restart">Reinicie o launcher para aplicar o idioma</string>
+
+    <!-- Desempenho -->
+    <string name="nx_perf_title">Otimização de Desempenho</string>
+    <string name="nx_perf_subtitle">Monitore e melhore os FPS, uso de hardware e recursos do seu jogo</string>
+    <string name="nx_perf_mode">Modo de Desempenho</string>
+    <string name="nx_perf_mode_save">Economia de Recursos</string>
+    <string name="nx_perf_mode_balanced">Equilibrado</string>
+    <string name="nx_perf_mode_turbo">Máximo FPS (Turbo)</string>
+    <string name="nx_perf_cpu">Uso de CPU</string>
+    <string name="nx_perf_ram">Memória RAM</string>
+    <string name="nx_perf_fps">Média de FPS</string>
+    <string name="nx_perf_gpu">Uso de GPU</string>
+    <string name="nx_perf_allocated">%1$s GB alocados</string>
+    <string name="nx_perf_stable">Estável</string>
+    <string name="nx_perf_recommended">Otimizações Recomendadas</string>
+    <string name="nx_perf_chunk">Otimização de Renderização (Chunk Culling)</string>
+    <string name="nx_perf_chunk_desc">Reduz o uso de renderização blocos ociosos</string>
+    <string name="nx_perf_mem">Limpeza de Memória Automática</string>
+    <string name="nx_perf_mem_desc">Limpa a memória RAM em segundo plano</string>
+    <string name="nx_perf_priority">Prioridade de Processo Alta</string>
+    <string name="nx_perf_priority_desc">Dá prioridade máxima do sistema ao Minecraft</string>
+    <string name="nx_perf_bg">Otimizar FPS em Segundo Plano</string>
+    <string name="nx_perf_bg_desc">Reduz consumo quando o jogo estiver minimizado</string>
+    <string name="nx_perf_shaders">Shaders / Texturas Otimizadas</string>
+    <string name="nx_perf_shaders_desc">Desativado</string>
+    <string name="nx_perf_active">Otimização ativa:</string>
+    <string name="nx_perf_active_desc">Seu jogo está configurado para o melhor desempenho possível!</string>
+    <string name="nx_perf_benchmark">Testar Desempenho (Benchmark)</string>
+    <item name="nx_perf_optimize" type="string">⚡ Otimizar Agora</item>
+    <string name="nx_perf_benchmark_title">Benchmark</string>
+    <string name="nx_perf_benchmark_running">Executando…</string>
+    <string name="nx_perf_benchmark_result">Pontuação: %1$d\nOperações: %2$d\nTempo: %3$d ms</string>
+    <string name="nx_perf_optimized_toast">Otimizações aplicadas!</string>
+    <string name="nx_perf_temperature">Temperatura: %1$s</string>
+
+    <!-- Sobre -->
+    <string name="nx_about_title">Sobre o Nexus Launcher</string>
+    <string name="nx_about_subtitle">Um launcher de Minecraft para Android, open-source e feito para desempenho</string>
+    <string name="nx_about_version">Versão</string>
+    <string name="nx_about_engine">Motor</string>
+    <string name="nx_about_engine_value">Nexus Engine (OpenJDK multi-runtime)</string>
+    <string name="nx_about_license">Licença</string>
+    <string name="nx_about_license_value">LGPL v3</string>
+    <string name="nx_about_source">Código-fonte</string>
+    <string name="nx_about_source_value">github.com/mikael8367/Nexus-launcher-Pro</string>
+    <string name="nx_about_credits">Baseado no MojoLauncher / PojavLauncher</string>
+
+    <!-- Diálogos -->
+    <string name="nx_dialog_versions">Selecionar Versão</string>
+    <string name="nx_dialog_accounts">Minha Conta</string>
+    <string name="nx_dialog_add_account">Adicionar conta Microsoft</string>
+    <string name="nx_dialog_login_title">Entrar com a Microsoft</string>
+    <string name="nx_dialog_login_loading">Carregando login…</string>
+    <string name="nx_dialog_login_error">Falha no login: %s</string>
+    <string name="nx_dialog_login_done">Conectado como %s</string>
+    <string name="nx_dialog_delete_account">Remover esta conta?</string>
+    <string name="nx_dialog_create_instance">Criar nova instância</string>
+    <string name="nx_dialog_local_account">Conta local</string>
+    <string name="nx_account_add_microsoft">Microsoft</string>
+    <string name="nx_account_add_elyby">Ely.by</string>
+    <string name="nx_account_add_offline">Offline</string>
+    <string name="nx_accounts_empty">Nenhuma conta adicionada</string>
+    <string name="nx_account_offline_title">Criar conta offline</string>
+    <string name="nx_account_username">Nome de usuário</string>
+    <string name="nx_account_created">Conta criada: %s</string>
+    <string name="nx_account_selected">Conta selecionada: %s</string>
+    <string name="nx_account_delete_title">Remover conta</string>
+    <string name="nx_account_delete_msg">Deseja remover a conta %s?</string>
+    <string name="nx_error">Erro</string>
+</resources>

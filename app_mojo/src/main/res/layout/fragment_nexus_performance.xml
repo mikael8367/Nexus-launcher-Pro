@@ -1,0 +1,502 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:overScrollMode="never"
+    android:scrollbars="none">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="20dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="16dp">
+
+        <!-- HERO -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="120dp"
+            android:background="@drawable/nx_bg_hero">
+
+            <ImageView
+                android:layout_width="120dp"
+                android:layout_height="120dp"
+                android:layout_gravity="end|center_vertical"
+                android:layout_marginEnd="40dp"
+                android:alpha="0.5"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_nx_rocket"
+                android:tint="@color/nx_purple" />
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:gravity="center_vertical"
+                android:orientation="vertical"
+                android:paddingStart="24dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/nx_perf_title"
+                    android:textColor="@color/nx_text"
+                    android:textSize="28sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/nx_perf_subtitle"
+                    android:textColor="@color/nx_text_secondary"
+                    android:textSize="13sp" />
+            </LinearLayout>
+        </FrameLayout>
+
+        <!-- MODO -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/nx_bg_card"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="10dp">
+
+            <TextView
+                style="@style/NxText.CardTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="12dp"
+                android:text="@string/nx_perf_mode" />
+
+            <TextView
+                android:id="@+id/nx_perf_mode_save"
+                android:layout_width="0dp"
+                android:layout_height="38dp"
+                android:layout_weight="1"
+                android:background="@drawable/nx_bg_chip"
+                android:gravity="center"
+                android:text="@string/nx_perf_mode_save"
+                android:textColor="@color/nx_text"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/nx_perf_mode_balanced"
+                android:layout_width="0dp"
+                android:layout_height="38dp"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:background="@drawable/nx_bg_chip"
+                android:gravity="center"
+                android:text="@string/nx_perf_mode_balanced"
+                android:textColor="@color/nx_text"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/nx_perf_mode_turbo"
+                android:layout_width="0dp"
+                android:layout_height="38dp"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:background="@drawable/nx_bg_chip"
+                android:gravity="center"
+                android:text="@string/nx_perf_mode_turbo"
+                android:textColor="@color/nx_text"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <!-- MÉTRICAS -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:orientation="horizontal">
+
+            <!-- CPU -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="@drawable/nx_bg_card"
+                android:orientation="vertical"
+                android:padding="12dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <FrameLayout
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:background="@drawable/nx_bg_icon_box">
+
+                        <ImageView
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_nx_cpu"
+                            android:tint="@color/nx_purple_bright" />
+                    </FrameLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView style="@style/NxText.CardTitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/nx_perf_cpu" />
+                        <TextView android:id="@+id/nx_perf_cpu_value" style="@style/NxText.Metric" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="--%" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <TextView android:id="@+id/nx_perf_cpu_sub" style="@style/NxText.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" />
+
+                <ProgressBar
+                    android:id="@+id/nx_perf_cpu_bar"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="6dp"
+                    android:layout_marginTop="6dp"
+                    android:max="100"
+                    android:progressDrawable="@drawable/nx_progress" />
+            </LinearLayout>
+
+            <!-- RAM -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:background="@drawable/nx_bg_card"
+                android:orientation="vertical"
+                android:padding="12dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <FrameLayout
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:background="@drawable/nx_bg_icon_box">
+
+                        <ImageView
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_nx_ram"
+                            android:tint="@color/nx_purple_bright" />
+                    </FrameLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView style="@style/NxText.CardTitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/nx_perf_ram" />
+                        <TextView android:id="@+id/nx_perf_ram_value" style="@style/NxText.Metric" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="-- GB" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <TextView android:id="@+id/nx_perf_ram_sub" style="@style/NxText.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" />
+
+                <ProgressBar
+                    android:id="@+id/nx_perf_ram_bar"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="6dp"
+                    android:layout_marginTop="6dp"
+                    android:max="100"
+                    android:progressDrawable="@drawable/nx_progress" />
+            </LinearLayout>
+
+            <!-- FPS -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:background="@drawable/nx_bg_card"
+                android:orientation="vertical"
+                android:padding="12dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <FrameLayout
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:background="@drawable/nx_bg_icon_box">
+
+                        <ImageView
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_nx_performance"
+                            android:tint="@color/nx_purple_bright" />
+                    </FrameLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView style="@style/NxText.CardTitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/nx_perf_fps" />
+                        <TextView android:id="@+id/nx_perf_fps_value" style="@style/NxText.Metric" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="-- FPS" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <TextView android:id="@+id/nx_perf_fps_sub" style="@style/NxText.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" />
+
+                <ProgressBar
+                    android:id="@+id/nx_perf_fps_bar"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="6dp"
+                    android:layout_marginTop="6dp"
+                    android:max="100"
+                    android:progressDrawable="@drawable/nx_progress" />
+            </LinearLayout>
+
+            <!-- GPU -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:background="@drawable/nx_bg_card"
+                android:orientation="vertical"
+                android:padding="12dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <FrameLayout
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:background="@drawable/nx_bg_icon_box">
+
+                        <ImageView
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_nx_gpu"
+                            android:tint="@color/nx_purple_bright" />
+                    </FrameLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView style="@style/NxText.CardTitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/nx_perf_gpu" />
+                        <TextView android:id="@+id/nx_perf_gpu_value" style="@style/NxText.Metric" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="--" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <TextView android:id="@+id/nx_perf_gpu_sub" style="@style/NxText.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" />
+
+                <ProgressBar
+                    android:id="@+id/nx_perf_gpu_bar"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="6dp"
+                    android:layout_marginTop="6dp"
+                    android:max="100"
+                    android:progressDrawable="@drawable/nx_progress" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- OTIMIZAÇÕES -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/nx_bg_card"
+            android:orientation="vertical"
+            android:padding="14dp">
+
+            <TextView
+                style="@style/NxText.SectionTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/nx_perf_recommended" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:background="@drawable/nx_bg_card_alt"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="10dp">
+
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                        <TextView style="@style/NxText.CardTitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/nx_perf_chunk" />
+                        <TextView style="@style/NxText.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/nx_perf_chunk_desc" />
+                    </LinearLayout>
+
+                    <Switch android:id="@+id/nx_perf_switch_chunk" style="@style/NxSwitch" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/nx_bg_card_alt"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="10dp">
+
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                        <TextView style="@style/NxText.CardTitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/nx_perf_mem" />
+                        <TextView style="@style/NxText.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/nx_perf_mem_desc" />
+                    </LinearLayout>
+
+                    <Switch android:id="@+id/nx_perf_switch_mem" style="@style/NxSwitch" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:background="@drawable/nx_bg_card_alt"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="10dp">
+
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                        <TextView style="@style/NxText.CardTitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/nx_perf_priority" />
+                        <TextView style="@style/NxText.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/nx_perf_priority_desc" />
+                    </LinearLayout>
+
+                    <Switch android:id="@+id/nx_perf_switch_priority" style="@style/NxSwitch" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/nx_bg_card_alt"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="10dp">
+
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                        <TextView style="@style/NxText.CardTitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/nx_perf_bg" />
+                        <TextView style="@style/NxText.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/nx_perf_bg_desc" />
+                    </LinearLayout>
+
+                    <Switch android:id="@+id/nx_perf_switch_bg" style="@style/NxSwitch" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/nx_bg_card_alt"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="10dp">
+
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                    <TextView style="@style/NxText.CardTitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/nx_perf_shaders" />
+                    <TextView style="@style/NxText.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/nx_perf_shaders_desc" />
+                </LinearLayout>
+
+                <Switch android:id="@+id/nx_perf_switch_shaders" style="@style/NxSwitch" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- AÇÕES -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/nx_bg_card"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="12dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/NxText.CardTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/nx_perf_active" />
+
+                <TextView
+                    android:id="@+id/nx_perf_active_text"
+                    style="@style/NxText.Small"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/nx_perf_active_desc" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/nx_perf_benchmark"
+                style="@style/NxButton.Secondary"
+                android:layout_width="wrap_content"
+                android:layout_height="42dp"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:text="@string/nx_perf_benchmark"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/nx_perf_optimize"
+                style="@style/NxButton.Primary"
+                android:layout_width="wrap_content"
+                android:layout_height="42dp"
+                android:layout_marginStart="8dp"
+                android:paddingStart="18dp"
+                android:paddingEnd="18dp"
+                android:text="@string/nx_perf_optimize"
+                android:textSize="13sp" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

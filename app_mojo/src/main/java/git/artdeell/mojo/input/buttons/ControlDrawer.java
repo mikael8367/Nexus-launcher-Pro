@@ -8,7 +8,6 @@ import android.view.ViewGroup;
 import git.artdeell.mojo.input.ControlData;
 import git.artdeell.mojo.input.ControlDrawerData;
 import git.artdeell.mojo.input.ControlLayout;
-import git.artdeell.mojo.input.handleview.EditControlSideDialog;
 
 import java.util.ArrayList;
 
@@ -30,7 +29,7 @@ public class ControlDrawer extends ControlButton {
         buttons = new ArrayList<>(drawerData.buttonProperties.size());
         this.parentLayout = layout;
         this.drawerData = drawerData;
-        areButtonsVisible = layout.getModifiable();
+        areButtonsVisible = false;
     }
 
 
@@ -104,19 +103,6 @@ public class ControlDrawer extends ControlButton {
         resizeButtons();
     }
 
-    /**
-     * Check whether or not the button passed as a parameter belongs to this drawer.
-     *
-     * @param button The button to look for
-     * @return Whether the button is in the buttons list of the drawer.
-     */
-    public boolean containsChild(ControlInterface button){
-        for(ControlButton childButton : buttons){
-            if (childButton == button) return true;
-        }
-        return false;
-    }
-
     @Override
     public ControlData preProcessProperties(ControlData properties, ControlLayout layout) {
         ControlData data = super.preProcessProperties(properties, layout);
@@ -138,17 +124,13 @@ public class ControlDrawer extends ControlButton {
     @SuppressLint("ClickableViewAccessibility")
     @Override
     public boolean onTouchEvent(MotionEvent event) {
-        if(!getControlLayoutParent().getModifiable()){
-            switch (event.getActionMasked()){
-                case MotionEvent.ACTION_UP: // 1
-                case MotionEvent.ACTION_POINTER_UP: // 6
-                    switchButtonVisibility();
-                    break;
-            }
-            return true;
+        switch (event.getActionMasked()){
+            case MotionEvent.ACTION_UP: // 1
+            case MotionEvent.ACTION_POINTER_UP: // 6
+                switchButtonVisibility();
+                break;
         }
-
-        return super.onTouchEvent(event);
+        return true;
     }
 
 
@@ -170,39 +152,9 @@ public class ControlDrawer extends ControlButton {
         syncButtons();
     }
 
-    @Override
-    public boolean canSnap(ControlInterface button) {
-        boolean result = super.canSnap(button);
-        return result && !containsChild(button);
-    }
-
     //Getters
     public ControlDrawerData getDrawerData() {
         return drawerData;
-    }
-
-    @Override
-    public void loadEditValues(EditControlSideDialog editControlPopup) {
-        editControlPopup.loadValues(drawerData);
-    }
-
-    @Override
-    public void cloneButton() {
-        ControlDrawerData cloneData = new ControlDrawerData(getDrawerData());
-        cloneData.properties.dynamicX = "0.5 * ${screen_width}";
-        cloneData.properties.dynamicY = "0.5 * ${screen_height}";
-        ((ControlLayout) getParent()).addDrawer(cloneData);
-    }
-
-    @Override
-    public void removeButton() {
-        ControlLayout layout = getControlLayoutParent();
-        for(ControlSubButton subButton : buttons){
-            layout.removeView(subButton);
-        }
-
-        layout.getLayout().mDrawerDataList.remove(getDrawerData());
-        layout.removeView(this);
     }
 
 }

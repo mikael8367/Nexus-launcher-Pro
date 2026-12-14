@@ -9,7 +9,6 @@ import android.os.Bundle;
 import com.kdt.mcgui.ProgressLayout;
 
 import git.artdeell.mojo.awt.AWTActivity;
-import git.artdeell.mojo.LauncherActivity;
 import git.artdeell.mojo.MojoApplication;
 import git.artdeell.mojo.Tools;
 import git.artdeell.mojo.extra.ExtraConstants;
@@ -170,7 +169,7 @@ public class InstanceInstaller implements ContextExecutorTask {
         Tools.runOnUiThread(() -> NotificationUtils.sendBasicNotification(context,
                 R.string.modpack_install_notification_title,
                 R.string.modpack_install_notification_success,
-                new Intent(context, LauncherActivity.class),
+                new Intent(context, git.artdeell.mojo.ui.nexus.NexusActivity.class),
                 NotificationUtils.PENDINGINTENT_CODE_DOWNLOAD_SERVICE,
                 NotificationUtils.NOTIFICATION_ID_DOWNLOAD_LISTENER
         ));

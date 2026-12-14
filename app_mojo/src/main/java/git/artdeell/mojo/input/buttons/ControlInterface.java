@@ -4,36 +4,29 @@ import static android.view.View.GONE;
 import static android.view.View.VISIBLE;
 import static git.artdeell.mojo.prefs.LauncherPreferences.PREF_BUTTONSIZE;
 
-import android.annotation.SuppressLint;
 import android.graphics.Bitmap;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.util.Log;
-import android.view.MotionEvent;
 import android.view.View;
 
 import androidx.annotation.CallSuper;
 import androidx.annotation.NonNull;
-import androidx.core.math.MathUtils;
 
 import git.artdeell.mojo.Tools;
+import git.artdeell.mojo.game.platform.Platform;
+import git.artdeell.mojo.game.platform.input.PlatformGrabListener;
 import git.artdeell.mojo.input.ControlData;
 import git.artdeell.mojo.input.ControlLayout;
 import git.artdeell.mojo.input.LayoutBitmaps;
-import git.artdeell.mojo.input.handleview.EditControlSideDialog;
-import git.artdeell.mojo.game.platform.input.PlatformGrabListener;
-import git.artdeell.mojo.game.platform.Platform;
-
-
 
 /**
  * Interface injecting custom behavior to a View.
- * Most of the injected behavior is editing behavior,
- * sending keys has to be implemented by sub classes.
+ * Sending keys has to be implemented by sub classes.
  */
-public interface ControlInterface extends View.OnLongClickListener, PlatformGrabListener {
+public interface ControlInterface extends PlatformGrabListener {
     /**
      * Get this ControlInterface implementation as a View.
      * @return this
@@ -46,18 +39,6 @@ public interface ControlInterface extends View.OnLongClickListener, PlatformGrab
         setProperties(properties, true);
     }
 
-    /**
-     * Remove the button presence from the CustomControl object
-     * You need to use {getControlParent()} for this.
-     */
-    void removeButton();
-
-    /**
-     * Duplicate the data of the button and add a view with the duplicated data
-     * Relies on the ControlLayout for the implementation.
-     */
-    void cloneButton();
-
     default void setVisible(boolean isVisible) {
         if(getProperties().isHideable)
             getControlView().setVisibility(isVisible ? VISIBLE : GONE);
@@ -66,14 +47,8 @@ public interface ControlInterface extends View.OnLongClickListener, PlatformGrab
     void handlePressed();
     void handleReleased();
 
-    /**
-     * Load the values and hide non useful forms
-     */
-    void loadEditValues(EditControlSideDialog editControlDialog);
-
     @Override
     default void onGrabState(boolean isGrabbing) {
-        if (getControlLayoutParent() == null || getControlLayoutParent().getModifiable()) return; // Disable when edited
         setVisible(((getProperties().displayInGame && isGrabbing) || (getProperties().displayInMenu && !isGrabbing))
                 && getControlLayoutParent().areControlVisible());
     }
@@ -183,125 +158,11 @@ public interface ControlInterface extends View.OnLongClickListener, PlatformGrab
     }
 
     /**
-     * Regenerate and apply coordinates with supposedly modified properties
-     */
-    default void regenerateDynamicCoordinates() {
-        getProperties().dynamicX = generateDynamicX(getControlView().getX());
-        getProperties().dynamicY = generateDynamicY(getControlView().getY());
-        updateProperties();
-    }
-
-    /**
-     * Do a pre-conversion of an equation using values from a button,
-     * so the variables can be used for another button
-     * <p>
-     * Internal use only.
-     *
-     * @param equation The dynamic position as a String
-     * @param button   The button to get the values from.
-     * @return The pre-processed equation as a String.
-     */
-    default String applySize(String equation, ControlInterface button) {
-        return equation
-                .replace("${right}", "(${screen_width} - ${width})")
-                .replace("${bottom}", "(${screen_height} - ${height})")
-                .replace("${height}", "(px(" + Tools.pxToDp(button.getProperties().getHeight()) + ") /" + PREF_BUTTONSIZE + " * ${preferred_scale})")
-                .replace("${width}", "(px(" + Tools.pxToDp(button.getProperties().getWidth()) + ") / " + PREF_BUTTONSIZE + " * ${preferred_scale})");
-    }
-
-
-    /**
      * Convert a corner radius percentage into a px corner radius
      */
     default float computeCornerRadius(float radiusInPercent) {
         float minSize = Math.min(getProperties().getWidth(), getProperties().getHeight());
         return (minSize / 2) * (radiusInPercent / 100);
-    }
-
-    /**
-     * Passe a series of checks to determine if the ControlButton isn't available to be snapped on.
-     *
-     * @param button The button to check
-     * @return whether or not the button
-     */
-    @SuppressWarnings("BooleanMethodIsAlwaysInverted")
-    default boolean canSnap(ControlInterface button) {
-        float MIN_DISTANCE = getSnapDistance();
-
-        if (button == this) return false;
-        return !(git.artdeell.mojo.utils.MathUtils.dist(
-                button.getControlView().getX() + button.getControlView().getWidth() / 2f,
-                button.getControlView().getY() + button.getControlView().getHeight() / 2f,
-                getControlView().getX() + getControlView().getWidth() / 2f,
-                getControlView().getY() + getControlView().getHeight() / 2f)
-                > Math.max(button.getControlView().getWidth() / 2f + getControlView().getWidth() / 2f,
-                button.getControlView().getHeight() / 2f + getControlView().getHeight() / 2f) + MIN_DISTANCE);
-    }
-
-    /**
-     * Try to snap, then align to neighboring buttons, given the provided coordinates.
-     * The new position is automatically applied to the View,
-     * regardless of if the View snapped or not.
-     * <p>
-     * The new position is always dynamic, thus replacing previous dynamic positions
-     *
-     * @param x Coordinate on the x axis
-     * @param y Coordinate on the y axis
-     */
-    default void snapAndAlign(float x, float y) {
-        final float MIN_DISTANCE = getSnapDistance();
-        String dynamicX = generateDynamicX(x);
-        String dynamicY = generateDynamicY(y);
-
-        getControlView().setX(x);
-        getControlView().setY(y);
-
-        for (ControlInterface button : ((ControlLayout) getControlView().getParent()).getButtonChildren()) {
-            //Step 1: Filter unwanted buttons
-            if (!canSnap(button)) continue;
-
-            //Step 2: Get Coordinates
-            float button_top = button.getControlView().getY();
-            float button_bottom = button_top + button.getControlView().getHeight();
-            float button_left = button.getControlView().getX();
-            float button_right = button_left + button.getControlView().getWidth();
-
-            float top = getControlView().getY();
-            float bottom = getControlView().getY() + getControlView().getHeight();
-            float left = getControlView().getX();
-            float right = getControlView().getX() + getControlView().getWidth();
-
-            //Step 3: For each axis, we try to snap to the nearest
-            if (Math.abs(top - button_bottom) < MIN_DISTANCE) { // Bottom snap
-                dynamicY = applySize(button.getProperties().dynamicY, button) + applySize(" + ${height}", button) + " + ${margin}";
-            } else if (Math.abs(button_top - bottom) < MIN_DISTANCE) { //Top snap
-                dynamicY = applySize(button.getProperties().dynamicY, button) + " - ${height} - ${margin}";
-            }
-            if (!dynamicY.equals(generateDynamicY(getControlView().getY()))) { //If we snapped
-                if (Math.abs(button_left - left) < MIN_DISTANCE) { //Left align snap
-                    dynamicX = applySize(button.getProperties().dynamicX, button);
-                } else if (Math.abs(button_right - right) < MIN_DISTANCE) { //Right align snap
-                    dynamicX = applySize(button.getProperties().dynamicX, button) + applySize(" + ${width}", button) + " - ${width}";
-                }
-            }
-
-            if (Math.abs(button_left - right) < MIN_DISTANCE) { //Left snap
-                dynamicX = applySize(button.getProperties().dynamicX, button) + " - ${width} - ${margin}";
-            } else if (Math.abs(left - button_right) < MIN_DISTANCE) { //Right snap
-                dynamicX = applySize(button.getProperties().dynamicX, button) + applySize(" + ${width}", button) + " + ${margin}";
-            }
-            if (!dynamicX.equals(generateDynamicX(getControlView().getX()))) { //If we snapped
-                if (Math.abs(button_top - top) < MIN_DISTANCE) { //Top align snap
-                    dynamicY = applySize(button.getProperties().dynamicY, button);
-                } else if (Math.abs(button_bottom - bottom) < MIN_DISTANCE) { //Bottom align snap
-                    dynamicY = applySize(button.getProperties().dynamicY, button) + applySize(" + ${height}", button) + " - ${height}";
-                }
-            }
-
-        }
-
-        setDynamicX(dynamicX);
-        setDynamicY(dynamicY);
     }
 
     /**
@@ -343,70 +204,17 @@ public interface ControlInterface extends View.OnLongClickListener, PlatformGrab
     }
 
     /**
-     * Inject a touch listener on the view to make editing controls straight forward
+     * Inject a touch listener on the view, forwarding events to the view's own handler
      */
     default void injectTouchEventBehavior() {
-        getControlView().setOnTouchListener(new View.OnTouchListener() {
-            private boolean mCanTriggerLongClick = true;
-            private float downX, downY;
-            private float downRawX, downRawY;
-
-            @SuppressLint("ClickableViewAccessibility")
-            @Override
-            public boolean onTouch(View view, MotionEvent event) {
-                if (!getControlLayoutParent().getModifiable()) {
-                    // Basically, editing behavior is forced while in game behavior is specific
-                    view.onTouchEvent(event);
-                    return true;
-                }
-
-                switch (event.getActionMasked()) {
-                    case MotionEvent.ACTION_DOWN:
-                        mCanTriggerLongClick = true;
-                        downRawX = event.getRawX();
-                        downRawY = event.getRawY();
-                        downX = downRawX - view.getX();
-                        downY = downRawY - view.getY();
-                        break;
-
-                    case MotionEvent.ACTION_MOVE:
-                        if (Math.abs(event.getRawX() - downRawX) > 8 || Math.abs(event.getRawY() - downRawY) > 8)
-                            mCanTriggerLongClick = false;
-                        getControlLayoutParent().adaptPanelPosition();
-                        snapAndAlign(
-                                MathUtils.clamp(event.getRawX() - downX, 0, getControlLayoutParent().getWidth() - view.getWidth()),
-                                MathUtils.clamp(event.getRawY() - downY, 0, getControlLayoutParent().getWidth() - view.getHeight())
-                        );
-                        break;
-                    case MotionEvent.ACTION_UP:
-                        if(mCanTriggerLongClick) onLongClick(view);
-                        // Internally, setX and setY just set the view translation.
-                        // Reset before layout to apply the layout pos correctly.
-                        view.setTranslationX(0);
-                        view.setTranslationY(0);
-                        view.requestLayout();
-                }
-                return true;
-            }
+        getControlView().setOnTouchListener((view, event) -> {
+            view.onTouchEvent(event);
+            return true;
         });
     }
 
     default void injectLayoutParamBehavior() {
         getControlView().addOnLayoutChangeListener((v, l, t, r, b, ol, or, ot, ob) -> setBackground());
-    }
-
-    @Override
-    default boolean onLongClick(View v) {
-        if (getControlLayoutParent().getModifiable()) {
-            getControlLayoutParent().editControlButton(this);
-            getControlLayoutParent().mActionRow.setFollowedButton(this);
-        }
-
-        return true;
-    }
-
-    static float getSnapDistance() {
-        return Tools.dpToPx(6);
     }
 
     static float getMarginDistance() {

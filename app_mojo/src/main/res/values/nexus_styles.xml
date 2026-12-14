@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Textos -->
+    <style name="NxText" parent="android:Widget.TextView">
+        <item name="android:textColor">@color/nx_text</item>
+        <item name="android:fontFamily">sans-serif</item>
+    </style>
+    <style name="NxText.Title">
+        <item name="android:textSize">22sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="NxText.ScreenTitle">
+        <item name="android:textSize">30sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="NxText.SectionTitle">
+        <item name="android:textSize">18sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="NxText.CardTitle">
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="NxText.Body">
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/nx_text_secondary</item>
+    </style>
+    <style name="NxText.Small">
+        <item name="android:textSize">11sp</item>
+        <item name="android:textColor">@color/nx_text_muted</item>
+    </style>
+    <style name="NxText.Nav">
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">@color/nx_text</item>
+    </style>
+    <style name="NxText.Metric">
+        <item name="android:textSize">24sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- Botões -->
+    <style name="NxButton.Primary" parent="NxText">
+        <item name="android:background">@drawable/nx_bg_primary_button</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+    <style name="NxButton.Secondary" parent="NxText">
+        <item name="android:background">@drawable/nx_bg_secondary_button</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+
+    <!-- Switch -->
+    <style name="NxSwitch" parent="android:Widget.CompoundButton.Switch">
+        <item name="android:track">@drawable/nx_toggle_track</item>
+        <item name="android:thumb">@drawable/nx_toggle_thumb</item>
+        <item name="android:switchMinWidth">42dp</item>
+        <item name="android:thumbTextPadding">0dp</item>
+        <item name="android:showText">false</item>
+    </style>
+
+    <!-- Tema -->
+    <style name="NxTheme" parent="MojoLauncher">
+        <item name="android:windowBackground">@drawable/nx_bg_app</item>
+        <item name="android:statusBarColor">@color/nx_bg</item>
+        <item name="android:navigationBarColor">@color/nx_bg</item>
+    </style>
+</resources>

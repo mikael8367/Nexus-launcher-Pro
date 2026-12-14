@@ -1,0 +1,460 @@
+package git.artdeell.mojo.ui.nexus;
+
+import android.content.Intent;
+import android.content.res.ColorStateList;
+import android.os.Bundle;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
+import android.view.View;
+import android.widget.EditText;
+import android.widget.ImageView;
+import android.widget.ListView;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
+import androidx.core.content.ContextCompat;
+import androidx.fragment.app.Fragment;
+
+import com.kdt.mcgui.ProgressLayout;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+import git.artdeell.mojo.BaseActivity;
+import git.artdeell.mojo.JVersionList;
+import git.artdeell.mojo.R;
+import git.artdeell.mojo.Tools;
+import git.artdeell.mojo.authenticator.AuthType;
+import git.artdeell.mojo.authenticator.accounts.Account;
+import git.artdeell.mojo.authenticator.accounts.Accounts;
+import git.artdeell.mojo.authenticator.listener.LoginListener;
+import git.artdeell.mojo.extra.ExtraConstants;
+import git.artdeell.mojo.extra.ExtraCore;
+import git.artdeell.mojo.game.GameActivity;
+import git.artdeell.mojo.instances.DisplayInstance;
+import git.artdeell.mojo.instances.Instance;
+import git.artdeell.mojo.instances.Instances;
+import git.artdeell.mojo.tasks.AsyncVersionList;
+import git.artdeell.mojo.tasks.mojson.MoJsonDownloader;
+import git.artdeell.mojo.tasks.mojson.MoJsonExtras;
+
+/**
+ * Shell principal da interface Nexus: barra lateral, cabeçalho, conteúdo (fragments) e barra
+ * inferior. Substitui a interface antiga do MojoLauncher.
+ */
+public class NexusActivity extends BaseActivity {
+    public static final int SCREEN_HOME = 0;
+    public static final int SCREEN_VERSIONS = 1;
+    public static final int SCREEN_MODS = 2;
+    public static final int SCREEN_SETTINGS = 3;
+    public static final int SCREEN_PERFORMANCE = 4;
+    public static final int SCREEN_ABOUT = 5;
+
+    private static final int[] NAV_IDS = {
+            R.id.nx_nav_home, R.id.nx_nav_versions, R.id.nx_nav_mods,
+            R.id.nx_nav_settings, R.id.nx_nav_performance, R.id.nx_nav_about
+    };
+    private static final int[] NAV_ICON_IDS = {
+            R.id.nx_nav_home_icon, R.id.nx_nav_versions_icon, R.id.nx_nav_mods_icon,
+            R.id.nx_nav_settings_icon, R.id.nx_nav_performance_icon, R.id.nx_nav_about_icon
+    };
+    private static final int[] NAV_TEXT_IDS = {
+            R.id.nx_nav_home_text, R.id.nx_nav_versions_text, R.id.nx_nav_mods_text,
+            R.id.nx_nav_settings_text, R.id.nx_nav_performance_text, R.id.nx_nav_about_text
+    };
+    private static final int[] SUBTITLES = {
+            R.string.nx_tagline, R.string.nx_versions_subtitle, R.string.nx_mods_subtitle,
+            R.string.nx_settings_subtitle, R.string.nx_perf_subtitle, R.string.nx_about_subtitle
+    };
+
+    private static JVersionList sVersionList;
+
+    private int currentScreen = SCREEN_HOME;
+
+    private TextView headerTitle;
+    private TextView headerSubtitle;
+    private TextView accountName;
+    private TextView bottomVersion;
+    private TextView statusText;
+
+    @Nullable
+    private Instance selectedInstance;
+    private boolean instanceLoaded;
+
+    @Override
+    protected void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_nexus);
+
+        headerTitle = findViewById(R.id.nx_header_title);
+        headerSubtitle = findViewById(R.id.nx_header_subtitle);
+        accountName = findViewById(R.id.nx_account_name);
+        bottomVersion = findViewById(R.id.nx_bottom_version);
+        statusText = findViewById(R.id.nx_status_text);
+
+        SpannableString title = new SpannableString("Nexus Launcher");
+        title.setSpan(new ForegroundColorSpan(ContextCompat.getColor(this, R.color.nx_purple_bright)),
+                "Nexus ".length(), title.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        headerTitle.setText(title);
+
+        for (int i = 0; i < NAV_IDS.length; i++) {
+            final int screen = i;
+            findViewById(NAV_IDS[i]).setOnClickListener(v -> showScreen(screen));
+        }
+
+        findViewById(R.id.nx_account_button).setOnClickListener(v -> showAccountPicker());
+        findViewById(R.id.nx_version_button).setOnClickListener(v -> showVersionPicker());
+
+        ProgressLayout progress = findViewById(R.id.nx_progress);
+        progress.observe(ProgressLayout.DOWNLOAD_GAME);
+        progress.observe(ProgressLayout.DOWNLOAD_VERSION_LIST);
+        progress.observe(ProgressLayout.AUTHENTICATE);
+
+        MoJsonDownloader.prepareSubstitutionMap(getAssets());
+        preloadVersionList();
+        showScreen(SCREEN_HOME);
+        refreshChrome();
+    }
+
+    @Override
+    protected void onDestroy() {
+        ProgressLayout progress = findViewById(R.id.nx_progress);
+        if (progress != null) progress.cleanUpObservers();
+        super.onDestroy();
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (currentScreen != SCREEN_HOME) {
+            showScreen(SCREEN_HOME);
+        } else {
+            super.onBackPressed();
+        }
+    }
+
+    public void showScreen(int index) {
+        currentScreen = index;
+        updateNavSelection();
+        headerSubtitle.setText(SUBTITLES[index]);
+        Fragment fragment = createFragment(index);
+        getSupportFragmentManager().beginTransaction()
+                .replace(R.id.nx_content, fragment, "nx_screen_" + index)
+                .commitAllowingStateLoss();
+    }
+
+    private Fragment createFragment(int index) {
+        switch (index) {
+            case SCREEN_VERSIONS: return new VersionsFragment();
+            case SCREEN_MODS: return new ModsFragment();
+            case SCREEN_SETTINGS: return new SettingsFragment();
+            case SCREEN_PERFORMANCE: return new PerformanceFragment();
+            case SCREEN_ABOUT: return new AboutFragment();
+            case SCREEN_HOME:
+            default: return new HomeFragment();
+        }
+    }
+
+    private void updateNavSelection() {
+        for (int i = 0; i < NAV_IDS.length; i++) {
+            boolean selected = i == currentScreen;
+            View item = findViewById(NAV_IDS[i]);
+            ImageView icon = findViewById(NAV_ICON_IDS[i]);
+            TextView text = findViewById(NAV_TEXT_IDS[i]);
+            item.setSelected(selected);
+            text.setTextColor(ContextCompat.getColor(this, selected ? R.color.nx_white : R.color.nx_text));
+            icon.setImageTintList(ColorStateList.valueOf(
+                    ContextCompat.getColor(this, selected ? R.color.nx_white : R.color.nx_nav_icon)));
+        }
+    }
+
+    /** Recarrega os dados da instância selecionada a partir do disco. */
+    public void reloadSelectedInstance() {
+        selectedInstance = Instances.loadSelectedInstance();
+        instanceLoaded = true;
+    }
+
+    @Nullable
+    public Instance getSelectedInstance() {
+        if (!instanceLoaded) reloadSelectedInstance();
+        return selectedInstance;
+    }
+
+    public void onInstanceChanged() {
+        instanceLoaded = false;
+        refreshChrome();
+        showScreen(currentScreen);
+    }
+
+    public void refreshChrome() {
+        Account account = Accounts.getCurrent();
+        accountName.setText(account != null ? account.username : getString(R.string.nx_account));
+
+        Instance instance = getSelectedInstance();
+        if (instance != null) {
+            bottomVersion.setText("Minecraft " + instance.versionId);
+            statusText.setText(R.string.nx_ready);
+        } else {
+            bottomVersion.setText(R.string.nx_no_version);
+            statusText.setText(R.string.nx_no_instance);
+        }
+    }
+
+    // ======================= INICIAR JOGO =======================
+
+    public void launchSelectedInstance() {
+        Instance instance = getSelectedInstance();
+        if (instance == null) {
+            Toast.makeText(this, R.string.nx_no_instance, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Account account = Accounts.getCurrent();
+        if (account == null) {
+            Toast.makeText(this, R.string.nx_account, Toast.LENGTH_SHORT).show();
+            showAccountPicker();
+            return;
+        }
+        String versionId = MoJsonExtras.normalizeVersionId(instance.versionId);
+        JVersionList.Version version = MoJsonExtras.getListedVersion(versionId);
+        if (NexusPrefs.getBool(this, NexusPrefs.KEY_MEM_CLEAN, true)) System.gc();
+        new MoJsonDownloader().start(getAssets(), version, versionId, new LaunchDoneListener(versionId));
+    }
+
+    private class LaunchDoneListener implements MoJsonExtras.DoneListener {
+        private final String versionId;
+
+        LaunchDoneListener(String versionId) {
+            this.versionId = versionId;
+        }
+
+        @Override
+        public void onDownloadDone(File[] classpath) {
+            runOnUiThread(() -> {
+                Intent intent = new Intent(NexusActivity.this, GameActivity.class);
+                intent.putExtra(GameActivity.INTENT_LAUNCH_VERSION, versionId);
+                intent.putExtra(GameActivity.INTENT_LAUNCH_CLASSPATH, classpath);
+                intent.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                startActivity(intent);
+                if (NexusPrefs.getBool(NexusActivity.this, NexusPrefs.KEY_CLOSE_LAUNCHER, false)) {
+                    finish();
+                }
+            });
+        }
+
+        @Override
+        public void onDownloadFailed(Throwable throwable) {
+            runOnUiThread(() -> Tools.showError(NexusActivity.this, throwable, true));
+        }
+    }
+
+    // ======================= INSTALAR VERSÃO =======================
+
+    public void installVersion(JVersionList.Version version) {
+        try {
+            Instance instance = Instances.createInstance(setter -> {
+                setter.name = version.id;
+                setter.versionId = version.id;
+                setter.sharedData = true;
+            }, version.id);
+            Instances.setSelectedInstance(instance);
+            onInstanceChanged();
+            Toast.makeText(this, R.string.nx_versions_installed, Toast.LENGTH_SHORT).show();
+            new MoJsonDownloader().start(getAssets(), version, version.id, new MoJsonExtras.DoneListener() {
+                @Override
+                public void onDownloadDone(File[] classpath) {
+                    runOnUiThread(() -> Toast.makeText(NexusActivity.this, R.string.nx_versions_installed, Toast.LENGTH_SHORT).show());
+                }
+
+                @Override
+                public void onDownloadFailed(Throwable throwable) {
+                    runOnUiThread(() -> Tools.showError(NexusActivity.this, throwable, true));
+                }
+            });
+        } catch (IOException e) {
+            Tools.showError(this, e);
+        }
+    }
+
+    // ======================= SELETORES =======================
+
+    public void showVersionPicker() {
+        try {
+            List<DisplayInstance> instances = Instances.loadDisplay().list;
+            String[] names = new String[instances.size()];
+            for (int i = 0; i < instances.size(); i++) {
+                DisplayInstance instance = instances.get(i);
+                names[i] = instance.name + "  •  " + instance.versionId;
+            }
+            AlertDialog.Builder builder = new AlertDialog.Builder(this)
+                    .setTitle(R.string.nx_dialog_versions)
+                    .setItems(names, (dialog, which) -> {
+                        Instances.setSelectedInstance(instances.get(which));
+                        onInstanceChanged();
+                    })
+                    .setNegativeButton(R.string.nx_cancel, null)
+                    .setNeutralButton(R.string.nx_dialog_create_instance, (dialog, which) -> {
+                        try {
+                            Instance instance = Instances.createDefaultInstance();
+                            Instances.setSelectedInstance(instance);
+                            onInstanceChanged();
+                        } catch (IOException e) {
+                            Tools.showError(this, e);
+                        }
+                    });
+            if (names.length == 0) builder.setMessage(R.string.nx_no_instance);
+            builder.show();
+        } catch (IOException e) {
+            Tools.showError(this, e);
+        }
+    }
+
+    public void showAccountPicker() {
+        View content = getLayoutInflater().inflate(R.layout.dialog_nexus_accounts, null);
+        ListView list = content.findViewById(R.id.nx_accounts_list);
+        TextView empty = content.findViewById(R.id.nx_accounts_empty);
+
+        AccountAdapter adapter = new AccountAdapter(getLayoutInflater(), new AccountAdapter.Listener() {
+            @Override
+            public void onSelect(Account account) {
+                Accounts.setCurrent(account);
+                refreshChrome();
+                Toast.makeText(NexusActivity.this,
+                        getString(R.string.nx_account_selected, account.username), Toast.LENGTH_SHORT).show();
+            }
+
+            @Override
+            public void onDelete(Account account) {
+                new AlertDialog.Builder(NexusActivity.this)
+                        .setTitle(R.string.nx_account_delete_title)
+                        .setMessage(getString(R.string.nx_account_delete_msg, account.username))
+                        .setNegativeButton(R.string.nx_cancel, null)
+                        .setPositiveButton(R.string.nx_delete, (d, w) -> {
+                            Accounts.delete(account);
+                            List<Account> accounts = loadAccounts();
+                            adapter.setAccounts(accounts);
+                            empty.setVisibility(accounts.isEmpty() ? View.VISIBLE : View.GONE);
+                            refreshChrome();
+                        })
+                        .show();
+            }
+        });
+
+        List<Account> accounts = loadAccounts();
+        adapter.setAccounts(accounts);
+        list.setAdapter(adapter);
+        empty.setVisibility(accounts.isEmpty() ? View.VISIBLE : View.GONE);
+
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle(R.string.nx_dialog_accounts)
+                .setView(content)
+                .setNegativeButton(R.string.nx_close, null)
+                .create();
+
+        content.findViewById(R.id.nx_account_add_microsoft).setOnClickListener(v -> {
+            dialog.dismiss();
+            OAuthLoginDialog.showMicrosoft(this, createLoginListener());
+        });
+        content.findViewById(R.id.nx_account_add_elyby).setOnClickListener(v -> {
+            dialog.dismiss();
+            OAuthLoginDialog.showElyBy(this, createLoginListener());
+        });
+        content.findViewById(R.id.nx_account_add_offline).setOnClickListener(v -> {
+            dialog.dismiss();
+            showOfflineAccountDialog();
+        });
+        dialog.show();
+    }
+
+    private List<Account> loadAccounts() {
+        try {
+            return Accounts.load().accounts;
+        } catch (IOException e) {
+            Tools.showError(this, e);
+            return new ArrayList<>();
+        }
+    }
+
+    private LoginListener createLoginListener() {
+        return new LoginListener() {
+            @Override
+            public void onLoginDone(Account account) {
+                Accounts.setCurrent(account);
+                refreshChrome();
+                Toast.makeText(NexusActivity.this,
+                        getString(R.string.nx_dialog_login_done, account.username), Toast.LENGTH_SHORT).show();
+            }
+
+            @Override
+            public void onLoginError(Throwable errorMessage) {
+                Tools.showError(NexusActivity.this, errorMessage);
+            }
+
+            @Override
+            public void onLoginProgress(int step) {
+            }
+
+            @Override
+            public void setMaxLoginProgress(int max) {
+            }
+        };
+    }
+
+    private void showOfflineAccountDialog() {
+        EditText edit = new EditText(this);
+        edit.setHint(R.string.nx_account_username);
+        edit.setSingleLine();
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.nx_account_offline_title)
+                .setView(edit)
+                .setNegativeButton(R.string.nx_cancel, null)
+                .setPositiveButton(R.string.nx_ok, (d, w) -> {
+                    String name = edit.getText().toString().trim();
+                    if (name.isEmpty()) return;
+                    try {
+                        Account account = Accounts.create(acc -> {
+                            acc.username = name;
+                            acc.authType = AuthType.LOCAL;
+                            acc.accessToken = "0";
+                            acc.refreshToken = "0";
+                            acc.profileId = UUID.nameUUIDFromBytes(
+                                    ("OfflinePlayer:" + name).getBytes(StandardCharsets.UTF_8)).toString();
+                        });
+                        Accounts.setCurrent(account);
+                        refreshChrome();
+                        Toast.makeText(this, getString(R.string.nx_account_created, name), Toast.LENGTH_SHORT).show();
+                    } catch (IOException e) {
+                        Tools.showError(this, e);
+                    }
+                })
+                .show();
+    }
+
+    // ======================= LISTA DE VERSÕES =======================
+
+    private void preloadVersionList() {
+        if (sVersionList != null) {
+            ExtraCore.setValue(ExtraConstants.RELEASE_TABLE, sVersionList);
+            return;
+        }
+        new AsyncVersionList().getVersionList(list -> {
+            if (list == null) return;
+            sVersionList = list;
+            ExtraCore.setValue(ExtraConstants.RELEASE_TABLE, list);
+        });
+    }
+
+    @Nullable
+    public static JVersionList getVersionList() {
+        return sVersionList;
+    }
+
+    public static void setVersionList(JVersionList list) {
+        sVersionList = list;
+    }
+}
