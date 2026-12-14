@@ -94,6 +94,16 @@
     <string name="nx_mods_apply">Aplicar Alterações</string>
     <string name="nx_mods_empty">Nenhum mod instalado nesta versão</string>
     <string name="nx_mods_no_instance">Selecione uma versão para gerenciar mods</string>
+    <string name="nx_mods_mode_local">Instalados</string>
+    <string name="nx_mods_mode_online">Explorar</string>
+    <string name="nx_mods_source_all">Fonte: Todos</string>
+    <string name="nx_mods_source_modrinth">Fonte: Modrinth</string>
+    <string name="nx_mods_source_curseforge">Fonte: CurseForge</string>
+    <string name="nx_mods_searching">Buscando mods…</string>
+    <string name="nx_mods_searching_versions">Buscando versões…</string>
+    <string name="nx_mods_online_empty">Nenhum mod encontrado</string>
+    <string name="nx_mods_downloading">Baixando mod…</string>
+    <string name="nx_mods_installed">Mod instalado</string>
     <string name="nx_mods_delete_title">Excluir mod</string>
     <string name="nx_mods_delete_msg">Deseja excluir %s?</string>
     <string name="nx_mods_applied">Alterações aplicadas</string>

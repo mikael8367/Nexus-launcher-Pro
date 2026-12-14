@@ -48,11 +48,45 @@
         </LinearLayout>
     </FrameLayout>
 
+    <!-- MODO: INSTALADOS / EXPLORAR -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/nx_mods_mode_local"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:background="@drawable/nx_bg_chip"
+            android:gravity="center"
+            android:paddingStart="18dp"
+            android:paddingEnd="18dp"
+            android:text="@string/nx_mods_mode_local"
+            android:textColor="@color/nx_text"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/nx_mods_mode_online"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/nx_bg_chip"
+            android:gravity="center"
+            android:paddingStart="18dp"
+            android:paddingEnd="18dp"
+            android:text="@string/nx_mods_mode_online"
+            android:textColor="@color/nx_text"
+            android:textSize="13sp" />
+    </LinearLayout>
+
     <!-- FILTROS -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="44dp"
-        android:layout_marginTop="12dp"
+        android:layout_marginTop="10dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
@@ -168,6 +202,7 @@
 
     <!-- BARRA DE AÇÕES -->
     <LinearLayout
+        android:id="@+id/nx_mods_action_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
