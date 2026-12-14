@@ -279,7 +279,7 @@ public class SettingsFragment extends NexusFragment {
         EditText edit = new EditText(requireContext());
         edit.setText(javaArgsValue);
         edit.setHint(R.string.nx_settings_args_hint);
-        new AlertDialog.Builder(requireContext())
+        AlertDialog dialog = new AlertDialog.Builder(requireContext())
                 .setTitle(R.string.nx_settings_java_args)
                 .setView(edit)
                 .setNegativeButton(R.string.nx_cancel, null)
@@ -287,7 +287,11 @@ public class SettingsFragment extends NexusFragment {
                     javaArgsValue = edit.getText().toString();
                     customArgs.setChecked(!javaArgsValue.isEmpty());
                 })
-                .show();
+                .create();
+        int previousUi = Tools.enterImeFriendlyMode(requireActivity());
+        dialog.setOnDismissListener(d -> Tools.exitImeFriendlyMode(requireActivity(), previousUi));
+        dialog.show();
+        edit.requestFocus();
     }
 
     // ===================== AÇÕES =====================

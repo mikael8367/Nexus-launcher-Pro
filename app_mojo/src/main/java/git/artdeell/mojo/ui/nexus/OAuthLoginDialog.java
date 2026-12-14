@@ -1,10 +1,14 @@
 package git.artdeell.mojo.ui.nexus;
 
 import android.app.Activity;
+import android.content.Context;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Message;
 import android.util.Log;
+import android.view.Window;
+import android.view.WindowManager;
+import android.view.inputmethod.InputMethodManager;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
@@ -17,6 +21,7 @@ import androidx.appcompat.app.AlertDialog;
 import java.io.IOException;
 
 import git.artdeell.mojo.R;
+import git.artdeell.mojo.Tools;
 import git.artdeell.mojo.authenticator.AuthType;
 import git.artdeell.mojo.authenticator.listener.LoginListener;
 
@@ -59,6 +64,25 @@ public final class OAuthLoginDialog {
                 .setView(web)
                 .setNegativeButton(R.string.nx_cancel, null)
                 .create();
+
+        Window window = dialog.getWindow();
+        if (window != null) {
+            // Permite que o teclado virtual abra dentro do diálogo.
+            window.clearFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+                    | WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM);
+            window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
+                    | WindowManager.LayoutParams.SOFT_INPUT_STATE_UNSPECIFIED);
+        }
+
+        // Sai do modo imersivo enquanto o login está aberto: em várias versões do Android
+        // o teclado não aparece por causa do modo imersivo "sticky" da Activity.
+        int previousUi = Tools.enterImeFriendlyMode(activity);
+
+        web.setOnFocusChangeListener((v, hasFocus) -> {
+            if (!hasFocus) return;
+            InputMethodManager imm = (InputMethodManager) activity.getSystemService(Context.INPUT_METHOD_SERVICE);
+            if (imm != null) imm.showSoftInput(web, InputMethodManager.SHOW_IMPLICIT);
+        });
 
         web.setWebChromeClient(new WebChromeClient() {
             @Override
@@ -136,8 +160,12 @@ public final class OAuthLoginDialog {
             }
         });
 
-        dialog.setOnDismissListener(d -> web.destroy());
+        dialog.setOnDismissListener(d -> {
+            web.destroy();
+            Tools.exitImeFriendlyMode(activity, previousUi);
+        });
         dialog.show();
+        web.requestFocus();
         web.loadUrl(authUrl);
         return dialog;
     }

@@ -87,6 +87,8 @@ public final class Tools {
     public static final String MAVEN_CENTRAL = "https://maven-central-eu.storage-download.googleapis.com/maven2/";
     public  static final float BYTE_TO_MB = 1024 * 1024;
     public static final Handler MAIN_HANDLER = new Handler(Looper.getMainLooper());
+    /** Quando true, o modo imersivo não é reaplicado (usado enquanto o teclado precisa aparecer). */
+    public static volatile boolean sSuppressImmersive = false;
     public static String APP_NAME = "MojoLauncher";
 
     public static final Gson GLOBAL_GSON = new GsonBuilder()
@@ -233,7 +235,7 @@ public final class Tools {
     @SuppressWarnings("deprecation")
     private static void setLegacyFullscreen(View insetView, boolean fullscreen) {
         View.OnSystemUiVisibilityChangeListener listener = (visibility)->{
-            if(fullscreen && (visibility & View.SYSTEM_UI_FLAG_FULLSCREEN) == 0) {
+            if(fullscreen && !sSuppressImmersive && (visibility & View.SYSTEM_UI_FLAG_FULLSCREEN) == 0) {
                 insetView.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE
                         | View.SYSTEM_UI_FLAG_FULLSCREEN
                         | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
@@ -248,8 +250,40 @@ public final class Tools {
         insetView.setOnSystemUiVisibilityChangeListener(listener);
     }
 
-    public static void setInsetsMode(Activity activity, boolean noSystemBars, boolean ignoreNotch) {
-        Window window = activity.getWindow();
+    /**
+     * Sai temporariamente do modo imersivo para que o teclado virtual consiga aparecer em diálogos.
+     * @return o estado anterior de visibilidade da UI do sistema, para restaurar depois.
+     */
+    public static int enterImeFriendlyMode(Activity activity) {
+        View decor = activity.getWindow().getDecorView();
+        int previous = decor.getSystemUiVisibility();
+        sSuppressImmersive = true;
+        decor.setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
+        if (SDK_INT >= Build.VERSION_CODES.R) {
+            WindowInsetsController controller = activity.getWindow().getInsetsController();
+            if (controller != null) {
+                controller.show(WindowInsets.Type.systemBars());
+                controller.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_DEFAULT);
+            }
+        }
+        return previous;
+    }
+
+    /** Restaura o modo imersivo após o diálogo com teclado ser fechado. */
+    public static void exitImeFriendlyMode(Activity activity, int previous) {
+        sSuppressImmersive = false;
+        View decor = activity.getWindow().getDecorView();
+        decor.setSystemUiVisibility(previous);
+        if (SDK_INT >= Build.VERSION_CODES.R) {
+            WindowInsetsController controller = activity.getWindow().getInsetsController();
+            if (controller != null) {
+                controller.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                controller.hide(WindowInsets.Type.systemBars());
+            }
+        }
+    }
+
+    public static void setInsetsMode(Activity activity, boolean noSystemBars, boolean ignoreNotch) {        Window window = activity.getWindow();
         View insetView = activity.findViewById(android.R.id.content);
         // Don't ignore system bars in window mode (will put game behind window button bar)
         if(SDK_INT >= Build.VERSION_CODES.N && activity.isInMultiWindowMode()) noSystemBars = false;

@@ -715,7 +715,7 @@ public class NexusActivity extends BaseActivity {
         edit.setBackgroundResource(R.drawable.nx_bg_search);
         int pad = (int) NexusAnim.dp(this, 12);
         edit.setPadding(pad, pad, pad, pad);
-        new AlertDialog.Builder(this)
+        AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle(R.string.nx_account_offline_title)
                 .setView(edit)
                 .setNegativeButton(R.string.nx_cancel, null)
@@ -738,7 +738,11 @@ public class NexusActivity extends BaseActivity {
                         Tools.showError(this, e);
                     }
                 })
-                .show();
+                .create();
+        int previousUi = Tools.enterImeFriendlyMode(this);
+        dialog.setOnDismissListener(d -> Tools.exitImeFriendlyMode(this, previousUi));
+        dialog.show();
+        edit.requestFocus();
     }
 
     // ======================= LISTA DE VERSÕES =======================
