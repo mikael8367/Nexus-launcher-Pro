@@ -2,8 +2,12 @@ package git.artdeell.mojo.ui.nexus;
 
 import android.app.Activity;
 import android.content.Context;
+import android.content.ContentResolver;
 import android.content.Intent;
 import android.net.Uri;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Canvas;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
@@ -14,6 +18,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.ScrollView;
 import android.widget.SeekBar;
 import android.widget.Spinner;
@@ -27,10 +32,15 @@ import androidx.appcompat.app.AlertDialog;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 
+import git.artdeell.mojo.MojoApplication;
 import git.artdeell.mojo.R;
+import git.artdeell.mojo.authenticator.accounts.Account;
+import git.artdeell.mojo.authenticator.accounts.Accounts;
+import git.artdeell.mojo.authenticator.accounts.SkinHeadRenderer;
 import git.artdeell.mojo.Tools;
 import git.artdeell.mojo.instances.Instance;
 import git.artdeell.mojo.multirt.MultiRTUtils;
@@ -39,6 +49,15 @@ import git.artdeell.mojo.multirt.Runtime;
 public class SettingsFragment extends NexusFragment {
     private static final String[] RES_LABELS = {"100% (Padrão)", "83%", "75%", "67%", "50%"};
     private static final int[] RES_VALUES = {100, 83, 75, 67, 50};
+    private static final String[] LANGUAGE_LABELS = {
+            "Português (Brasil)", "English", "Español", "Deutsch", "简体中文", "繁體中文",
+            "Français", "Italiano", "日本語", "한국어", "Русский", "Türkçe",
+            "Nederlands", "Polski", "Українська", "Tiếng Việt", "العربية", "हिन्दी"
+    };
+    private static final String[] LANGUAGE_TAGS = {
+            "pt-BR", "en-GB", "es", "de", "zh-CN", "zh-TW", "fr", "it", "ja", "ko",
+            "ru", "tr", "nl", "pl", "uk", "vi", "ar", "hi"
+    };
 
     private Spinner language;
     private Spinner resolution;
@@ -67,6 +86,10 @@ public class SettingsFragment extends NexusFragment {
     private TextView buttonTransparencyLabel;
     private TextView gameDir;
     private ScrollView scroll;
+    private ImageView skinPreview;
+    private TextView skinAccountLabel;
+    private View chooseSkinButton;
+    private View resetSkinButton;
 
     private final List<String> javaRuntimeNames = new ArrayList<>();
     private final List<String> javaRuntimeValues = new ArrayList<>();
@@ -119,6 +142,7 @@ public class SettingsFragment extends NexusFragment {
         setupToggles();
         setupSubNavigation(view);
         setupActions(view);
+        setupAccountSkin(view);
 
         setupGameDirectory(view);
         NexusAnim.enter(view);
@@ -127,6 +151,7 @@ public class SettingsFragment extends NexusFragment {
     // ===================== DIRETÓRIO DO JOGO =====================
 
     private static final int REQUEST_GAME_DIR = 52;
+    private static final int REQUEST_SKIN = 53;
 
     private void setupGameDirectory(View root) {
         gameDir.setText(Tools.DIR_GAME_HOME);
@@ -147,6 +172,12 @@ public class SettingsFragment extends NexusFragment {
     @Override
     public void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQUEST_SKIN) {
+            if (resultCode == Activity.RESULT_OK && data != null && data.getData() != null) {
+                importSkinPreview(data.getData());
+            }
+            return;
+        }
         if (requestCode != REQUEST_GAME_DIR || resultCode != Activity.RESULT_OK
                 || data == null || data.getData() == null) return;
         String path = treeUriToPath(data.getData());
@@ -238,11 +269,20 @@ public class SettingsFragment extends NexusFragment {
     // ===================== SETUP =====================
 
     private void setupLanguage() {
-        ArrayAdapter<String> adapter = spinnerAdapter(
-                getString(R.string.nx_settings_lang_pt), getString(R.string.nx_settings_lang_en));
-        language.setAdapter(adapter);
-        boolean forceEnglish = NexusPrefs.getBool(requireContext(), NexusPrefs.ENGINE_KEY_FORCE_ENGLISH, false);
-        language.setSelection(forceEnglish ? 1 : 0);
+        language.setAdapter(spinnerAdapter(LANGUAGE_LABELS));
+        String savedTag = NexusPrefs.getString(requireContext(), "app_language", "");
+        if (savedTag.isEmpty()) {
+            savedTag = NexusPrefs.getBool(requireContext(), NexusPrefs.ENGINE_KEY_FORCE_ENGLISH, false)
+                    ? "en-GB" : "pt-BR";
+        }
+        int selection = 0;
+        for (int i = 0; i < LANGUAGE_TAGS.length; i++) {
+            if (LANGUAGE_TAGS[i].equalsIgnoreCase(savedTag)) {
+                selection = i;
+                break;
+            }
+        }
+        language.setSelection(selection);
     }
 
     private void setupResolution() {
@@ -369,7 +409,7 @@ public class SettingsFragment extends NexusFragment {
         root.findViewById(R.id.nx_subnav_java).setOnClickListener(v -> scrollTo(root, R.id.nx_card_ram));
         root.findViewById(R.id.nx_subnav_appearance).setOnClickListener(v -> scrollTo(root, R.id.nx_card_appearance));
         root.findViewById(R.id.nx_subnav_accounts).setOnClickListener(v ->
-                getNexusActivity().showAccountPicker());
+                scrollTo(root, R.id.nx_card_accounts));
     }
 
     private void scrollTo(View root, int cardId) {
@@ -381,6 +421,159 @@ public class SettingsFragment extends NexusFragment {
         root.findViewById(R.id.nx_set_edit_args).setOnClickListener(v -> showArgsDialog());
         root.findViewById(R.id.nx_set_save).setOnClickListener(v -> save());
         root.findViewById(R.id.nx_set_restore).setOnClickListener(v -> restoreDefaults());
+    }
+
+    // ===================== SKIN DA CONTA =====================
+
+    private void setupAccountSkin(View root) {
+        skinPreview = root.findViewById(R.id.nx_set_skin_preview);
+        skinAccountLabel = root.findViewById(R.id.nx_set_skin_account);
+        chooseSkinButton = root.findViewById(R.id.nx_set_skin_choose);
+        resetSkinButton = root.findViewById(R.id.nx_set_skin_reset);
+        chooseSkinButton.setOnClickListener(v -> chooseSkinImage());
+        resetSkinButton.setOnClickListener(v -> resetSkinImage());
+        refreshSkinSection();
+    }
+
+    private void refreshSkinSection() {
+        if (skinPreview == null || !isAdded()) return;
+        Account account = Accounts.getCurrent();
+        if (account == null) {
+            skinPreview.setImageResource(R.drawable.ic_nx_account);
+            skinAccountLabel.setText(R.string.nx_settings_skin_no_account);
+            chooseSkinButton.setEnabled(false);
+            resetSkinButton.setEnabled(false);
+            return;
+        }
+
+        chooseSkinButton.setEnabled(true);
+        resetSkinButton.setEnabled(true);
+        String type = account.authType == git.artdeell.mojo.authenticator.AuthType.MICROSOFT
+                ? "Microsoft"
+                : account.authType == git.artdeell.mojo.authenticator.AuthType.ELY_BY
+                    ? "Ely.by" : "Offline";
+        skinAccountLabel.setText(getString(R.string.nx_settings_skin_profile, account.username, type));
+        Bitmap face = account.getSkinFace();
+        if (face != null && !face.isRecycled()) skinPreview.setImageBitmap(face);
+        else skinPreview.setImageResource(R.drawable.ic_nx_account);
+    }
+
+    private void chooseSkinImage() {
+        if (Accounts.getCurrent() == null) {
+            if (getNexusActivity() != null) getNexusActivity().showAccountPicker();
+            Toast.makeText(requireContext(), R.string.nx_settings_skin_no_account, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("image/png");
+        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        try {
+            startActivityForResult(intent, REQUEST_SKIN);
+        } catch (Exception e) {
+            Toast.makeText(requireContext(), R.string.nx_settings_skin_invalid, Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void resetSkinImage() {
+        Account account = Accounts.getCurrent();
+        if (account == null) {
+            refreshSkinSection();
+            return;
+        }
+        account.clearCustomSkinFace();
+        refreshSkinSection();
+        if (getNexusActivity() != null) getNexusActivity().refreshChrome();
+        Toast.makeText(requireContext(), R.string.nx_settings_skin_reset_done, Toast.LENGTH_SHORT).show();
+    }
+
+    private void importSkinPreview(Uri uri) {
+        final Account account = Accounts.getCurrent();
+        if (account == null) {
+            refreshSkinSection();
+            Toast.makeText(requireContext(), R.string.nx_settings_skin_no_account, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        final String accountKey = account.authType.name() + ":" + account.profileId;
+        final ContentResolver resolver = requireContext().getContentResolver();
+        Toast.makeText(requireContext(), R.string.nx_settings_skin_loading, Toast.LENGTH_SHORT).show();
+
+        MojoApplication.sExecutorService.execute(() -> {
+            Bitmap face = null;
+            boolean saved = false;
+            try {
+                face = decodeSkinPreview(resolver, uri);
+                account.setCustomSkinFace(face);
+                saved = true;
+            } catch (Exception ignored) {
+                // Arquivo inválido, corrompido ou com dimensões que não são de uma skin Java.
+            } finally {
+                if (face != null && !face.isRecycled()) face.recycle();
+            }
+
+            final boolean success = saved;
+            android.app.Activity activity = getActivity();
+            if (activity == null) return;
+            activity.runOnUiThread(() -> {
+                if (!isAdded()) return;
+                Account current = Accounts.getCurrent();
+                if (current != null && accountKey.equals(current.authType.name() + ":" + current.profileId)) {
+                    refreshSkinSection();
+                    if (getNexusActivity() != null) getNexusActivity().refreshChrome();
+                }
+                Toast.makeText(requireContext(),
+                        success ? R.string.nx_settings_skin_saved : R.string.nx_settings_skin_invalid,
+                        Toast.LENGTH_LONG).show();
+            });
+        });
+    }
+
+    @NonNull
+    private static Bitmap decodeSkinPreview(ContentResolver resolver, Uri uri) throws IOException {
+        BitmapFactory.Options bounds = new BitmapFactory.Options();
+        bounds.inJustDecodeBounds = true;
+        try (InputStream input = resolver.openInputStream(uri)) {
+            if (input == null) throw new IOException("Não foi possível abrir a imagem");
+            BitmapFactory.decodeStream(input, null, bounds);
+        }
+        int sourceWidth = bounds.outWidth;
+        int sourceHeight = bounds.outHeight;
+        if (sourceWidth < 64 || sourceWidth > 4096 || sourceWidth % 64 != 0
+                || (sourceHeight != sourceWidth && sourceHeight != sourceWidth / 2)) {
+            throw new IOException("Dimensões de skin incompatíveis");
+        }
+
+        int sample = 1;
+        while (sourceWidth / sample > 1024) sample *= 2;
+        BitmapFactory.Options options = new BitmapFactory.Options();
+        options.inSampleSize = sample;
+        options.inPreferredConfig = Bitmap.Config.ARGB_8888;
+        Bitmap decoded;
+        try (InputStream input = resolver.openInputStream(uri)) {
+            if (input == null) throw new IOException("Não foi possível abrir a imagem");
+            decoded = BitmapFactory.decodeStream(input, null, options);
+        }
+        if (decoded == null || decoded.getWidth() % 64 != 0
+                || (decoded.getHeight() != decoded.getWidth()
+                    && decoded.getHeight() != decoded.getWidth() / 2)) {
+            if (decoded != null) decoded.recycle();
+            throw new IOException("Imagem PNG inválida");
+        }
+
+        Bitmap normalized = decoded;
+        if (decoded.getHeight() == decoded.getWidth() / 2) {
+            normalized = Bitmap.createBitmap(decoded.getWidth(), decoded.getWidth(), Bitmap.Config.ARGB_8888);
+            new Canvas(normalized).drawBitmap(decoded, 0f, 0f, null);
+            decoded.recycle();
+        }
+
+        try {
+            Bitmap face = new SkinHeadRenderer().render(100, normalized);
+            if (face == null) throw new IOException("Não foi possível renderizar a skin");
+            return face;
+        } finally {
+            if (!normalized.isRecycled()) normalized.recycle();
+        }
     }
 
     private void showArgsDialog() {
@@ -409,14 +602,19 @@ public class SettingsFragment extends NexusFragment {
         Toast.makeText(requireContext(), R.string.nx_settings_saved, Toast.LENGTH_SHORT).show();
         if (languageChanged) {
             Toast.makeText(requireContext(), R.string.nx_settings_lang_restart, Toast.LENGTH_LONG).show();
+            requireActivity().getWindow().getDecorView().postDelayed(
+                    () -> { if (isAdded()) requireActivity().recreate(); }, 250);
         }
     }
 
     /** Grava todas as preferências da tela no SharedPreferences e recarrega o motor. */
     private boolean persist() {
         Context context = requireContext();
-        boolean wasEnglish = NexusPrefs.getBool(context, NexusPrefs.ENGINE_KEY_FORCE_ENGLISH, false);
-        boolean isEnglish = language.getSelectedItemPosition() == 1;
+        String oldLanguage = NexusPrefs.getString(context, "app_language",
+                NexusPrefs.getBool(context, NexusPrefs.ENGINE_KEY_FORCE_ENGLISH, false) ? "en-GB" : "pt-BR");
+        int languageIndex = Math.max(0, Math.min(language.getSelectedItemPosition(), LANGUAGE_TAGS.length - 1));
+        String selectedLanguage = LANGUAGE_TAGS[languageIndex];
+        boolean isEnglish = "en".equalsIgnoreCase(java.util.Locale.forLanguageTag(selectedLanguage).getLanguage());
         NexusPrefs.setBool(context, NexusPrefs.KEY_KEEP_SCREEN, keepScreen.isChecked());
         NexusPrefs.setBool(context, NexusPrefs.KEY_CLOSE_LAUNCHER, closeLauncher.isChecked());
         NexusPrefs.setBool(context, NexusPrefs.KEY_FULLSCREEN, fullscreen.isChecked());
@@ -427,6 +625,7 @@ public class SettingsFragment extends NexusFragment {
         NexusPrefs.setInt(context, NexusPrefs.ENGINE_KEY_BUTTON_SIZE, Math.max(50, buttonSize.getProgress()));
         NexusPrefs.setInt(context, NexusPrefs.ENGINE_KEY_BUTTON_TRANSPARENCY, buttonTransparency.getProgress());
         NexusPrefs.setBool(context, NexusPrefs.ENGINE_KEY_FORCE_ENGLISH, isEnglish);
+        NexusPrefs.setString(context, "app_language", selectedLanguage);
         NexusPrefs.setString(context, NexusPrefs.ENGINE_KEY_JAVA_ARGS, customArgs.isChecked() ? javaArgsValue : "");
         String rendererValue = RendererChoices.VALUES[renderer.getSelectedItemPosition()];
         NexusPrefs.setString(context, NexusPrefs.ENGINE_KEY_RENDERER, rendererValue);
@@ -452,7 +651,7 @@ public class SettingsFragment extends NexusFragment {
         }
 
         NexusPrefs.reloadEngine(context);
-        return wasEnglish != isEnglish;
+        return !oldLanguage.equalsIgnoreCase(selectedLanguage);
     }
 
     private void restoreDefaults() {
