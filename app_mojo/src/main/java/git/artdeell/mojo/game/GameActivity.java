@@ -106,6 +106,10 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
     public static int mForcedPanningHeight = 0;
     public static int mImeHeight = 0;
 
+    public Instance getInstance() {
+        return instance;
+    }
+
     @Override
     public boolean setFullscreen() {
         return NexusPrefs.getBool(this, NexusPrefs.KEY_FULLSCREEN, true);

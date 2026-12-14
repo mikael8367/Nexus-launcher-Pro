@@ -23,16 +23,13 @@ import java.util.List;
 
 import git.artdeell.mojo.R;
 import git.artdeell.mojo.Tools;
+import git.artdeell.mojo.instances.Instance;
 import git.artdeell.mojo.multirt.MultiRTUtils;
 import git.artdeell.mojo.multirt.Runtime;
 
 public class SettingsFragment extends NexusFragment {
     private static final String[] RES_LABELS = {"100% (Padrão)", "83%", "75%", "67%", "50%"};
     private static final int[] RES_VALUES = {100, 83, 75, 67, 50};
-    private static final String[] RENDERER_VALUES = {
-            "opengles2", "opengles3_ltw", "vulkan_zink", "freedreno_kgsl",
-            "mesa_desktop", "mesa_desktop_ext", "vulkan_legacyzink"
-    };
 
     private Spinner language;
     private Spinner resolution;
@@ -192,23 +189,9 @@ public class SettingsFragment extends NexusFragment {
     }
 
     private void setupRenderer() {
-        String[] labels = {
-                getString(R.string.nx_settings_renderer_gl4es),
-                getString(R.string.nx_settings_renderer_ltw),
-                getString(R.string.nx_settings_renderer_zink),
-                getString(R.string.nx_settings_renderer_freedreno),
-                "Mesa (Desktop)",
-                "Mesa (externa)",
-                "Zink (legado)"
-        };
-        renderer.setAdapter(spinnerAdapter(labels));
+        renderer.setAdapter(spinnerAdapter(RendererChoices.labels(requireContext())));
         String current = NexusPrefs.getString(requireContext(), NexusPrefs.ENGINE_KEY_RENDERER, "opengles2");
-        for (int i = 0; i < RENDERER_VALUES.length; i++) {
-            if (RENDERER_VALUES[i].equals(current)) {
-                renderer.setSelection(i);
-                break;
-            }
-        }
+        renderer.setSelection(RendererChoices.indexOf(current));
     }
 
     private void setupDownloadSource() {
@@ -320,7 +303,18 @@ public class SettingsFragment extends NexusFragment {
         NexusPrefs.setInt(context, NexusPrefs.ENGINE_KEY_BUTTON_TRANSPARENCY, buttonTransparency.getProgress());
         NexusPrefs.setBool(context, NexusPrefs.ENGINE_KEY_FORCE_ENGLISH, isEnglish);
         NexusPrefs.setString(context, NexusPrefs.ENGINE_KEY_JAVA_ARGS, customArgs.isChecked() ? javaArgsValue : "");
-        NexusPrefs.setString(context, NexusPrefs.ENGINE_KEY_RENDERER, RENDERER_VALUES[renderer.getSelectedItemPosition()]);
+        String rendererValue = RendererChoices.VALUES[renderer.getSelectedItemPosition()];
+        NexusPrefs.setString(context, NexusPrefs.ENGINE_KEY_RENDERER, rendererValue);
+        // A instância pode ter um renderer próprio (definido pelo auto-switch): atualiza também.
+        Instance selected = getNexusActivity() != null ? getNexusActivity().getSelectedInstance() : null;
+        if (selected != null) {
+            selected.renderer = rendererValue;
+            try {
+                selected.write();
+            } catch (IOException e) {
+                Tools.showError(context, e);
+            }
+        }
         NexusPrefs.setString(context, "downloadSource", downloadSource.getSelectedItemPosition() == 1 ? "bmclapi" : "default");
         NexusPrefs.setBool(context, "use_angle", angle.isChecked());
         NexusPrefs.setBool(context, NexusPrefs.ENGINE_KEY_VSYNC, vsync.isChecked());

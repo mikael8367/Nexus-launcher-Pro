@@ -9,7 +9,9 @@ import android.os.Bundle;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
+import android.widget.ArrayAdapter;
 import android.widget.SeekBar;
+import android.widget.Spinner;
 import android.widget.Switch;
 import android.widget.TextView;
 
@@ -18,6 +20,7 @@ import git.artdeell.mojo.game.GameActivity;
 import git.artdeell.mojo.game.GameView;
 import git.artdeell.mojo.input.ControlLayout;
 import git.artdeell.mojo.input.mouse.GyroControl;
+import git.artdeell.mojo.instances.Instance;
 import git.artdeell.mojo.prefs.LauncherPreferences;
 
 /** Painel de configurações rápidas do jogo, no estilo Nexus. */
@@ -36,6 +39,7 @@ public class QuickSettingsDialog extends Dialog {
     private Switch gyro;
     private Switch sustained;
     private Switch vsync;
+    private Spinner renderer;
 
     private TextView resolutionValue;
     private TextView buttonSizeValue;
@@ -69,6 +73,7 @@ public class QuickSettingsDialog extends Dialog {
         gyro = findViewById(R.id.nx_qs_gyro);
         sustained = findViewById(R.id.nx_qs_sustained);
         vsync = findViewById(R.id.nx_qs_vsync);
+        renderer = findViewById(R.id.nx_qs_renderer);
         resolutionValue = findViewById(R.id.nx_qs_resolution_value);
         buttonSizeValue = findViewById(R.id.nx_qs_button_size_value);
         transparencyValue = findViewById(R.id.nx_qs_transparency_value);
@@ -82,8 +87,35 @@ public class QuickSettingsDialog extends Dialog {
         gyro.setChecked(LauncherPreferences.PREF_ENABLE_GYRO);
         sustained.setChecked(LauncherPreferences.PREF_SUSTAINED_PERFORMANCE);
         vsync.setChecked(LauncherPreferences.PREF_FORCE_VSYNC);
+        ArrayAdapter<String> rendererAdapter = new ArrayAdapter<>(getContext(),
+                R.layout.item_nx_spinner, RendererChoices.labels(getContext()));
+        rendererAdapter.setDropDownViewResource(R.layout.item_nx_spinner);
+        renderer.setAdapter(rendererAdapter);
+        renderer.setSelection(RendererChoices.indexOf(LauncherPreferences.PREF_RENDERER));
         binding = false;
         updateLabels();
+
+        renderer.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(android.widget.AdapterView<?> parent, View view, int position, long id) {
+                if (binding) return;
+                String value = RendererChoices.VALUES[position];
+                LauncherPreferences.PREF_RENDERER = value;
+                NexusPrefs.setString(getContext(), NexusPrefs.ENGINE_KEY_RENDERER, value);
+                Instance instance = activity.getInstance();
+                if (instance != null) {
+                    instance.renderer = value;
+                    try {
+                        instance.write();
+                    } catch (java.io.IOException ignored) {
+                    }
+                }
+            }
+
+            @Override
+            public void onNothingSelected(android.widget.AdapterView<?> parent) {
+            }
+        });
 
         resolution.setOnSeekBarChangeListener(new SimpleSeekListener() {
             @Override
@@ -178,6 +210,7 @@ public class QuickSettingsDialog extends Dialog {
         gyro.setChecked(false);
         sustained.setChecked(false);
         vsync.setChecked(true);
+        renderer.setSelection(RendererChoices.indexOf("opengles2"));
         binding = false;
 
         LauncherPreferences.PREF_SCALE_FACTOR = 1f;
