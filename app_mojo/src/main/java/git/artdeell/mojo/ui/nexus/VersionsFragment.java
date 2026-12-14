@@ -1,5 +1,7 @@
 package git.artdeell.mojo.ui.nexus;
 
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -113,8 +115,7 @@ public class VersionsFragment extends NexusFragment {
             applyFilter();
         });
 
-        typeButton.setOnClickListener(v -> {
-            PopupMenu menu = new PopupMenu(v.getContext(), v);
+        typeButton.setOnClickListener(v -> {            PopupMenu menu = new PopupMenu(v.getContext(), v);
             menu.getMenu().add(0, 0, 0, R.string.nx_versions_type_all);
             menu.getMenu().add(0, 1, 1, R.string.nx_versions_type_release);
             menu.getMenu().add(0, 2, 2, R.string.nx_versions_type_snapshot);
@@ -131,7 +132,19 @@ public class VersionsFragment extends NexusFragment {
         });
 
         loadVersions();
+        view.findViewById(R.id.nx_starling_card).setOnClickListener(v -> openStarling());
+        view.findViewById(R.id.nx_starling_download).setOnClickListener(v -> openStarling());
         NexusAnim.enter(view);
+    }
+
+    private void openStarling() {
+        try {
+            Intent intent = new Intent(Intent.ACTION_VIEW,
+                    Uri.parse("https://github.com/starling-client/starling/releases/latest"));
+            startActivity(intent);
+        } catch (Exception e) {
+            Tools.showError(requireContext(), e);
+        }
     }
 
     private int typeLabel() {

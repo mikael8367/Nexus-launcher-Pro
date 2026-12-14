@@ -44,6 +44,9 @@
     <string name="nx_versions_fabric">Fabric</string>
     <string name="nx_versions_quilt">Quilt</string>
     <string name="nx_versions_optifine">OptiFine</string>
+    <string name="nx_starling_title">Starling (Minecraft em Rust)</string>
+    <string name="nx_starling_subtitle">Cliente nativo Android - app separado do Nexus</string>
+    <string name="nx_starling_download">Baixar</string>
     <string name="nx_loader_title">Instalar %s</string>
     <string name="nx_loader_vanilla">Vanilla (Minecraft)</string>
     <string name="nx_loader_forge">Forge</string>
