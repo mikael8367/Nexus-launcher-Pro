@@ -189,6 +189,43 @@ public class ModsFragment extends NexusFragment {
         reload();
     }
 
+    public void refreshSelectedInstance() {
+        if (!isAdded() || list == null || adapter == null) return;
+        NexusActivity activity = getNexusActivity();
+        if (activity == null) return;
+
+        Instance selected = activity.getSelectedInstance();
+        String oldPath = modsDir != null ? modsDir.getAbsolutePath() : null;
+        String newPath = selected != null
+                ? new File(selected.getGameDirectory(), "mods").getAbsolutePath() : null;
+        instance = selected;
+        if (oldPath != null && oldPath.equals(newPath)) {
+            if (selected != null) versionPill.setText(getString(R.string.nx_mods_version,
+                    selected.versionId != null ? selected.versionId : "-"));
+            return;
+        }
+
+        modsDir = selected != null ? new File(selected.getGameDirectory(), "mods") : null;
+        if (selected == null) {
+            all.clear();
+            adapter.setRows(new ArrayList<>());
+            versionPill.setText(R.string.nx_mods_no_instance);
+            installManual.setEnabled(false);
+            installManual.setAlpha(0.5f);
+            if (!onlineMode) {
+                empty.setText(R.string.nx_mods_no_instance);
+                empty.setVisibility(View.VISIBLE);
+            }
+            return;
+        }
+
+        versionPill.setText(getString(R.string.nx_mods_version,
+                selected.versionId != null ? selected.versionId : "-"));
+        installManual.setEnabled(true);
+        installManual.setAlpha(1f);
+        if (!onlineMode) reload();
+    }
+
     @Override
     public void onDestroyView() {
         handler.removeCallbacks(onlineSearch);
