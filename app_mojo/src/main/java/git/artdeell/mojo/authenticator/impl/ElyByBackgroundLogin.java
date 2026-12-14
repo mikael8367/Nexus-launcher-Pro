@@ -51,8 +51,9 @@ public class ElyByBackgroundLogin implements BackgroundLogin {
             }catch (Exception e){
                 Log.e("MicroAuth", "Exception thrown during authentication", e);
                 Tools.runOnUiThread(()->loginListener.onLoginError(e));
+            } finally {
+                ProgressLayout.clearProgress(ProgressLayout.AUTHENTICATE);
             }
-            ProgressLayout.clearProgress(ProgressLayout.AUTHENTICATE);
         });
     }
 

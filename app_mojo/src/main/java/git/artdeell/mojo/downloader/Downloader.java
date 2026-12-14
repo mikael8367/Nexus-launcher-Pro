@@ -231,8 +231,9 @@ public class Downloader {
             if(Thread.currentThread().isInterrupted()) throw new InterruptedIOException();
             try(FileOutputStream outputStream = new FileOutputStream(file, true)) {
                 downloadToStream(connection, outputStream, listener);
-                return true;
             }
+            // Se o servidor fechou antes do fim, o partfile fica truncado: forçar novo download.
+            return file.length() == wantedLength;
         }finally {
             connection.disconnect();
         }

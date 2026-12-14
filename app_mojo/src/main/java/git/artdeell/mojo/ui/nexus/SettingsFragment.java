@@ -171,7 +171,7 @@ public class SettingsFragment extends NexusFragment {
         android.app.ActivityManager.MemoryInfo info = new android.app.ActivityManager.MemoryInfo();
         if (am != null) am.getMemoryInfo(info);
         totalRamMb = info.totalMem / (1024 * 1024);
-        int max = (int) Math.min(Math.max(totalRamMb, 1024), 8192);
+        int max = (int) Math.min(Math.max(totalRamMb, 1024), 16384);
         ram.setMax(max);
         int current = NexusPrefs.getInt(requireContext(), NexusPrefs.ENGINE_KEY_ALLOCATION, 1024);
         ram.setProgress(Math.min(current, max));

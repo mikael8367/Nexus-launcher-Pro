@@ -81,7 +81,7 @@ public class NexusActivity extends BaseActivity {
             R.string.nx_settings_subtitle, R.string.nx_perf_subtitle, R.string.nx_about_subtitle
     };
 
-    private static JVersionList sVersionList;
+    private static volatile JVersionList sVersionList;
 
     private int currentScreen = SCREEN_HOME;
 
@@ -517,7 +517,8 @@ public class NexusActivity extends BaseActivity {
     @Nullable
     private static Instance findInstance(String versionId) throws IOException {
         for (Instance instance : Instances.loadAllInstances()) {
-            if (versionId.equals(instance.versionId)) return instance;
+            // Ignora instâncias cujo instalador ainda está pendente (versão base até concluir).
+            if (versionId.equals(instance.versionId) && instance.installer == null) return instance;
         }
         return null;
     }

@@ -80,9 +80,10 @@ public class LayoutConverter {
             if (data.getHeight() > data.getWidth()) {
                 // Make the size square, adjust the dynamic position related to height
                 float ratio = data.getHeight() / data.getWidth();
-
-                data.dynamicX = data.dynamicX.replace("${height}", "(" + ratio + " * ${height})");
-                data.dynamicY = data.dynamicY.replace("${height}", "(" + ratio + " * ${height})") +  " + (" + (ratio-1) + " * ${height})";
+                if (data.dynamicX != null)
+                    data.dynamicX = data.dynamicX.replace("${height}", "(" + ratio + " * ${height})");
+                if (data.dynamicY != null)
+                    data.dynamicY = data.dynamicY.replace("${height}", "(" + ratio + " * ${height})") +  " + (" + (ratio-1) + " * ${height})";
 
                 data.setHeight(data.getWidth());
             }
