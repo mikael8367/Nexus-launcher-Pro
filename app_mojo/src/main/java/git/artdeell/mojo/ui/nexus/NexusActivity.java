@@ -198,14 +198,30 @@ public class NexusActivity extends BaseActivity {
     }
 
     public void showScreen(int index) {
+        if (index < SCREEN_HOME || index > SCREEN_ABOUT) return;
         currentScreen = index;
         updateNavSelection();
         headerSubtitle.setText(SUBTITLES[index]);
-        Fragment fragment = createFragment(index);
-        getSupportFragmentManager().beginTransaction()
-                .setCustomAnimations(R.anim.nx_fade_in, R.anim.nx_fade_out)
-                .replace(R.id.nx_content, fragment, "nx_screen_" + index)
-                .commitAllowingStateLoss();
+
+        // Reutiliza os fragments já criados. O replace anterior destruía e recriava
+        // listas, filtros e componentes sempre que o usuário mudava de aba.
+        androidx.fragment.app.FragmentManager manager = getSupportFragmentManager();
+        String targetTag = "nx_screen_" + index;
+        Fragment target = manager.findFragmentByTag(targetTag);
+        Fragment current = manager.findFragmentById(R.id.nx_content);
+        if (current == target && target != null && !target.isHidden()) return;
+
+        androidx.fragment.app.FragmentTransaction transaction = manager.beginTransaction()
+                .setReorderingAllowed(true)
+                .setCustomAnimations(R.anim.nx_fade_in, R.anim.nx_fade_out);
+        if (current != null && current != target) transaction.hide(current);
+        if (target == null) {
+            target = createFragment(index);
+            transaction.add(R.id.nx_content, target, targetTag);
+        } else if (target.isHidden()) {
+            transaction.show(target);
+        }
+        transaction.commitAllowingStateLoss();
     }
 
     private Fragment createFragment(int index) {
