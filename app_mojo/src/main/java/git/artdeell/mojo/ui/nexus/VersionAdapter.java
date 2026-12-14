@@ -1,6 +1,5 @@
 package git.artdeell.mojo.ui.nexus;
 
-import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -68,12 +67,21 @@ public class VersionAdapter extends BaseAdapter {
         TextView action = view.findViewById(R.id.nx_version_action);
 
         title.setText(row.id);
-        badge.setVisibility(row.latest ? View.VISIBLE : View.GONE);
 
-        Context context = inflater.getContext();
+        int badgeRes = 0;
+        if (row.latest) badgeRes = R.string.nx_versions_recent_badge;
+        else if ("snapshot".equals(row.type)) badgeRes = R.string.nx_versions_sub_snapshot;
+        else if ("old_beta".equals(row.type)) badgeRes = R.string.nx_versions_sub_beta;
+        else if ("old_alpha".equals(row.type)) badgeRes = R.string.nx_versions_sub_alpha;
+        badge.setVisibility(badgeRes != 0 ? View.VISIBLE : View.GONE);
+        if (badgeRes != 0) badge.setText(badgeRes);
+
         int subtitleRes;
-        if (row.latest) subtitleRes = R.string.nx_versions_sub_latest;
-        else if (row.installed) subtitleRes = R.string.nx_versions_sub_installed;
+        if (row.installed) subtitleRes = R.string.nx_versions_sub_installed;
+        else if ("snapshot".equals(row.type)) subtitleRes = R.string.nx_versions_sub_snapshot;
+        else if ("old_beta".equals(row.type)) subtitleRes = R.string.nx_versions_sub_beta;
+        else if ("old_alpha".equals(row.type)) subtitleRes = R.string.nx_versions_sub_alpha;
+        else if (row.latest) subtitleRes = R.string.nx_versions_sub_latest;
         else subtitleRes = R.string.nx_versions_sub_remote;
         subtitle.setText(subtitleRes);
 

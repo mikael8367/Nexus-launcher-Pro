@@ -54,6 +54,14 @@
     <string name="nx_versions_sub_latest">A versão mais recente do Minecraft!</string>
     <string name="nx_versions_sub_installed">Instalada neste dispositivo</string>
     <string name="nx_versions_sub_remote">Minecraft Java Edition</string>
+    <string name="nx_versions_sub_snapshot">Snapshot</string>
+    <string name="nx_versions_sub_beta">Beta antiga</string>
+    <string name="nx_versions_sub_alpha">Alpha antiga</string>
+    <string name="nx_versions_type_all">Tipo: Todos</string>
+    <string name="nx_versions_type_release">Tipo: Release</string>
+    <string name="nx_versions_type_snapshot">Tipo: Snapshot</string>
+    <string name="nx_versions_type_beta">Tipo: Beta</string>
+    <string name="nx_versions_type_alpha">Tipo: Alpha</string>
     <string name="nx_versions_error">Não foi possível carregar a lista de versões</string>
 
     <!-- Mods -->

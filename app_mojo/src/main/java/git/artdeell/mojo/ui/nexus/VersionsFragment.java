@@ -8,6 +8,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.ListView;
+import android.widget.PopupMenu;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -37,8 +38,10 @@ public class VersionsFragment extends NexusFragment {
 
     private TextView emptyView;
     private TextView sortButton;
+    private TextView typeButton;
     private String query = "";
     private int filter = 0;
+    private int typeFilter = 0;
     private int sort = 0;
 
     @Nullable
@@ -52,6 +55,7 @@ public class VersionsFragment extends NexusFragment {
         ListView list = view.findViewById(R.id.nx_versions_list);
         emptyView = view.findViewById(R.id.nx_versions_empty);
         sortButton = view.findViewById(R.id.nx_versions_sort);
+        typeButton = view.findViewById(R.id.nx_versions_type);
 
         adapter = new VersionAdapter(getLayoutInflater(), this::onAction);
         list.setAdapter(adapter);
@@ -95,7 +99,35 @@ public class VersionsFragment extends NexusFragment {
             applyFilter();
         });
 
+        typeButton.setOnClickListener(v -> {
+            PopupMenu menu = new PopupMenu(v.getContext(), v);
+            menu.getMenu().add(0, 0, 0, R.string.nx_versions_type_all);
+            menu.getMenu().add(0, 1, 1, R.string.nx_versions_type_release);
+            menu.getMenu().add(0, 2, 2, R.string.nx_versions_type_snapshot);
+            menu.getMenu().add(0, 3, 3, R.string.nx_versions_type_beta);
+            menu.getMenu().add(0, 4, 4, R.string.nx_versions_type_alpha);
+            menu.setOnMenuItemClickListener(item -> {
+                typeFilter = item.getItemId();
+                typeButton.setText(typeLabel());
+                typeButton.setSelected(typeFilter != 0);
+                applyFilter();
+                return true;
+            });
+            menu.show();
+        });
+
         loadVersions();
+    }
+
+    private int typeLabel() {
+        switch (typeFilter) {
+            case 1: return R.string.nx_versions_type_release;
+            case 2: return R.string.nx_versions_type_snapshot;
+            case 3: return R.string.nx_versions_type_beta;
+            case 4: return R.string.nx_versions_type_alpha;
+            case 0:
+            default: return R.string.nx_versions_type_all;
+        }
     }
 
     private void updateChips() {
@@ -176,6 +208,7 @@ public class VersionsFragment extends NexusFragment {
         for (VersionAdapter.Row row : all) {
             if (query != null && !query.isEmpty() && !row.id.toLowerCase().contains(query)) continue;
             if (!matchesFilter(row)) continue;
+            if (!matchesType(row)) continue;
             shown.add(row);
         }
 
@@ -200,6 +233,18 @@ public class VersionsFragment extends NexusFragment {
             case 3: return id.contains("neoforge");
             case 4: return id.contains("fabric");
             case 0:
+            default: return true;
+        }
+    }
+
+    private boolean matchesType(VersionAdapter.Row row) {
+        if (typeFilter == 0) return true;
+        String type = row.type != null ? row.type : "release";
+        switch (typeFilter) {
+            case 1: return "release".equals(type);
+            case 2: return "snapshot".equals(type);
+            case 3: return "old_beta".equals(type);
+            case 4: return "old_alpha".equals(type);
             default: return true;
         }
     }
