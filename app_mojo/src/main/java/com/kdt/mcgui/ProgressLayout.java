@@ -135,8 +135,14 @@ public class ProgressLayout extends ConstraintLayout implements View.OnClickList
     @Override
     public boolean onUpdateTaskCount(int tc) {
         post(()->{
-            if(tc > 0) {
-                mTaskNumberDisplayer.setText(getContext().getString(R.string.progresslayout_tasks_in_progress, tc));
+            // Só exibe a barra para tarefas que esta tela realmente acompanha.
+            // Tarefas de segundo plano (ex.: descompactar o runtime) não aparecem.
+            int visibleCount = 0;
+            for(LayoutProgressListener listener : mMap) {
+                if(ProgressKeeper.hasProgressKey(listener.progressKey)) visibleCount++;
+            }
+            if(visibleCount > 0) {
+                mTaskNumberDisplayer.setText(getContext().getString(R.string.progresslayout_tasks_in_progress, visibleCount));
                 setVisibility(VISIBLE);
             }else
                 setVisibility(GONE);

@@ -222,6 +222,18 @@ public class NexusActivity extends BaseActivity {
     public void launchSelectedInstance() {
         Instance instance = getSelectedInstance();
         if (instance == null) {
+            // Cria/seleciona uma instância inicial em vez de simplesmente não fazer nada.
+            try {
+                Instances.loadDisplay();
+                reloadSelectedInstance();
+                instance = getSelectedInstance();
+                refreshChrome();
+            } catch (IOException e) {
+                Tools.showError(this, e);
+                return;
+            }
+        }
+        if (instance == null) {
             Toast.makeText(this, R.string.nx_no_instance, Toast.LENGTH_SHORT).show();
             return;
         }
