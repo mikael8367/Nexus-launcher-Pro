@@ -12,6 +12,7 @@ import android.widget.EditText;
 import android.widget.ListView;
 import android.widget.PopupMenu;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -39,6 +40,10 @@ public class VersionsFragment extends NexusFragment {
     private VersionAdapter adapter;
     private final List<VersionAdapter.Row> all = new ArrayList<>();
     private final TextView[] chips = new TextView[7];
+    private static final String STARLING_PACKAGE = "io.github.juanluci.starling";
+    private static final String HORIZON_PACKAGE = "com.lukagejak.horizon";
+    private static final String STARLING_URL = "https://github.com/starling-client/starling/releases/latest";
+    private static final String HORIZON_URL = "https://github.com/MocLG/horizon-android/releases/latest";
 
     private TextView emptyView;
     private TextView sortButton;
@@ -132,11 +137,41 @@ public class VersionsFragment extends NexusFragment {
         });
 
         loadVersions();
-        view.findViewById(R.id.nx_starling_card).setOnClickListener(v -> openUrl("https://github.com/starling-client/starling/releases/latest"));
-        view.findViewById(R.id.nx_starling_download).setOnClickListener(v -> openUrl("https://github.com/starling-client/starling/releases/latest"));
-        view.findViewById(R.id.nx_horizon_card).setOnClickListener(v -> openUrl("https://github.com/MocLG/horizon-android/releases/latest"));
-        view.findViewById(R.id.nx_horizon_download).setOnClickListener(v -> openUrl("https://github.com/MocLG/horizon-android/releases/latest"));
+        TextView starlingButton = view.findViewById(R.id.nx_starling_download);
+        TextView horizonButton = view.findViewById(R.id.nx_horizon_download);
+        boolean starlingInstalled = isInstalled(STARLING_PACKAGE);
+        boolean horizonInstalled = isInstalled(HORIZON_PACKAGE);
+        starlingButton.setText(starlingInstalled ? R.string.nx_open : R.string.nx_starling_download);
+        horizonButton.setText(horizonInstalled ? R.string.nx_open : R.string.nx_horizon_download);
+        View.OnClickListener starling = v -> openNativeClient(STARLING_PACKAGE, STARLING_URL);
+        View.OnClickListener horizon = v -> openNativeClient(HORIZON_PACKAGE, HORIZON_URL);
+        view.findViewById(R.id.nx_starling_card).setOnClickListener(starling);
+        starlingButton.setOnClickListener(starling);
+        view.findViewById(R.id.nx_horizon_card).setOnClickListener(horizon);
+        horizonButton.setOnClickListener(horizon);
         NexusAnim.enter(view);
+    }
+
+    private boolean isInstalled(String packageName) {
+        try {
+            return requireContext().getPackageManager().getLaunchIntentForPackage(packageName) != null;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /** Abre o cliente nativo se estiver instalado; senão leva para o download. */
+    private void openNativeClient(String packageName, String releasesUrl) {
+        try {
+            Intent launch = requireContext().getPackageManager().getLaunchIntentForPackage(packageName);
+            if (launch != null) {
+                startActivity(launch);
+                return;
+            }
+        } catch (Exception ignored) {
+        }
+        Toast.makeText(requireContext(), R.string.nx_client_not_installed, Toast.LENGTH_SHORT).show();
+        openUrl(releasesUrl);
     }
 
     private void openUrl(String url) {

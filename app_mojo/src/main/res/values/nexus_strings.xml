@@ -50,6 +50,8 @@
     <string name="nx_horizon_title">Horizon Android (Minecraft em Rust)</string>
     <string name="nx_horizon_subtitle">Outro cliente nativo Android - app separado do Nexus</string>
     <string name="nx_horizon_download">Baixar</string>
+    <string name="nx_open">Abrir</string>
+    <string name="nx_client_not_installed">Instale o app para abrir daqui</string>
     <string name="nx_loader_title">Instalar %s</string>
     <string name="nx_loader_vanilla">Vanilla (Minecraft)</string>
     <string name="nx_loader_forge">Forge</string>
