@@ -266,7 +266,16 @@ public class NexusActivity extends BaseActivity {
     public void onInstanceChanged() {
         instanceLoaded = false;
         refreshChrome();
-        showScreen(currentScreen);
+
+        // Mantém a aba e seus filtros; apenas atualiza os dados ligados à instância.
+        Fragment visible = getSupportFragmentManager().findFragmentByTag("nx_screen_" + currentScreen);
+        if (visible instanceof HomeFragment) {
+            ((HomeFragment) visible).refreshCurrentInstance();
+        } else if (visible instanceof VersionsFragment) {
+            ((VersionsFragment) visible).refreshInstalledVersions();
+        } else if (visible instanceof ModsFragment) {
+            ((ModsFragment) visible).refreshSelectedInstance();
+        }
     }
 
     public void refreshChrome() {
