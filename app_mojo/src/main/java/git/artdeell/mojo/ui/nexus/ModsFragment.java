@@ -189,6 +189,12 @@ public class ModsFragment extends NexusFragment {
         reload();
     }
 
+    @Override
+    public void onHiddenChanged(boolean hidden) {
+        super.onHiddenChanged(hidden);
+        if (!hidden) refreshSelectedInstance();
+    }
+
     public void refreshSelectedInstance() {
         if (!isAdded() || list == null || adapter == null) return;
         NexusActivity activity = getNexusActivity();
