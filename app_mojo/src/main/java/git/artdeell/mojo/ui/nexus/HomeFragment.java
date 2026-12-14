@@ -36,8 +36,18 @@ public class HomeFragment extends NexusFragment {
     @Override
     public void onResume() {
         super.onResume();
+        refreshCurrentInstance();
+    }
+
+    @Override
+    public void onHiddenChanged(boolean hidden) {
+        super.onHiddenChanged(hidden);
+        if (!hidden) refreshCurrentInstance();
+    }
+
+    public void refreshCurrentInstance() {
         View view = getView();
-        if (view != null) refreshInstance(view);
+        if (view != null && isAdded()) refreshInstance(view);
     }
 
     private void refreshInstance(View view) {
