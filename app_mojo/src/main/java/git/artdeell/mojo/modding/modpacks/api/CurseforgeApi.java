@@ -200,9 +200,14 @@ public class CurseforgeApi implements ModpackApi{
                 break;
             }
         }
-        if(primaryModLoader == null) primaryModLoader = minecraft.modLoaders[0];
+        if(primaryModLoader == null) {
+            if (minecraft.modLoaders == null || minecraft.modLoaders.length == 0) return null;
+            primaryModLoader = minecraft.modLoaders[0];
+        }
         String modLoaderId = primaryModLoader.id;
+        if (modLoaderId == null) return null;
         int dashIndex = modLoaderId.indexOf('-');
+        if (dashIndex <= 0) return null;
         String modLoaderName = modLoaderId.substring(0, dashIndex);
         String modLoaderVersion = modLoaderId.substring(dashIndex+1);
         Log.i("CurseforgeApi", modLoaderId + " " + modLoaderName + " "+modLoaderVersion);

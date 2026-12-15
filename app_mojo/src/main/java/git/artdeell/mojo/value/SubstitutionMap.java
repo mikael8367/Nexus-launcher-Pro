@@ -10,6 +10,7 @@ public class SubstitutionMap {
     public ExtraNameMap artifactMapping;
 
     public LibrarySubstitution findSubstitution(MavenName mavenName) {
+        if (mavenName == null || mavenName.provider == null) return null;
         switch (mavenName.provider) {
             case "org.lwjgl":
             case "org.lwjgl.lwjgl":

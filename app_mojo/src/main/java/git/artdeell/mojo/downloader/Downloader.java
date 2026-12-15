@@ -195,7 +195,8 @@ public class Downloader {
 
     private static HttpURLConnection openConnection(URL url) throws IOException {
         HttpURLConnection connection = (HttpURLConnection) url.openConnection();
-        connection.setReadTimeout(10000);
+        connection.setConnectTimeout(15000);
+        connection.setReadTimeout(30000);
         connection.setRequestProperty("User-Agent", DownloadUtils.USER_AGENT);
         connection.setDoInput(true);
         connection.setDoOutput(false);
@@ -253,8 +254,8 @@ public class Downloader {
     protected long getFileContentLength(URL url) throws IOException {
         HttpURLConnection connection = openConnection(url);
 
-        connection.setConnectTimeout(2000);
-        connection.setReadTimeout(2000);
+        connection.setConnectTimeout(4000);
+        connection.setReadTimeout(8000);
 
         connection.setRequestMethod("HEAD");
         connection.connect();

@@ -37,16 +37,12 @@ public class DownloadMirror {
      * @return true if the source is a mirror, false otherwise
      */
     public static boolean isMirrored() {
-        return !LauncherPreferences.PREF_DOWNLOAD_SOURCE.equals("default");
+        return PREF_DOWNLOAD_SOURCE != null && !PREF_DOWNLOAD_SOURCE.equals("default");
     }
 
     private static String[] getMirrorSettings() {
-        switch (LauncherPreferences.PREF_DOWNLOAD_SOURCE) {
-            case "bmclapi": return MIRROR_BMCLAPI;
-            case "default":
-            default:
-                return null;
-        }
+        if ("bmclapi".equals(LauncherPreferences.PREF_DOWNLOAD_SOURCE)) return MIRROR_BMCLAPI;
+        return null;
     }
 
     //TODO make use of this

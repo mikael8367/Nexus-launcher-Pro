@@ -224,6 +224,10 @@ public class JavaRunner {
         boolean hasJavaAgent = false;
         while(iterator.hasNext()) {
             String arg = iterator.next();
+            if (arg == null) {
+                iterator.remove();
+                continue;
+            }
             switch (arg) {
                 case "-p":
                     arg = "--module-path";

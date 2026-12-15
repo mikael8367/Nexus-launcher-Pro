@@ -28,8 +28,8 @@ public class DownloadUtils {
             // System.out.println("Connecting: " + url.toString());
             HttpURLConnection conn = (HttpURLConnection) url.openConnection();
             conn.setRequestProperty("User-Agent", USER_AGENT);
-            conn.setConnectTimeout(10000);
-            conn.setReadTimeout(10000);
+            conn.setConnectTimeout(15000);
+            conn.setReadTimeout(30000);
             conn.setDoInput(true);
             conn.connect();
             if (conn.getResponseCode() != HttpURLConnection.HTTP_OK) {
@@ -70,6 +70,8 @@ public class DownloadUtils {
         FileUtils.ensureParentDirectory(outputFile);
 
         HttpURLConnection conn = (HttpURLConnection) new URL(urlInput).openConnection();
+        conn.setConnectTimeout(15000);
+        conn.setReadTimeout(30000);
         try {
             InputStream readStr = conn.getInputStream();
             try (FileOutputStream fos = new FileOutputStream(outputFile)) {
@@ -181,8 +183,8 @@ public class DownloadUtils {
         try {
             HttpURLConnection urlConnection = (HttpURLConnection) new URL("https", url, "/").openConnection();
             urlConnection.setRequestMethod("HEAD");
-            urlConnection.setConnectTimeout(2000);
-            urlConnection.setReadTimeout(500);
+            urlConnection.setConnectTimeout(3000);
+            urlConnection.setReadTimeout(3000);
             urlConnection.setDoInput(false);
             urlConnection.setDoOutput(false);
             urlConnection.setRequestProperty("User-Agent", "MojoLauncher-Ping/1.0");

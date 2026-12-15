@@ -64,6 +64,7 @@ public class GameRenderer {
      * @return RenderSpec instance if found, null otherwise
      */
     public static RenderSpec getKnownRenderer(String renderer) {
+        if (renderer == null) renderer = FALLBACK_RENDERER;
         switch (renderer) {
             // For compatibility
             case "opengles2_4":
