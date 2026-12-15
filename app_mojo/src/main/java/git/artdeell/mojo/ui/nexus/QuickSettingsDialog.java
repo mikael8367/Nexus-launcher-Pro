@@ -39,6 +39,7 @@ public class QuickSettingsDialog extends Dialog {
     private Switch gyro;
     private Switch sustained;
     private Switch vsync;
+    private Switch fpsOverlay;
     private Spinner renderer;
 
     private TextView resolutionValue;
@@ -73,6 +74,7 @@ public class QuickSettingsDialog extends Dialog {
         gyro = findViewById(R.id.nx_qs_gyro);
         sustained = findViewById(R.id.nx_qs_sustained);
         vsync = findViewById(R.id.nx_qs_vsync);
+        fpsOverlay = findViewById(R.id.nx_qs_fps_overlay);
         renderer = findViewById(R.id.nx_qs_renderer);
         resolutionValue = findViewById(R.id.nx_qs_resolution_value);
         buttonSizeValue = findViewById(R.id.nx_qs_button_size_value);
@@ -87,6 +89,7 @@ public class QuickSettingsDialog extends Dialog {
         gyro.setChecked(LauncherPreferences.PREF_ENABLE_GYRO);
         sustained.setChecked(LauncherPreferences.PREF_SUSTAINED_PERFORMANCE);
         vsync.setChecked(LauncherPreferences.PREF_FORCE_VSYNC);
+        fpsOverlay.setChecked(NexusPrefs.getBool(getContext(), NexusPrefs.KEY_SHOW_FPS, false));
         ArrayAdapter<String> rendererAdapter = new ArrayAdapter<>(getContext(),
                 R.layout.item_nx_spinner, RendererChoices.labels(getContext()));
         rendererAdapter.setDropDownViewResource(R.layout.item_nx_spinner);
@@ -192,6 +195,11 @@ public class QuickSettingsDialog extends Dialog {
             NexusPrefs.setBool(getContext(), NexusPrefs.ENGINE_KEY_VSYNC, checked);
         });
 
+        fpsOverlay.setOnCheckedChangeListener((v, checked) -> {
+            if (binding) return;
+            activity.setFpsOverlayEnabled(checked);
+        });
+
         findViewById(R.id.nx_qs_close_icon).setOnClickListener(v -> dismiss());
         findViewById(R.id.nx_qs_close_btn).setOnClickListener(v -> dismiss());
         findViewById(R.id.nx_qs_restore).setOnClickListener(v -> restoreDefaults());
@@ -210,6 +218,7 @@ public class QuickSettingsDialog extends Dialog {
         gyro.setChecked(false);
         sustained.setChecked(false);
         vsync.setChecked(true);
+        fpsOverlay.setChecked(false);
         renderer.setSelection(RendererChoices.indexOf("opengles2"));
         binding = false;
 
@@ -228,6 +237,8 @@ public class QuickSettingsDialog extends Dialog {
         NexusPrefs.setBool(getContext(), "enableGyro", false);
         NexusPrefs.setBool(getContext(), NexusPrefs.ENGINE_KEY_SUSTAINED, false);
         NexusPrefs.setBool(getContext(), NexusPrefs.ENGINE_KEY_VSYNC, true);
+        NexusPrefs.setBool(getContext(), NexusPrefs.KEY_SHOW_FPS, false);
+        activity.setFpsOverlayEnabled(false);
 
         if (gyroControl != null) gyroControl.disable();
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
