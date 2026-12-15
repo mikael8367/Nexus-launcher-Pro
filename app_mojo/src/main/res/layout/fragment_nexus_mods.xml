@@ -179,6 +179,19 @@
             android:textSize="13sp" />
     </LinearLayout>
 
+    <TextView
+        android:id="@+id/nx_mods_loader_warning"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/nx_bg_card"
+        android:gravity="center"
+        android:padding="10dp"
+        android:text="@string/nx_mods_loader_warning"
+        android:textColor="@color/nx_yellow"
+        android:textSize="12sp"
+        android:visibility="gone" />
+
     <ListView
         android:id="@+id/nx_mods_list"
         android:layout_width="match_parent"

@@ -103,6 +103,7 @@
     <string name="nx_mods_save_play">Salvar e Jogar</string>
     <string name="nx_mods_apply">Aplicar Alterações</string>
     <string name="nx_mods_empty">Nenhum mod instalado nesta versão</string>
+    <string name="nx_mods_loader_warning">Esta instância é Vanilla: os mods não carregam sem Forge/Fabric/OptiFine. Instale um loader na aba Versões e jogue por essa instância.</string>
     <string name="nx_mods_no_instance">Selecione uma versão para gerenciar mods</string>
     <string name="nx_mods_mode_local">Instalados</string>
     <string name="nx_mods_mode_online">Explorar</string>

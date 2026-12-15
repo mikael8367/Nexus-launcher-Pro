@@ -56,6 +56,7 @@ public class ModsFragment extends NexusFragment {
     private ListView list;
     private TextView empty;
     private TextView versionPill;
+    private TextView loaderWarning;
     private TextView categoryPill;
     private TextView sortPill;
     private TextView activeCount;
@@ -93,6 +94,7 @@ public class ModsFragment extends NexusFragment {
         empty = view.findViewById(R.id.nx_mods_empty);
         search = view.findViewById(R.id.nx_mods_search);
         versionPill = view.findViewById(R.id.nx_mods_version);
+        loaderWarning = view.findViewById(R.id.nx_mods_loader_warning);
         categoryPill = view.findViewById(R.id.nx_mods_category);
         sortPill = view.findViewById(R.id.nx_mods_sort);
         activeCount = view.findViewById(R.id.nx_mods_active_count);
@@ -212,6 +214,7 @@ public class ModsFragment extends NexusFragment {
         if (oldPath != null && oldPath.equals(newPath)) {
             if (selected != null) versionPill.setText(getString(R.string.nx_mods_version,
                     selected.versionId != null ? selected.versionId : "-"));
+            updateLoaderWarning();
             return;
         }
 
@@ -226,6 +229,7 @@ public class ModsFragment extends NexusFragment {
                 empty.setText(R.string.nx_mods_no_instance);
                 empty.setVisibility(View.VISIBLE);
             }
+            updateLoaderWarning();
             return;
         }
 
@@ -404,6 +408,18 @@ public class ModsFragment extends NexusFragment {
 
     // ===================== LOCAL =====================
 
+    private boolean hasModLoader(String versionId) {
+        if (versionId == null) return false;
+        String id = versionId.toLowerCase();
+        return id.contains("forge") || id.contains("fabric") || id.contains("quilt") || id.contains("optifine");
+    }
+
+    private void updateLoaderWarning() {
+        if (loaderWarning == null) return;
+        boolean show = instance != null && !all.isEmpty() && !hasModLoader(instance.versionId);
+        loaderWarning.setVisibility(show ? View.VISIBLE : View.GONE);
+    }
+
     private void reload() {
         all.clear();
         if (modsDir != null && modsDir.isDirectory()) {
@@ -421,6 +437,7 @@ public class ModsFragment extends NexusFragment {
             }
         }
         applyFilter();
+        updateLoaderWarning();
     }
 
     private void applyFilter() {
