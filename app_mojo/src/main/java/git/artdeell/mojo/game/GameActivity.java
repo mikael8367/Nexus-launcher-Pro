@@ -28,7 +28,6 @@ import android.os.IBinder;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.InputDevice;
-import android.view.MotionEvent;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
