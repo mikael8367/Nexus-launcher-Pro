@@ -42,6 +42,7 @@
         android:textSize="12sp"
         tools:text="1 tarefa em andamento"
         app:layout_constraintStart_toEndOf="@id/progress_title"
+        app:layout_constraintEnd_toStartOf="@id/progress_flip_arrow"
         app:layout_constraintTop_toTopOf="@id/progress_flip_arrow"
         app:layout_constraintBottom_toBottomOf="@id/progress_flip_arrow" />
 
