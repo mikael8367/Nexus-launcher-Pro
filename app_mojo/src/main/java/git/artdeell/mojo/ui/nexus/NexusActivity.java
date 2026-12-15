@@ -622,10 +622,23 @@ public class NexusActivity extends BaseActivity {
                     setter.installer = installer;
                 }, version.id + "-OptiFine");
                 Instances.setSelectedInstance(instance);
-                installer.start();
-                runOnUiThread(() -> {
-                    onInstanceChanged();
-                    Toast.makeText(NexusActivity.this, R.string.nx_loader_installer_started, Toast.LENGTH_LONG).show();
+                // O instalador do OptiFine exige o jar vanilla já presente em
+                // .minecraft/versions/<id>/<id>.jar (user.home do instalador):
+                // baixa a versão base antes de lançar o instalador GUI.
+                new MoJsonDownloader().start(getAssets(), version, version.id, new MoJsonExtras.DoneListener() {
+                    @Override
+                    public void onDownloadDone(File[] classpath) {
+                        installer.start();
+                        runOnUiThread(() -> {
+                            onInstanceChanged();
+                            Toast.makeText(NexusActivity.this, R.string.nx_loader_installer_started, Toast.LENGTH_LONG).show();
+                        });
+                    }
+
+                    @Override
+                    public void onDownloadFailed(Throwable throwable) {
+                        postLoaderError(throwable);
+                    }
                 });
             } catch (Exception e) {
                 postLoaderError(e);
