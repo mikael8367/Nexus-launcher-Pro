@@ -397,7 +397,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
             }
         });
 
-        fpsOverlay.setVisibility(fpsOverlayEnabled || ramOverlayEnabled ? View.VISIBLE : View.GONE);
+        updateOverlayVisibility();
     }
 
     private int dp(float value) {
@@ -423,10 +423,17 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
     }
 
     private void updateOverlayVisibility() {
-        if (fpsOverlay != null) {
-            fpsOverlay.setVisibility(fpsOverlayEnabled || ramOverlayEnabled ? View.VISIBLE : View.GONE);
-            fpsOverlay.setText("");
+        if (fpsOverlay == null) return;
+        boolean show = fpsOverlayEnabled || ramOverlayEnabled;
+        fpsOverlay.setVisibility(show ? View.VISIBLE : View.GONE);
+
+        StringBuilder placeholder = new StringBuilder();
+        if (fpsOverlayEnabled) placeholder.append(getString(R.string.nx_fps_unavailable));
+        if (ramOverlayEnabled) {
+            if (placeholder.length() > 0) placeholder.append('\n');
+            placeholder.append(getString(R.string.nx_ram_format, 0, 0));
         }
+        fpsOverlay.setText(placeholder.toString());
     }
 
     private void restartOverlayUpdates() {
