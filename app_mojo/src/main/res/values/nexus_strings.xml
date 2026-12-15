@@ -288,6 +288,11 @@
     <string name="nx_ce_special_toggle_ctrl">Alternar controles</string>
     <string name="nx_ce_special_keyboard_pan">Pan do teclado</string>
 
+    <string name="nx_instance_name_title">Nome da instalação</string>
+    <string name="nx_instance_name_message">Digite um nome para identificar esta instalação. O nome é obrigatório.</string>
+    <string name="nx_instance_name_hint">Ex.: 1.12.2 Forge - Modpack</string>
+    <string name="nx_instance_name_required">Digite um nome para continuar.</string>
+    <string name="nx_instance_name_duplicate">Já existe uma instalação com esse nome. Escolha outro.</string>
     <string name="nx_instance_install_loader">Instalar modloader</string>
     <string name="nx_instance_rename">Renomear versão</string>
     <string name="nx_instance_delete">Excluir versão</string>
