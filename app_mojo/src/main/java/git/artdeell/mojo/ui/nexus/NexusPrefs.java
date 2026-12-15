@@ -19,6 +19,7 @@ public final class NexusPrefs {
     public static final String KEY_MEM_CLEAN = "nx_mem_clean";
     public static final String KEY_BG_FPS = "nx_bg_fps";
     public static final String KEY_SHADERS = "nx_opt_shaders";
+    public static final String KEY_SHOW_FPS = "nx_show_fps_overlay";
 
     public static final String ENGINE_KEY_ALLOCATION = "allocation";
     public static final String ENGINE_KEY_RESOLUTION = "resolutionRatio";
