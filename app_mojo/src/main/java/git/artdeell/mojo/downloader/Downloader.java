@@ -65,11 +65,14 @@ public class Downloader {
         mFatalException.set(null);
         mDownloadedFileCounter.set(0);
         mDownloadedSizeCounter.set(0);
-        mDownloadService = Executors.newFixedThreadPool(6);
-        int verifyThreads = Math.max(2, Runtime.getRuntime().availableProcessors());
+        int cores = Runtime.getRuntime().availableProcessors();
+        mDownloadService = Executors.newFixedThreadPool(Math.max(2, Math.min(6, cores)));
+        int verifyThreads = Math.max(2, Math.min(4, cores));
         mVerifyService = Executors.newFixedThreadPool(verifyThreads, r -> {
             Thread thread = new Thread(r);
-            thread.setPriority(10);
+            // Hashing em prioridade máxima disputava CPU com a UI no aparelho;
+            // prioridade baixa mantém a interface responsiva durante o download.
+            thread.setPriority(Thread.NORM_PRIORITY - 1);
             thread.setName("verify thread");
             return thread;
         });

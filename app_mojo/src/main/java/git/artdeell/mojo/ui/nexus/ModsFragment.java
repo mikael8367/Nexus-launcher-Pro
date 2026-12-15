@@ -68,6 +68,7 @@ public class ModsFragment extends NexusFragment {
 
     private Instance instance;
     private File modsDir;
+    private int lastShownCount = -1;
     private String query = "";
     private String rawQuery = "";
     private int category = 0; // 0 todos, 1 ativos, 2 desativados
@@ -454,7 +455,8 @@ public class ModsFragment extends NexusFragment {
             Collections.sort(shown, (a, b) -> Long.compare(b.file.lastModified(), a.file.lastModified()));
         }
         adapter.setRows(shown);
-        if (!shown.isEmpty()) NexusAnim.animateList(list);
+        if (!shown.isEmpty() && shown.size() > lastShownCount) NexusAnim.animateList(list);
+        lastShownCount = shown.size();
 
         int active = 0;
         for (ModAdapter.Row row : all) if (row.enabled) active++;

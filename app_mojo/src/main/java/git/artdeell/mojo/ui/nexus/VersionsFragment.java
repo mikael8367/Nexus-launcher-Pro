@@ -59,6 +59,7 @@ public class VersionsFragment extends NexusFragment {
     private int filter = 0;
     private int typeFilter = 0;
     private int sort = 0;
+    private int lastShownCount = -1;
 
     @Nullable
     @Override
@@ -348,7 +349,8 @@ public class VersionsFragment extends NexusFragment {
         }
 
         adapter.setRows(shown);
-        if (!shown.isEmpty()) NexusAnim.animateList(listView);
+        if (!shown.isEmpty() && shown.size() > lastShownCount) NexusAnim.animateList(listView);
+        lastShownCount = shown.size();
         emptyView.setVisibility(shown.isEmpty() ? View.VISIBLE : View.GONE);
         if (shown.isEmpty()) emptyView.setText(R.string.nx_versions_empty);
     }
