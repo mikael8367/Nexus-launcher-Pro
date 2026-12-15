@@ -32,6 +32,7 @@ import java.util.Map;
 import java.util.Set;
 
 import git.artdeell.mojo.JVersionList;
+import git.artdeell.mojo.MojoApplication;
 import git.artdeell.mojo.R;
 import git.artdeell.mojo.Tools;
 import git.artdeell.mojo.extra.ExtraConstants;
@@ -260,33 +261,42 @@ public class VersionsFragment extends NexusFragment {
     }
 
     private void loadVersions() {
-        final List<Instance> local = new ArrayList<>();
-        try {
-            local.addAll(Instances.loadAllInstances());
-        } catch (IOException ignored) {
-        }
-
-        JVersionList cached = NexusActivity.getVersionList();
-        if (cached != null) {
-            build(cached, local);
-            return;
-        }
-
         emptyView.setText(R.string.nx_versions_loading);
-        new AsyncVersionList().getVersionList(list -> {
-            if (list != null) {
-                NexusActivity.setVersionList(list);
-                ExtraCore.setValue(ExtraConstants.RELEASE_TABLE, list);
+        // Leitura das instâncias locais é IO de disco: fora da thread principal
+        // (travava a abertura da aba em armazenamento lento).
+        MojoApplication.sExecutorService.execute(() -> {
+            final List<Instance> local = new ArrayList<>();
+            try {
+                local.addAll(Instances.loadAllInstances());
+            } catch (IOException ignored) {
             }
-            NexusActivity activity = getNexusActivity();
-            if (activity == null) return;
-            activity.runOnUiThread(() -> {
-                if (emptyView == null) return;
-                if (list == null) {
-                    emptyView.setText(R.string.nx_versions_error);
-                } else {
-                    build(list, local);
+
+            JVersionList cached = NexusActivity.getVersionList();
+            if (cached != null) {
+                NexusActivity activity = getNexusActivity();
+                if (activity == null) return;
+                activity.runOnUiThread(() -> {
+                    if (emptyView == null || !isAdded()) return;
+                    build(cached, local);
+                });
+                return;
+            }
+
+            new AsyncVersionList().getVersionList(list -> {
+                if (list != null) {
+                    NexusActivity.setVersionList(list);
+                    ExtraCore.setValue(ExtraConstants.RELEASE_TABLE, list);
                 }
+                NexusActivity activity = getNexusActivity();
+                if (activity == null) return;
+                activity.runOnUiThread(() -> {
+                    if (emptyView == null) return;
+                    if (list == null) {
+                        emptyView.setText(R.string.nx_versions_error);
+                    } else {
+                        build(list, local);
+                    }
+                });
             });
         });
     }

@@ -24,6 +24,7 @@ public class LoggerView extends ConstraintLayout {
     private ToggleButton mLogToggle;
     private DefocusableScrollView mScrollView;
     private TextView mLogTextView;
+    private static final int MAX_LOG_CHARS = 200_000;
 
 
     public LoggerView(@NonNull Context context) {
@@ -49,8 +50,7 @@ public class LoggerView extends ConstraintLayout {
         inflate(getContext(), R.layout.view_logger, this);
         mLogTextView = findViewById(R.id.content_log_view);
         mLogTextView.setTypeface(Typeface.MONOSPACE);
-        //TODO clamp the max text so it doesn't go oob
-        mLogTextView.setMaxLines(Integer.MAX_VALUE);
+        mLogTextView.setMaxLines(Integer.MAX_VALUE); // tamanho limitado pelo clamp no listener
         mLogTextView.setEllipsize(null);
         mLogTextView.setVisibility(GONE);
 
@@ -92,6 +92,11 @@ public class LoggerView extends ConstraintLayout {
             if(mLogTextView.getVisibility() != VISIBLE) return;
             post(() -> {
                 mLogTextView.append(text + '\n');
+                // Clamp: sessões longas mantêm só o final do log (memória limitada)
+                int len = mLogTextView.length();
+                if (len > MAX_LOG_CHARS) {
+                    mLogTextView.setText(mLogTextView.getText().subSequence(len - MAX_LOG_CHARS / 2, len));
+                }
                 if(mScrollView.isKeepFocusing()) mScrollView.fullScroll(View.FOCUS_DOWN);
             });
 
