@@ -82,16 +82,18 @@ public final class OAuthLoginActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         // Janela comum, sem fullscreen: pré-requisito para o teclado virtual
         // abrir nos campos do WebView (a NexusActivity é imersiva, esta não).
+        // ATENÇÃO: getInsetsController() antes do setContentView explode com
+        // NPE (a decoração da janela ainda é nula) — por isso ele vai depois.
         getWindow().clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
         if (Build.VERSION.SDK_INT >= 30) {
             getWindow().setDecorFitsSystemWindows(true);
-            if (getWindow().getInsetsController() != null) {
-                getWindow().getInsetsController().setSystemBarsBehavior(
-                        WindowInsetsController.BEHAVIOR_DEFAULT);
-                getWindow().getInsetsController().show(WindowInsets.Type.systemBars());
-            }
         }
         setContentView(R.layout.activity_nx_oauth_login);
+        if (Build.VERSION.SDK_INT >= 30 && getWindow().getInsetsController() != null) {
+            getWindow().getInsetsController().setSystemBarsBehavior(
+                    WindowInsetsController.BEHAVIOR_DEFAULT);
+            getWindow().getInsetsController().show(WindowInsets.Type.systemBars());
+        }
 
         String typeName = getIntent().getStringExtra(EXTRA_AUTH_TYPE);
         authType = typeName != null ? AuthType.valueOf(typeName) : AuthType.ELY_BY;
