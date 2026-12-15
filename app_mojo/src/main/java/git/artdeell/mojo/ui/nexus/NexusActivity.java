@@ -477,17 +477,17 @@ public class NexusActivity extends BaseActivity {
         };
         new AlertDialog.Builder(this)
                 .setTitle(getString(R.string.nx_loader_title, version.id))
-                .setItems(options, (dialog, which) -> {
+                .setItems(options, (dialog, which) -> requestInstanceName(version.id, instanceName -> {
                     switch (which) {
-                        case 0: installVersion(version); break;
-                        case 1: installFabriclike(version, FabriclikeUtils.FABRIC_UTILS); break;
-                        case 2: installFabriclike(version, FabriclikeUtils.QUILT_UTILS); break;
-                        case 3: installFabriclike(version, FabriclikeUtils.LEGACY_FABRIC_UTILS); break;
-                        case 4: installForgelike(version, ForgelikeUtils.FORGE_UTILS); break;
-                        case 5: installForgelike(version, ForgelikeUtils.NEOFORGE_UTILS); break;
-                        case 6: installOptiFine(version); break;
+                        case 0: installVersionNamed(version, instanceName); break;
+                        case 1: installFabriclike(version, FabriclikeUtils.FABRIC_UTILS, instanceName); break;
+                        case 2: installFabriclike(version, FabriclikeUtils.QUILT_UTILS, instanceName); break;
+                        case 3: installFabriclike(version, FabriclikeUtils.LEGACY_FABRIC_UTILS, instanceName); break;
+                        case 4: installForgelike(version, ForgelikeUtils.FORGE_UTILS, instanceName); break;
+                        case 5: installForgelike(version, ForgelikeUtils.NEOFORGE_UTILS, instanceName); break;
+                        case 6: installOptiFine(version, instanceName); break;
                     }
-                })
+                }))
                 .setNegativeButton(R.string.nx_cancel, null)
                 .show();
     }
@@ -505,7 +505,7 @@ public class NexusActivity extends BaseActivity {
         });
     }
 
-    private void installFabriclike(JVersionList.Version version, FabriclikeUtils utils) {
+    private void installFabriclike(JVersionList.Version version, FabriclikeUtils utils, String instanceName) {
         Toast.makeText(this, getString(R.string.nx_loader_installing, utils.getName()), Toast.LENGTH_SHORT).show();
         MojoApplication.sExecutorService.execute(() -> {
             try {
@@ -519,7 +519,6 @@ public class NexusActivity extends BaseActivity {
                     postLoaderUnavailable(utils.getName(), version.id);
                     return;
                 }
-                String instanceName = uniqueInstanceName(utils.getName() + " " + version.id);
                 Instance instance = Instances.createInstance(setter -> {
                     setter.name = instanceName;
                     setter.versionId = installedId;
@@ -546,7 +545,7 @@ public class NexusActivity extends BaseActivity {
         });
     }
 
-    private void installForgelike(JVersionList.Version version, ForgelikeUtils utils) {
+    private void installForgelike(JVersionList.Version version, ForgelikeUtils utils, String instanceName) {
         Toast.makeText(this, getString(R.string.nx_loader_installing, utils.getName()), Toast.LENGTH_SHORT).show();
         MojoApplication.sExecutorService.execute(() -> {
             try {
@@ -568,7 +567,6 @@ public class NexusActivity extends BaseActivity {
                     postLoaderUnavailable(utils.getName(), version.id);
                     return;
                 }
-                String instanceName = uniqueInstanceName(utils.getName() + " " + version.id);
                 Instance instance = Instances.createInstance(setter -> {
                     setter.name = instanceName;
                     setter.versionId = version.id;
@@ -587,7 +585,7 @@ public class NexusActivity extends BaseActivity {
         });
     }
 
-    private void installOptiFine(JVersionList.Version version) {
+    private void installOptiFine(JVersionList.Version version, String instanceName) {
         Toast.makeText(this, getString(R.string.nx_loader_installing, "OptiFine"), Toast.LENGTH_SHORT).show();
         MojoApplication.sExecutorService.execute(() -> {
             try {
@@ -614,7 +612,6 @@ public class NexusActivity extends BaseActivity {
                 }
                 OptiFineUtils.OptiFineVersion optifine = versions.optifineVersions.get(index).get(0);
                 InstanceInstaller installer = OptiFineUtils.createInstaller(optifine);
-                String instanceName = uniqueInstanceName("OptiFine " + version.id);
                 Instance instance = Instances.createInstance(setter -> {
                     setter.name = instanceName;
                     setter.versionId = version.id;
@@ -647,12 +644,15 @@ public class NexusActivity extends BaseActivity {
     }
 
     public void installVersion(JVersionList.Version version) {
+        requestInstanceName(version.id, instanceName -> installVersionNamed(version, instanceName));
+    }
+
+    private void installVersionNamed(JVersionList.Version version, String instanceName) {
         Toast.makeText(this, R.string.nx_versions_installing, Toast.LENGTH_SHORT).show();
         new MoJsonDownloader().start(getAssets(), version, version.id, new MoJsonExtras.DoneListener() {
             @Override
             public void onDownloadDone(File[] classpath) {
                 try {
-                    String instanceName = uniqueInstanceName(version.id);
                     Instance instance = Instances.createInstance(setter -> {
                         setter.name = instanceName;
                         setter.versionId = version.id;
@@ -675,15 +675,45 @@ public class NexusActivity extends BaseActivity {
         });
     }
 
-    /** Gera um nome único para uma nova instância (permite instalar a mesma versão várias vezes). */
-    private static String uniqueInstanceName(String base) throws IOException {
-        java.util.Set<String> names = new java.util.HashSet<>();
-        for (Instance instance : Instances.loadAllInstances()) names.add(instance.name);
-        if (!names.contains(base)) return base;
-        for (int n = 2; ; n++) {
-            String candidate = base + " (" + n + ")";
-            if (!names.contains(candidate)) return candidate;
-        }
+    private interface InstanceNameCallback {
+        void onNameConfirmed(String name);
+    }
+
+    /** Exige um nome explícito antes de iniciar qualquer instalação. */
+    private void requestInstanceName(String suggestedName, InstanceNameCallback callback) {
+        EditText input = new EditText(this);
+        input.setSingleLine(true);
+        input.setHint(R.string.nx_instance_name_hint);
+        input.setText(suggestedName);
+        input.setSelection(input.length());
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle(R.string.nx_instance_name_title)
+                .setMessage(R.string.nx_instance_name_message)
+                .setView(input)
+                .setNegativeButton(R.string.nx_cancel, null)
+                .setPositiveButton(R.string.nx_ok, null)
+                .create();
+        dialog.setOnShowListener(ignored -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            String name = input.getText().toString().trim();
+            if (name.isEmpty()) {
+                input.setError(getString(R.string.nx_instance_name_required));
+                return;
+            }
+            try {
+                for (Instance installed : Instances.loadAllInstances()) {
+                    if (name.equalsIgnoreCase(installed.name)) {
+                        input.setError(getString(R.string.nx_instance_name_duplicate));
+                        return;
+                    }
+                }
+            } catch (IOException e) {
+                Tools.showError(this, e);
+                return;
+            }
+            dialog.dismiss();
+            callback.onNameConfirmed(name);
+        }));
+        dialog.show();
     }
 
     // ======================= SELETORES =======================
