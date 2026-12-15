@@ -72,8 +72,7 @@ public class PerformanceFragment extends NexusFragment {
         loadMode();
 
         view.findViewById(R.id.nx_perf_optimize).setOnClickListener(v -> {
-            NexusOptimizer.Result result = NexusOptimizer.optimize(requireContext(), 2);
-            mode = 2;
+            NexusOptimizer.Result result = NexusOptimizer.optimize(requireContext(), mode);
             updateModeChips();
             loadSwitches();
             new AlertDialog.Builder(requireContext())
@@ -218,14 +217,14 @@ public class PerformanceFragment extends NexusFragment {
                 NexusPrefs.setBool(context, NexusPrefs.ENGINE_KEY_BIG_CORE, false);
                 break;
             case 2:
-                NexusPrefs.setInt(context, NexusPrefs.ENGINE_KEY_RESOLUTION, 100);
+                NexusPrefs.setInt(context, NexusPrefs.ENGINE_KEY_RESOLUTION, 75);
                 NexusPrefs.setBool(context, NexusPrefs.ENGINE_KEY_SUSTAINED, true);
                 NexusPrefs.setBool(context, NexusPrefs.ENGINE_KEY_VSYNC, false);
                 NexusPrefs.setBool(context, NexusPrefs.ENGINE_KEY_BIG_CORE, true);
                 break;
             case 1:
             default:
-                NexusPrefs.setInt(context, NexusPrefs.ENGINE_KEY_RESOLUTION, 75);
+                NexusPrefs.setInt(context, NexusPrefs.ENGINE_KEY_RESOLUTION, 83);
                 NexusPrefs.setBool(context, NexusPrefs.ENGINE_KEY_SUSTAINED, true);
                 NexusPrefs.setBool(context, NexusPrefs.ENGINE_KEY_VSYNC, true);
                 NexusPrefs.setBool(context, NexusPrefs.ENGINE_KEY_BIG_CORE, false);

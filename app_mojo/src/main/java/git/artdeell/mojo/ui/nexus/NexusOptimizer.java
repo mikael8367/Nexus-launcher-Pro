@@ -43,7 +43,9 @@ public final class NexusOptimizer {
 
     public static int recommendedRamMb(Context context) {
         long total = totalRamMb(context);
-        return (int) Math.max(512, Math.min(4096, total / 2));
+        // Heap grande demais em aparelho fraco vira pressão de memória + GC;
+        // 1/3 do total (teto 1536 MB) roda com folga no 1.12.2.
+        return (int) Math.max(768, Math.min(1536, total / 3));
     }
 
     /**
@@ -61,19 +63,26 @@ public final class NexusOptimizer {
         editor.putInt(NexusPrefs.ENGINE_KEY_ALLOCATION, ram);
         result.applied.add(context.getString(R.string.nx_opt_ram, ram));
 
-        int resolution = mode == 0 ? 50 : mode == 1 ? 75 : 100;
+        int resolution = mode == 0 ? 50 : mode == 1 ? 83 : 75;
         editor.putInt(NexusPrefs.ENGINE_KEY_RESOLUTION, resolution);
         result.applied.add(context.getString(R.string.nx_opt_resolution, resolution));
 
         String renderer = Renderers.GL4ES_RENDERER;
         RenderSpec ltw = GameRenderer.getKnownRenderer(Renderers.LTW_RENDERER);
         boolean gles3 = false;
+        boolean isPowerVR = false;
         try {
             GpuUtils.GLInfo info = GpuUtils.getGlInfo();
             gles3 = info != null && info.glesMajorVersion >= 3;
+            if (info != null) {
+                String gpu = (info.vendor + " " + info.renderer).toLowerCase();
+                // PowerVR (ex.: GE8320 do Galaxy A12): o driver Vulkan é lento
+                // e instável para LTW/Zink; GL4ES é o caminho rápido/estável.
+                isPowerVR = gpu.contains("powervr");
+            }
         } catch (Throwable ignored) {
         }
-        if (ltw != null && gles3 && new File(Tools.NATIVE_LIB_DIR, "libltw.so").exists()) {
+        if (!isPowerVR && ltw != null && gles3 && new File(Tools.NATIVE_LIB_DIR, "libltw.so").exists()) {
             renderer = Renderers.LTW_RENDERER;
         }
         editor.putString(NexusPrefs.ENGINE_KEY_RENDERER, renderer);
@@ -102,7 +111,7 @@ public final class NexusOptimizer {
             AsyncAssetManager.extractDefaultSettings(context, gamedir);
             MCOptionUtils.load(gamedir.getAbsolutePath());
             MCOptionUtils.set("maxFps", "260");
-            MCOptionUtils.set("enableVsync", mode == 1 ? "true" : "false");
+            MCOptionUtils.set("enableVsync", vsync ? "true" : "false");
             MCOptionUtils.set("renderDistance", mode == 1 ? "6" : "4");
             MCOptionUtils.set("graphics", "false");
             MCOptionUtils.set("ao", "0");
@@ -113,7 +122,7 @@ public final class NexusOptimizer {
             MCOptionUtils.set("useVbo", "true");
             MCOptionUtils.save();
             result.applied.add(context.getString(R.string.nx_opt_mc_options,
-                    mode == 1 ? "ON" : "OFF", mode == 1 ? "6" : "4"));
+                    vsync ? "ON" : "OFF", mode == 1 ? "6" : "4"));
         }
 
         NexusPrefs.setInt(context, NexusPrefs.KEY_MODE, mode);
