@@ -40,16 +40,23 @@ public class TextProgressBar extends ProgressBar {
         mTextPaint.setColor(Color.WHITE);
         mTextPaint.setFlags(Paint.FAKE_BOLD_TEXT_FLAG);
         mTextPaint.setAntiAlias(true);
+        mTextPaint.setShadowLayer(1.5f, 0f, 1f, 0x66000000);
     }
 
     @Override
     protected synchronized void onDraw(Canvas canvas) {
         super.onDraw(canvas);
         mTextPaint.setTextSize((float) ((getHeight()- getPaddingBottom() - getPaddingTop()) * 0.55));
-        int xPos = (int) Math.max(Math.min((getProgress() * getWidth() / getMax()) + mTextPadding, getWidth() - mTextPaint.measureText(mText) - mTextPadding) , mTextPadding);
-        int yPos = (int) ((getHeight() / 2) - ((mTextPaint.descent() + mTextPaint.ascent()) / 2)) ;
-
-        canvas.drawText(mText, xPos, yPos, mTextPaint);
+        float availableWidth = Math.max(0f, getWidth() - (mTextPadding * 2f));
+        String visibleText = mText;
+        if (mTextPaint.measureText(visibleText) > availableWidth) {
+            while (!visibleText.isEmpty() && mTextPaint.measureText(visibleText + "…") > availableWidth) {
+                visibleText = visibleText.substring(0, visibleText.length() - 1);
+            }
+            visibleText = visibleText.isEmpty() ? "" : visibleText + "…";
+        }
+        int yPos = (int) ((getHeight() / 2) - ((mTextPaint.descent() + mTextPaint.ascent()) / 2));
+        canvas.drawText(visibleText, mTextPadding, yPos, mTextPaint);
     }
 
 
