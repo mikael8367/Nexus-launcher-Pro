@@ -63,6 +63,7 @@ public class ProgressLayout extends ConstraintLayout implements View.OnClickList
     private TextView mTaskNumberDisplayer;
     private ImageView mFlipArrow;
     private boolean expanded = false;
+    private int visibleTaskCount = 0;
 
 
 
@@ -161,15 +162,13 @@ public class ProgressLayout extends ConstraintLayout implements View.OnClickList
             for(LayoutProgressListener listener : mMap) {
                 if(ProgressKeeper.hasProgressKey(listener.progressKey)) visibleCount++;
             }
+            visibleTaskCount = visibleCount;
             if (visibleCount > 0) {
                 mTaskNumberDisplayer.setText(getContext().getString(R.string.progresslayout_tasks_in_progress, visibleCount));
                 animate().cancel();
-                if (getVisibility() != VISIBLE) {
-                    setAlpha(0f);
-                    setVisibility(VISIBLE);
-                    animate().alpha(1f).setDuration(180)
-                            .setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
-                }
+                if (getVisibility() != VISIBLE) setVisibility(VISIBLE);
+                animate().alpha(1f).setDuration(180)
+                        .setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
             } else {
                 expanded = false;
                 mLinearLayout.animate().cancel();
@@ -177,7 +176,7 @@ public class ProgressLayout extends ConstraintLayout implements View.OnClickList
                 mFlipArrow.animate().rotation(0f).setDuration(120).start();
                 animate().cancel();
                 animate().alpha(0f).setDuration(150).withEndAction(() -> {
-                    if (ProgressKeeper.getTaskCount() == 0) setVisibility(GONE);
+                    if (visibleTaskCount == 0) setVisibility(GONE);
                     setAlpha(1f);
                 }).start();
             }
