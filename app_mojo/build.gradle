@@ -252,7 +252,11 @@ class AssetTaskRegistrar {
             into assetTargetDir
             doLast {
                 if(!it.didWork) return
-                writeVersion jarTargetDir
+                // O version vai para o DESTINO (assets): escrever na origem
+                // depois do copy fazia o arquivo nunca entrar no APK em builds
+                // limpos, e o unpackComponent tratava o componente como
+                // "não empacotado" e nunca extraía o jar.
+                writeVersion assetTargetDir
             }
             // Nasty hack: explicitly reference project by name to force Gradle to configure it.
             // Makes task search below work properly for fresh configurations.

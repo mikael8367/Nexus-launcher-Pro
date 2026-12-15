@@ -21,14 +21,19 @@ public class OptiFineUtils {
         }
     }
 
-    public static InstanceInstaller createInstaller(OptiFineVersion version) {
+    public static InstanceInstaller createInstaller(OptiFineVersion version) throws IOException {
         int installerHash = Objects.hash(version.versionName, version.gameVersion);
         File installerLocation = new File(Tools.DIR_CACHE, "optifine-installer-"+installerHash+".jar");
+        File agentJar = new File(Tools.DIR_DATA, "forge_installer/forge_installer.jar");
+        if (!agentJar.exists()) {
+            throw new IOException("forge_installer agent jar is missing at " + agentJar.getAbsolutePath()
+                    + " — reinstall Nexus so bundled components are extracted");
+        }
         InstanceInstaller instanceInstaller = new InstanceInstaller();
         instanceInstaller.installerUrlTransformer = "optifine";
         instanceInstaller.installerDownloadUrl = version.downloadUrl;
         instanceInstaller.installerJar = installerLocation.getAbsolutePath();
-        instanceInstaller.commandLineArgs = java.util.Collections.singletonList("-javaagent:"+ Tools.DIR_DATA+"/forge_installer/forge_installer.jar=OF");
+        instanceInstaller.commandLineArgs = java.util.Collections.singletonList("-javaagent:"+agentJar.getAbsolutePath()+"=OF");
         return instanceInstaller;
     }
 

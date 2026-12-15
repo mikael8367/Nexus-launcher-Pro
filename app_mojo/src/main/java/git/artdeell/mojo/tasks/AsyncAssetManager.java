@@ -139,11 +139,14 @@ public class AsyncAssetManager {
         File componentTarget = new File(rootDir, component);
         String installedVersion = readInstalledComponentVersion(componentTarget);
         String builtinVersion = readBuiltinComponentVersion(am, component);
-        if (builtinVersion == null) {
+        String[] assetFiles = am.list("components/" + component);
+        if (assetFiles == null || assetFiles.length == 0) {
             Log.w("AssetUnpacker", "Component "+component+" is not bundled in this APK, keeping installed version");
             return;
         }
-        if(installedVersion != null && installedVersion.equals(builtinVersion)) {
+        // Sem arquivo "version" no APK (builds antigos), extrai mesmo assim:
+        // sem isso, componentes como forge_installer nunca eram descompactados.
+        if(builtinVersion != null && installedVersion != null && installedVersion.equals(builtinVersion)) {
             Log.i("AssetUnpacker", "Component "+component+" is up-to-date, continuing...");
             return;
         }
@@ -158,8 +161,7 @@ public class AsyncAssetManager {
 
         String componentSource = "components/" + component;
 
-        String[] fileList = am.list(componentSource);
-        for (String fileName : fileList) {
+        for (String fileName : assetFiles) {
             if(fileName.equals("version")) continue;
             String sourcePath = componentSource + "/" + fileName;
             Tools.copyAssetFile(ctx, sourcePath, componentTarget.getAbsolutePath(), true);
@@ -167,7 +169,7 @@ public class AsyncAssetManager {
 
         // Always write the version file separately after extracting everything else, to improve
         // reliability.
-        Tools.write(new File(componentTarget, "version"), builtinVersion);
+        if (builtinVersion != null) Tools.write(new File(componentTarget, "version"), builtinVersion);
     }
 
     public static void extractDefaultSettings(Context context, File gamedir)  {

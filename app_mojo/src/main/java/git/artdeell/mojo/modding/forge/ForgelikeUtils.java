@@ -90,7 +90,12 @@ public abstract class ForgelikeUtils {
         String hash = DownloadUtils.downloadString(downloadUrl + ".sha1");
         File installerLocation = new File(Tools.DIR_CACHE, mCachePrefix + "-installer-" + fullVersion + ".jar");
         InstanceInstaller instanceInstaller = new InstanceInstaller();
-        instanceInstaller.commandLineArgs = java.util.Arrays.asList("-Duser.language=en", "-Duser.country=US", "-javaagent:"+Tools.DIR_DATA+"/forge_installer/forge_installer.jar");
+        File agentJar = new File(Tools.DIR_DATA, "forge_installer/forge_installer.jar");
+        if (!agentJar.exists()) {
+            throw new IOException("forge_installer agent jar is missing at " + agentJar.getAbsolutePath()
+                    + " — reinstall Nexus so bundled components are extracted");
+        }
+        instanceInstaller.commandLineArgs = java.util.Arrays.asList("-Duser.language=en", "-Duser.country=US", "-javaagent:"+agentJar.getAbsolutePath());
         instanceInstaller.installerJar = installerLocation.getAbsolutePath();
         instanceInstaller.installerSha1 = hash;
         instanceInstaller.installerDownloadUrl = downloadUrl;
