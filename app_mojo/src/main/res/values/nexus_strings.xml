@@ -255,7 +255,9 @@
     <string name="nx_qs_sustained">Desempenho sustentado</string>
     <string name="nx_qs_vsync">VSync</string>
     <string name="nx_qs_fps_label">Mostrar FPS flutuante</string>
+    <string name="nx_qs_ram_label">Mostrar uso de RAM</string>
     <string name="nx_fps_unavailable">FPS: --</string>
+    <string name="nx_ram_format">RAM Java: %1$d MB / %2$d MB</string>
     <string name="nx_qs_renderer">Renderizador</string>
     <string name="nx_qs_restore">Restaurar padrões</string>
     <string name="nx_qs_close">Fechar</string>
