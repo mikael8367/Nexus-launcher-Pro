@@ -514,8 +514,10 @@ public class GameRunner {
     public static @NonNull String pickRuntime(Instance instance, int targetJavaVersion) {
         String runtime = Tools.getSelectedRuntime(instance);
         String profileRuntime = instance.selectedRuntime;
-        Runtime pickedRuntime = MultiRTUtils.read(runtime);
-        if(runtime == null || pickedRuntime.javaVersion == 0 || pickedRuntime.javaVersion < targetJavaVersion) {
+        // read(null) explodiria no cache (ConcurrentHashMap não aceita nulo):
+        // só lê o metadado se houver runtime selecionado.
+        Runtime pickedRuntime = runtime != null ? MultiRTUtils.read(runtime) : null;
+        if(runtime == null || pickedRuntime == null || pickedRuntime.javaVersion == 0 || pickedRuntime.javaVersion < targetJavaVersion) {
             String preferredRuntime = MultiRTUtils.getNearestJreName(targetJavaVersion);
             if(preferredRuntime == null) throw new RuntimeException("Failed to autopick runtime!");
             if(profileRuntime != null) {

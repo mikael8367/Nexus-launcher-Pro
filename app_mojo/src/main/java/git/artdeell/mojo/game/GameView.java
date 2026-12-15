@@ -301,9 +301,9 @@ public class GameView extends FrameLayout implements PlatformGrabListener, Surfa
 
         new Thread(() -> {
             try {
-                // Wait until the listener is attached
+                // Wait until the listener is attached (loop: guards spurious wakeups)
                 synchronized(mSurfaceReadyListenerLock) {
-                    if(mSurfaceReadyListener == null) mSurfaceReadyListenerLock.wait();
+                    while(mSurfaceReadyListener == null) mSurfaceReadyListenerLock.wait();
                 }
 
                 mSurfaceReadyListener.isReady();

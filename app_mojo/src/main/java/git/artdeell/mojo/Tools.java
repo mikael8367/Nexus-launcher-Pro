@@ -367,11 +367,18 @@ public final class Tools {
     public static void copyAssetFile(AssetManager assetManager, String fileName, File output, boolean overwrite) throws IOException {
         FileUtils.ensureParentDirectory(output);
         if(output.exists() && !overwrite) return;
+        // Escrita atômica (tmp + rename): matar o app no meio da extração não
+        // deixa jar/arquivo truncado no destino.
+        File tmpOutput = new File(output.getAbsolutePath() + ".tmp");
         try (
                 InputStream inputStream = assetManager.open(fileName);
-                FileOutputStream fileOutputStream = new FileOutputStream(output)
+                FileOutputStream fileOutputStream = new FileOutputStream(tmpOutput)
         ){
             IOUtils.copy(inputStream, fileOutputStream);
+        }
+        if(!tmpOutput.renameTo(output)) {
+            if(output.exists() && !output.delete()) throw new IOException("Failed to replace " + output);
+            if(!tmpOutput.renameTo(output)) throw new IOException("Failed to finalize extracted file " + output);
         }
     }
 
