@@ -8,7 +8,7 @@ public interface SurfaceProvider{
     View create(Context context, SurfaceCallback callback);
     void updateSize();
 
-    /** Returns the number of frames submitted/presented by this surface, or -1 when unavailable. */
+    /** Returns the surface producer frame sequence when available, or -1 when unavailable. */
     default long getFrameCount() {
         return -1L;
     }
