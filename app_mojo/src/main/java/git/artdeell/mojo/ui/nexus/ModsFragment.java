@@ -44,6 +44,9 @@ import git.artdeell.mojo.utils.FileUtils;
 import git.artdeell.mojo.utils.HashUtils;
 
 public class ModsFragment extends NexusFragment {
+    private static final java.util.Set<String> ACTIVE_DOWNLOADS =
+            java.util.Collections.synchronizedSet(new java.util.HashSet<>());
+
     private static final int REQUEST_INSTALL_MOD = 41;
 
     private ModAdapter adapter;
@@ -380,6 +383,8 @@ public class ModsFragment extends NexusFragment {
         // Baixa em arquivo temporário: um download interrompido não deixa .jar corrompido na pasta.
         final File partial = new File(targetDir, fileName + ".part");
         final Activity activity = getActivity();
+        // Dois downloads do mesmo arquivo dividiriam o mesmo .part.
+        if (!ACTIVE_DOWNLOADS.add(destination.getAbsolutePath())) return;
         Toast.makeText(requireContext(), R.string.nx_mods_downloading, Toast.LENGTH_SHORT).show();
 
         new Thread(() -> {
@@ -403,6 +408,8 @@ public class ModsFragment extends NexusFragment {
                 if (activity != null) activity.runOnUiThread(() -> {
                     if (isAdded()) Tools.showError(requireContext(), e);
                 });
+            } finally {
+                ACTIVE_DOWNLOADS.remove(destination.getAbsolutePath());
             }
         }, "Nexus mod download").start();
     }
