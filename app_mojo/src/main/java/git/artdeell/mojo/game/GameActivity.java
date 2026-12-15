@@ -18,11 +18,17 @@ import android.content.ServiceConnection;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
 import android.os.IBinder;
 import android.util.Log;
+import android.view.Gravity;
 import android.view.InputDevice;
+import android.view.MotionEvent;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
@@ -31,6 +37,7 @@ import android.view.ViewPropertyAnimator;
 import android.view.WindowManager;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
+import android.widget.FrameLayout;
 import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -106,6 +113,38 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
     public static int mForcedPanningHeight = 0;
     public static int mImeHeight = 0;
 
+    private final Handler fpsHandler = new Handler(Looper.getMainLooper());
+    private TextView fpsOverlay;
+    private boolean fpsOverlayEnabled;
+    private boolean activityResumed;
+    private long lastFpsFrameCount = -1L;
+    private long lastFpsSampleNanos;
+
+    private final Runnable fpsUpdateTask = new Runnable() {
+        @Override
+        public void run() {
+            if (!activityResumed || !fpsOverlayEnabled || fpsOverlay == null) return;
+
+            long frames = launcherGLView != null
+                    ? launcherGLView.getPresentedFrameCount() : -1L;
+            long now = SystemClock.elapsedRealtimeNanos();
+
+            if (frames >= 0L && lastFpsFrameCount >= 0L
+                    && frames >= lastFpsFrameCount && now > lastFpsSampleNanos) {
+                long elapsed = now - lastFpsSampleNanos;
+                long delta = frames - lastFpsFrameCount;
+                int fps = (int) Math.max(0L, Math.round(delta * 1_000_000_000.0 / elapsed));
+                fpsOverlay.setText(fps + " FPS");
+            } else {
+                fpsOverlay.setText(R.string.nx_fps_unavailable);
+            }
+
+            lastFpsFrameCount = frames;
+            lastFpsSampleNanos = now;
+            fpsHandler.postDelayed(this, 500L);
+        }
+    };
+
     public Instance getInstance() {
         return instance;
     }
@@ -146,6 +185,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         // Start the service a bit early
         ContextCompat.startForegroundService(this, gameServiceIntent);
         initLayout(R.layout.activity_basemain);
+        initializeFpsOverlay();
 
         Platform.initialize(this, launcherGLView);
 
@@ -279,6 +319,111 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         }
     }
 
+    private void initializeFpsOverlay() {
+        FrameLayout container = findViewById(R.id.content_frame);
+        if (container == null) return;
+
+        fpsOverlayEnabled = NexusPrefs.getBool(this, NexusPrefs.KEY_SHOW_FPS, false);
+        fpsOverlay = new TextView(this);
+        fpsOverlay.setText(R.string.nx_fps_unavailable);
+        fpsOverlay.setTextColor(Color.WHITE);
+        fpsOverlay.setTextSize(12f);
+        fpsOverlay.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        int horizontalPadding = dp(11);
+        int verticalPadding = dp(7);
+        fpsOverlay.setPadding(horizontalPadding, verticalPadding, horizontalPadding, verticalPadding);
+        fpsOverlay.setClickable(true);
+        fpsOverlay.setFocusable(true);
+        fpsOverlay.setContentDescription("Contador de FPS. Arraste para mudar de posição.");
+
+        GradientDrawable background = new GradientDrawable();
+        background.setColor(0xD9161720);
+        background.setCornerRadius(dp(12));
+        background.setStroke(dp(1), 0x885F55C7);
+        fpsOverlay.setBackground(background);
+        fpsOverlay.setElevation(dp(12));
+
+        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                Gravity.TOP | Gravity.START);
+        params.leftMargin = dp(12);
+        params.topMargin = dp(12);
+        container.addView(fpsOverlay, params);
+        fpsOverlay.bringToFront();
+
+        int savedX = NexusPrefs.getInt(this, "nx_fps_overlay_x", -1);
+        int savedY = NexusPrefs.getInt(this, "nx_fps_overlay_y", -1);
+        fpsOverlay.post(() -> {
+            if (savedX >= 0) fpsOverlay.setX(clampPosition(savedX, container.getWidth() - fpsOverlay.getWidth()));
+            if (savedY >= 0) fpsOverlay.setY(clampPosition(savedY, container.getHeight() - fpsOverlay.getHeight()));
+        });
+
+        final float[] dragStart = new float[4];
+        fpsOverlay.setOnTouchListener((view, event) -> {
+            switch (event.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    dragStart[0] = event.getRawX();
+                    dragStart[1] = event.getRawY();
+                    dragStart[2] = view.getX();
+                    dragStart[3] = view.getY();
+                    return true;
+                case MotionEvent.ACTION_MOVE:
+                    float nextX = dragStart[2] + event.getRawX() - dragStart[0];
+                    float nextY = dragStart[3] + event.getRawY() - dragStart[1];
+                    view.setX(clampPosition(nextX, container.getWidth() - view.getWidth()));
+                    view.setY(clampPosition(nextY, container.getHeight() - view.getHeight()));
+                    return true;
+                case MotionEvent.ACTION_UP:
+                case MotionEvent.ACTION_CANCEL:
+                    NexusPrefs.setInt(GameActivity.this, "nx_fps_overlay_x", Math.round(view.getX()));
+                    NexusPrefs.setInt(GameActivity.this, "nx_fps_overlay_y", Math.round(view.getY()));
+                    return true;
+                default:
+                    return true;
+            }
+        });
+
+        fpsOverlay.setVisibility(fpsOverlayEnabled ? View.VISIBLE : View.GONE);
+    }
+
+    private int dp(float value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
+    }
+
+    private static float clampPosition(float value, int maximum) {
+        return Math.max(0f, Math.min(value, Math.max(0, maximum)));
+    }
+
+    public void setFpsOverlayEnabled(boolean enabled) {
+        fpsOverlayEnabled = enabled;
+        NexusPrefs.setBool(this, NexusPrefs.KEY_SHOW_FPS, enabled);
+        if (fpsOverlay != null) {
+            fpsOverlay.setVisibility(enabled ? View.VISIBLE : View.GONE);
+            fpsOverlay.setText(R.string.nx_fps_unavailable);
+        }
+        if (enabled && activityResumed) {
+            startFpsCounter();
+        } else {
+            stopFpsCounter();
+        }
+    }
+
+    private void startFpsCounter() {
+        fpsHandler.removeCallbacks(fpsUpdateTask);
+        lastFpsFrameCount = launcherGLView != null
+                ? launcherGLView.getPresentedFrameCount() : -1L;
+        lastFpsSampleNanos = SystemClock.elapsedRealtimeNanos();
+        if (fpsOverlay != null) fpsOverlay.setText(R.string.nx_fps_unavailable);
+        fpsHandler.postDelayed(fpsUpdateTask, 500L);
+    }
+
+    private void stopFpsCounter() {
+        fpsHandler.removeCallbacks(fpsUpdateTask);
+        lastFpsFrameCount = -1L;
+        lastFpsSampleNanos = 0L;
+    }
+
     private void loadControls() {
         try {
             // Load keys
@@ -322,6 +467,8 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
     @Override
     public void onResume() {
         super.onResume();
+        activityResumed = true;
+        if (fpsOverlayEnabled) startFpsCounter();
         ContextExecutor.setActivity(this);
         if(PREF_ENABLE_GYRO) mGyroControl.enable();
         PLATFORM.setHovered(true);
@@ -329,6 +476,8 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
 
     @Override
     protected void onPause() {
+        activityResumed = false;
+        stopFpsCounter();
         ContextExecutor.clearActivity();
         mGyroControl.disable();
         // Avoid going through the JNI each time.
@@ -353,6 +502,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
 
     @Override
     protected void onDestroy() {
+        stopFpsCounter();
         super.onDestroy();
         ContextExecutor.clearActivity();
     }
