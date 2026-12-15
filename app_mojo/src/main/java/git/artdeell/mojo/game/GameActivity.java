@@ -125,7 +125,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
             if (!activityResumed || !fpsOverlayEnabled || fpsOverlay == null) return;
 
             long frames = launcherGLView != null
-                    ? launcherGLView.getPresentedFrameCount() : -1L;
+                    ? launcherGLView.getSurfaceFrameCount() : -1L;
             long now = SystemClock.elapsedRealtimeNanos();
 
             if (frames >= 0L && lastFpsFrameCount >= 0L
@@ -411,7 +411,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
     private void startFpsCounter() {
         fpsHandler.removeCallbacks(fpsUpdateTask);
         lastFpsFrameCount = launcherGLView != null
-                ? launcherGLView.getPresentedFrameCount() : -1L;
+                ? launcherGLView.getSurfaceFrameCount() : -1L;
         lastFpsSampleNanos = SystemClock.elapsedRealtimeNanos();
         if (fpsOverlay != null) fpsOverlay.setText(R.string.nx_fps_unavailable);
         fpsHandler.postDelayed(fpsUpdateTask, 500L);
