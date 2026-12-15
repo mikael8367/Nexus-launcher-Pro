@@ -115,6 +115,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
     private final Handler fpsHandler = new Handler(Looper.getMainLooper());
     private TextView fpsOverlay;
     private boolean fpsOverlayEnabled;
+    private boolean ramOverlayEnabled;
     private boolean activityResumed;
     private long lastFpsFrameCount = -1L;
     private long lastFpsSampleNanos;
@@ -122,25 +123,37 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
     private final Runnable fpsUpdateTask = new Runnable() {
         @Override
         public void run() {
-            if (!activityResumed || !fpsOverlayEnabled || fpsOverlay == null) return;
+            if (!activityResumed || (!fpsOverlayEnabled && !ramOverlayEnabled) || fpsOverlay == null) return;
 
-            long frames = launcherGLView != null
-                    ? launcherGLView.getSurfaceFrameCount() : -1L;
+            StringBuilder metrics = new StringBuilder();
             long now = SystemClock.elapsedRealtimeNanos();
 
-            if (frames >= 0L && lastFpsFrameCount >= 0L
-                    && frames >= lastFpsFrameCount && now > lastFpsSampleNanos) {
-                long elapsed = now - lastFpsSampleNanos;
-                long delta = frames - lastFpsFrameCount;
-                int fps = (int) Math.max(0L, Math.round(delta * 1_000_000_000.0 / elapsed));
-                fpsOverlay.setText(fps + " FPS");
-            } else {
-                fpsOverlay.setText(R.string.nx_fps_unavailable);
+            if (fpsOverlayEnabled) {
+                long frames = launcherGLView != null
+                        ? launcherGLView.getSurfaceFrameCount() : -1L;
+                if (frames >= 0L && lastFpsFrameCount >= 0L
+                        && frames >= lastFpsFrameCount && now > lastFpsSampleNanos) {
+                    long elapsed = now - lastFpsSampleNanos;
+                    long delta = frames - lastFpsFrameCount;
+                    int fps = (int) Math.max(0L, Math.round(delta * 1_000_000_000.0 / elapsed));
+                    metrics.append(fps).append(" FPS");
+                } else {
+                    metrics.append(getString(R.string.nx_fps_unavailable));
+                }
+                lastFpsFrameCount = frames;
+                lastFpsSampleNanos = now;
             }
 
-            lastFpsFrameCount = frames;
-            lastFpsSampleNanos = now;
-            fpsHandler.postDelayed(this, 500L);
+            if (ramOverlayEnabled) {
+                Runtime runtime = Runtime.getRuntime();
+                long usedMb = (runtime.totalMemory() - runtime.freeMemory()) / (1024L * 1024L);
+                long maxMb = runtime.maxMemory() / (1024L * 1024L);
+                if (metrics.length() > 0) metrics.append('\n');
+                metrics.append(getString(R.string.nx_ram_format, usedMb, maxMb));
+            }
+
+            fpsOverlay.setText(metrics.toString());
+            fpsHandler.postDelayed(this, 1000L);
         }
     };
 
@@ -323,6 +336,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         if (container == null) return;
 
         fpsOverlayEnabled = NexusPrefs.getBool(this, NexusPrefs.KEY_SHOW_FPS, false);
+        ramOverlayEnabled = NexusPrefs.getBool(this, NexusPrefs.KEY_SHOW_RAM, false);
         fpsOverlay = new TextView(this);
         fpsOverlay.setText(R.string.nx_fps_unavailable);
         fpsOverlay.setTextColor(Color.WHITE);
@@ -383,7 +397,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
             }
         });
 
-        fpsOverlay.setVisibility(fpsOverlayEnabled ? View.VISIBLE : View.GONE);
+        fpsOverlay.setVisibility(fpsOverlayEnabled || ramOverlayEnabled ? View.VISIBLE : View.GONE);
     }
 
     private int dp(float value) {
@@ -397,12 +411,27 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
     public void setFpsOverlayEnabled(boolean enabled) {
         fpsOverlayEnabled = enabled;
         NexusPrefs.setBool(this, NexusPrefs.KEY_SHOW_FPS, enabled);
+        updateOverlayVisibility();
+        restartOverlayUpdates();
+    }
+
+    public void setRamOverlayEnabled(boolean enabled) {
+        ramOverlayEnabled = enabled;
+        NexusPrefs.setBool(this, NexusPrefs.KEY_SHOW_RAM, enabled);
+        updateOverlayVisibility();
+        restartOverlayUpdates();
+    }
+
+    private void updateOverlayVisibility() {
         if (fpsOverlay != null) {
-            fpsOverlay.setVisibility(enabled ? View.VISIBLE : View.GONE);
-            fpsOverlay.setText(R.string.nx_fps_unavailable);
+            fpsOverlay.setVisibility(fpsOverlayEnabled || ramOverlayEnabled ? View.VISIBLE : View.GONE);
+            fpsOverlay.setText("");
         }
-        if (enabled && activityResumed) {
-            startFpsCounter();
+    }
+
+    private void restartOverlayUpdates() {
+        if (fpsOverlayEnabled || ramOverlayEnabled) {
+            if (activityResumed) startFpsCounter();
         } else {
             stopFpsCounter();
         }
@@ -413,7 +442,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         lastFpsFrameCount = launcherGLView != null
                 ? launcherGLView.getSurfaceFrameCount() : -1L;
         lastFpsSampleNanos = SystemClock.elapsedRealtimeNanos();
-        if (fpsOverlay != null) fpsOverlay.setText(R.string.nx_fps_unavailable);
+        if (fpsOverlay != null) fpsOverlay.setText("");
         fpsHandler.postDelayed(fpsUpdateTask, 500L);
     }
 
@@ -467,7 +496,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
     public void onResume() {
         super.onResume();
         activityResumed = true;
-        if (fpsOverlayEnabled) startFpsCounter();
+        if (fpsOverlayEnabled || ramOverlayEnabled) startFpsCounter();
         ContextExecutor.setActivity(this);
         if(PREF_ENABLE_GYRO) mGyroControl.enable();
         PLATFORM.setHovered(true);
