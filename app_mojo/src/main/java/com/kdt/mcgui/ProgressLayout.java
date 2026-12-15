@@ -62,6 +62,7 @@ public class ProgressLayout extends ConstraintLayout implements View.OnClickList
     private LinearLayout mLinearLayout;
     private TextView mTaskNumberDisplayer;
     private ImageView mFlipArrow;
+    private boolean expanded = false;
 
 
 
@@ -86,7 +87,10 @@ public class ProgressLayout extends ConstraintLayout implements View.OnClickList
         mLinearLayout = findViewById(R.id.progress_linear_layout);
         mTaskNumberDisplayer = findViewById(R.id.progress_textview);
         mFlipArrow = findViewById(R.id.progress_flip_arrow);
-        setBackgroundColor(getResources().getColor(R.color.background_bottom_bar));
+        setBackgroundResource(R.drawable.nx_bg_download_panel);
+        setPadding(dp(14), dp(12), dp(14), dp(12));
+        setClipToOutline(true);
+        setElevation(dp(5));
         setOnClickListener(this);
     }
 
@@ -127,10 +131,25 @@ public class ProgressLayout extends ConstraintLayout implements View.OnClickList
         return true;
     }
 
+    private int dp(float value) {
+        return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
+    }
+
     @Override
     public void onClick(View v) {
-        mLinearLayout.setVisibility(mLinearLayout.getVisibility() == GONE ? VISIBLE : GONE);
-        mFlipArrow.setRotation(mLinearLayout.getVisibility() == GONE? 0 : 180);
+        expanded = !expanded;
+        mFlipArrow.animate().rotation(expanded ? 180f : 0f).setDuration(180).start();
+        mLinearLayout.animate().cancel();
+        if (expanded) {
+            mLinearLayout.setVisibility(VISIBLE);
+            mLinearLayout.setAlpha(0f);
+            mLinearLayout.setTranslationY(-dp(5));
+            mLinearLayout.animate().alpha(1f).translationY(0f)
+                    .setDuration(190).setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
+        } else {
+            mLinearLayout.animate().alpha(0f).translationY(-dp(5)).setDuration(140)
+                    .withEndAction(() -> mLinearLayout.setVisibility(GONE)).start();
+        }
     }
 
     @Override
@@ -142,11 +161,26 @@ public class ProgressLayout extends ConstraintLayout implements View.OnClickList
             for(LayoutProgressListener listener : mMap) {
                 if(ProgressKeeper.hasProgressKey(listener.progressKey)) visibleCount++;
             }
-            if(visibleCount > 0) {
+            if (visibleCount > 0) {
                 mTaskNumberDisplayer.setText(getContext().getString(R.string.progresslayout_tasks_in_progress, visibleCount));
-                setVisibility(VISIBLE);
-            }else
-                setVisibility(GONE);
+                animate().cancel();
+                if (getVisibility() != VISIBLE) {
+                    setAlpha(0f);
+                    setVisibility(VISIBLE);
+                    animate().alpha(1f).setDuration(180)
+                            .setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
+                }
+            } else {
+                expanded = false;
+                mLinearLayout.animate().cancel();
+                mLinearLayout.setVisibility(GONE);
+                mFlipArrow.animate().rotation(0f).setDuration(120).start();
+                animate().cancel();
+                animate().alpha(0f).setDuration(150).withEndAction(() -> {
+                    if (ProgressKeeper.getTaskCount() == 0) setVisibility(GONE);
+                    setAlpha(1f);
+                }).start();
+            }
         });
         return false;
     }
@@ -159,9 +193,9 @@ public class ProgressLayout extends ConstraintLayout implements View.OnClickList
         public LayoutProgressListener(String progressKey) {
             this.progressKey = progressKey;
             textView = new TextProgressBar(getContext());
-            textView.setTextPadding(getContext().getResources().getDimensionPixelOffset(R.dimen._6sdp));
-            params = new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, getResources().getDimensionPixelOffset(R.dimen._20sdp));
-            params.bottomMargin = getResources().getDimensionPixelOffset(R.dimen._6sdp);
+            textView.setTextPadding(dp(12));
+            params = new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, dp(30));
+            params.bottomMargin = dp(8);
             ProgressKeeper.addListener(progressKey, this);
         }
         @Override
