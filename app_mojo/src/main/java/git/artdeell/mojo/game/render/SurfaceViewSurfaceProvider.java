@@ -26,6 +26,13 @@ public class SurfaceViewSurfaceProvider implements SurfaceProvider {
         mSurfaceView.getHolder().setFixedSize(windowWidth, windowHeight);
     }
 
+    @Override
+    public long getFrameCount() {
+        return mSurfaceView != null
+                ? SurfaceFrameCounter.read(mSurfaceView.getHolder().getSurface())
+                : -1L;
+    }
+
     private static class CallbackAdapter implements SurfaceHolder.Callback {
         private final SurfaceCallback mCallback;
 
