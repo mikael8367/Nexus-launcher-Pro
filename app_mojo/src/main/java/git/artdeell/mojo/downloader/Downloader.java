@@ -105,12 +105,23 @@ public class Downloader {
             reducedList.add(element);
         }
         if(reducedList.isEmpty()) return;
-        try (ExecutorService executorService = Executors.newFixedThreadPool(4)) {
-            for(TaskMetadata element : reducedList) executorService.submit(new CompleteMetadataTask(element, this));
+        ExecutorService executorService = Executors.newFixedThreadPool(4);
+        try {
+            for (TaskMetadata element : reducedList) {
+                executorService.submit(new CompleteMetadataTask(element, this));
+            }
             executorService.shutdown();
             while (!executorService.awaitTermination(33, TimeUnit.MILLISECONDS)) {
                 checkTaskExceptions();
                 reportCountProgress(R.string.newerdl_inserting_metadata_count, reducedList.size());
+            }
+            checkTaskExceptions();
+        } finally {
+            // Não dependa de ExecutorService ser AutoCloseable: o build usa JDK 17.
+            // Se uma tarefa falhar, interrompe as tarefas restantes em vez de deixá-las
+            // executando após o método retornar com erro.
+            if (!executorService.isTerminated()) {
+                executorService.shutdownNow();
             }
         }
     }
