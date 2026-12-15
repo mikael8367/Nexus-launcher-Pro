@@ -37,7 +37,7 @@ public class DownloadMirror {
      * @return true if the source is a mirror, false otherwise
      */
     public static boolean isMirrored() {
-        return PREF_DOWNLOAD_SOURCE != null && !PREF_DOWNLOAD_SOURCE.equals("default");
+        return LauncherPreferences.PREF_DOWNLOAD_SOURCE != null && !LauncherPreferences.PREF_DOWNLOAD_SOURCE.equals("default");
     }
 
     private static String[] getMirrorSettings() {
