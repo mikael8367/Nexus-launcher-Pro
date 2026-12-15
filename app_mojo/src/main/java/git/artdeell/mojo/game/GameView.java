@@ -371,6 +371,11 @@ public class GameView extends FrameLayout implements PlatformGrabListener, Surfa
     public static float getWindowRate(){
         return windowRate;
     }
+
+    /** Returns actual game-surface frames, or -1 when Android does not expose them. */
+    public long getPresentedFrameCount() {
+        return mSurfaceProvider != null ? mSurfaceProvider.getFrameCount() : -1L;
+    }
     public double getCursorRatioX(){
         return cursorRatioX;
     }
