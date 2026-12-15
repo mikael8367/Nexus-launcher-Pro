@@ -84,8 +84,9 @@ public final class NexusOptimizer {
         editor.putBoolean(NexusPrefs.ENGINE_KEY_VSYNC, vsync);
         result.applied.add(context.getString(R.string.nx_opt_vsync, vsync ? "ON" : "OFF"));
 
-        editor.putBoolean(NexusPrefs.ENGINE_KEY_SUSTAINED, true);
-        result.applied.add(context.getString(R.string.nx_opt_sustained));
+        boolean sustained = mode != 0;
+        editor.putBoolean(NexusPrefs.ENGINE_KEY_SUSTAINED, sustained);
+        if (sustained) result.applied.add(context.getString(R.string.nx_opt_sustained));
 
         boolean bigCore = mode == 2 && cores >= 6;
         editor.putBoolean(NexusPrefs.ENGINE_KEY_BIG_CORE, bigCore);
@@ -102,7 +103,7 @@ public final class NexusOptimizer {
             AsyncAssetManager.extractDefaultSettings(context, gamedir);
             MCOptionUtils.load(gamedir.getAbsolutePath());
             MCOptionUtils.set("maxFps", "260");
-            MCOptionUtils.set("enableVsync", mode == 1 ? "true" : "false");
+            MCOptionUtils.set("enableVsync", vsync ? "true" : "false");
             MCOptionUtils.set("renderDistance", mode == 1 ? "6" : "4");
             MCOptionUtils.set("graphics", "false");
             MCOptionUtils.set("ao", "0");
@@ -113,7 +114,7 @@ public final class NexusOptimizer {
             MCOptionUtils.set("useVbo", "true");
             MCOptionUtils.save();
             result.applied.add(context.getString(R.string.nx_opt_mc_options,
-                    mode == 1 ? "ON" : "OFF", mode == 1 ? "6" : "4"));
+                    vsync ? "ON" : "OFF", mode == 1 ? "6" : "4"));
         }
 
         NexusPrefs.setInt(context, NexusPrefs.KEY_MODE, mode);
