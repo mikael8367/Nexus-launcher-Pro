@@ -34,9 +34,7 @@ final class SurfaceFrameCounter {
         if (lookupDone) return nextFrameNumberMethod;
         lookupDone = true;
         try {
-            Method method = Surface.class.getDeclaredMethod("getNextFrameNumber");
-            method.setAccessible(true);
-            nextFrameNumberMethod = method;
+            nextFrameNumberMethod = Surface.class.getMethod("getNextFrameNumber");
         } catch (Throwable ignored) {
             // Hidden-API restrictions vary by Android version and vendor.
             nextFrameNumberMethod = null;
