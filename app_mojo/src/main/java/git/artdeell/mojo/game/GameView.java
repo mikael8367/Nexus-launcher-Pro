@@ -372,8 +372,8 @@ public class GameView extends FrameLayout implements PlatformGrabListener, Surfa
         return windowRate;
     }
 
-    /** Returns actual game-surface frames, or -1 when Android does not expose them. */
-    public long getPresentedFrameCount() {
+    /** Returns the frame sequence reported by the active game surface, or -1 when unavailable. */
+    public long getSurfaceFrameCount() {
         return mSurfaceProvider != null ? mSurfaceProvider.getFrameCount() : -1L;
     }
     public double getCursorRatioX(){
