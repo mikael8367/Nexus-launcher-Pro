@@ -254,6 +254,8 @@
     <string name="nx_qs_gyro">Giroscópio</string>
     <string name="nx_qs_sustained">Desempenho sustentado</string>
     <string name="nx_qs_vsync">VSync</string>
+    <string name="nx_qs_fps_label">Mostrar FPS flutuante</string>
+    <string name="nx_fps_unavailable">FPS: --</string>
     <string name="nx_qs_renderer">Renderizador</string>
     <string name="nx_qs_restore">Restaurar padrões</string>
     <string name="nx_qs_close">Fechar</string>
