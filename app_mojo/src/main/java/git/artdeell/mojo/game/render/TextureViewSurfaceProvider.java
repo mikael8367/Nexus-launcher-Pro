@@ -13,9 +13,12 @@ import androidx.annotation.NonNull;
 
 import git.artdeell.mojo.Tools;
 
+import java.util.concurrent.atomic.AtomicLong;
+
 public class TextureViewSurfaceProvider implements SurfaceProvider {
     private TextureView mTextureView;
     private SurfaceCallback mCallback;
+    private final AtomicLong presentedFrames = new AtomicLong();
 
     @Override
     public View create(Context context, SurfaceCallback callback) {
@@ -25,6 +28,11 @@ public class TextureViewSurfaceProvider implements SurfaceProvider {
         mTextureView.setAlpha(1.0f);
         mTextureView.setSurfaceTextureListener(new CallbackAdapter());
         return mTextureView;
+    }
+
+    @Override
+    public long getFrameCount() {
+        return presentedFrames.get();
     }
 
     @Override
@@ -58,7 +66,7 @@ public class TextureViewSurfaceProvider implements SurfaceProvider {
 
         @Override
         public void onSurfaceTextureUpdated(@NonNull SurfaceTexture surfaceTexture) {
-
+            presentedFrames.incrementAndGet();
         }
     }
 }
