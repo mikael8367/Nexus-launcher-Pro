@@ -1,5 +1,5 @@
-# Remove MojoLauncher account data
-MojoLauncher uses two types of accounts:
+# Remove Nexus Launcher account data
+Nexus Launcher uses two types of accounts:
 - Local accounts
 - Microsoft accounts
 <br>

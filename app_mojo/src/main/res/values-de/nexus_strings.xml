@@ -58,7 +58,7 @@
     <string name="nx_perf_subtitle">Überwache und verbessere FPS, Hardwareauslastung und Spielressourcen</string>
     <string name="nx_perf_cpu">CPU-Auslastung</string>
     <string name="nx_perf_ram">RAM</string>
-    <string name="nx_perf_fps">Durchschnittliche FPS</string>
+    <string name="nx_perf_fps">Oberflächen-FPS</string>
     <string name="nx_perf_gpu">GPU-Auslastung</string>
     <string name="nx_about_title">Über Nexus Launcher</string>
     <string name="nx_about_subtitle">Ein Open-Source-Minecraft-Launcher für Android mit Fokus auf Leistung</string>

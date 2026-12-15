@@ -58,7 +58,7 @@
     <string name="nx_perf_subtitle">FPS、ハードウェア使用率、ゲームリソースを監視・改善</string>
     <string name="nx_perf_cpu">CPU 使用率</string>
     <string name="nx_perf_ram">RAM</string>
-    <string name="nx_perf_fps">平均 FPS</string>
+    <string name="nx_perf_fps">UI の FPS</string>
     <string name="nx_perf_gpu">GPU 使用率</string>
     <string name="nx_about_title">Nexus Launcher について</string>
     <string name="nx_about_subtitle">パフォーマンスを重視したオープンソースの Android 向け Minecraft ランチャー</string>

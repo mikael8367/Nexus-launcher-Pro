@@ -58,7 +58,7 @@
     <string name="nx_perf_subtitle">Мониторинг и улучшение FPS, загрузки оборудования и ресурсов игры</string>
     <string name="nx_perf_cpu">Загрузка CPU</string>
     <string name="nx_perf_ram">RAM</string>
-    <string name="nx_perf_fps">Средний FPS</string>
+    <string name="nx_perf_fps">FPS интерфейса</string>
     <string name="nx_perf_gpu">Загрузка GPU</string>
     <string name="nx_about_title">О Nexus Launcher</string>
     <string name="nx_about_subtitle">Открытый Android-лаунчер Minecraft с упором на производительность</string>

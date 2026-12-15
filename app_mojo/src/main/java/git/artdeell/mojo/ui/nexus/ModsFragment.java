@@ -151,7 +151,8 @@ public class ModsFragment extends NexusFragment {
                 return;
             }
             category = (category + 1) % 3;
-            categoryPill.setText(category == 0 ? "Categoria: Todos" : category == 1 ? "Categoria: Ativos" : "Categoria: Desativados");
+            categoryPill.setText(category == 0 ? R.string.nx_mods_category
+                    : category == 1 ? R.string.nx_mods_category_enabled : R.string.nx_mods_category_disabled);
             applyFilter();
         });
 
@@ -371,30 +372,34 @@ public class ModsFragment extends NexusFragment {
         String fileName = url.substring(url.lastIndexOf('/') + 1);
         int queryStart = fileName.indexOf('?');
         if (queryStart >= 0) fileName = fileName.substring(0, queryStart);
+        fileName = FileUtils.escapeFileName(Uri.decode(fileName));
         if (!fileName.endsWith(".jar")) fileName = fileName + ".jar";
 
-        final File destination = new File(modsDir, fileName);
+        final File targetDir = modsDir;
+        final File destination = new File(targetDir, fileName);
+        // Baixa em arquivo temporário: um download interrompido não deixa .jar corrompido na pasta.
+        final File partial = new File(targetDir, fileName + ".part");
         final Activity activity = getActivity();
         Toast.makeText(requireContext(), R.string.nx_mods_downloading, Toast.LENGTH_SHORT).show();
 
         new Thread(() -> {
             try {
-                if (!modsDir.exists() && !modsDir.mkdirs()) throw new IOException("mkdirs failed");
-                DownloadUtils.downloadFile(url, destination);
-                if (hash != null && !HashUtils.compareSHA1(destination, hash)) {
+                if (!targetDir.exists() && !targetDir.mkdirs()) throw new IOException("mkdirs failed");
+                DownloadUtils.downloadFile(url, partial);
+                if (hash != null && !HashUtils.compareSHA1(partial, hash)) {
                     // uma segunda tentativa antes de desistir
-                    DownloadUtils.downloadFile(url, destination);
-                    if (!HashUtils.compareSHA1(destination, hash)) {
-                        boolean ignored = destination.delete();
-                        throw new IOException("SHA-1 mismatch");
-                    }
+                    DownloadUtils.downloadFile(url, partial);
+                    if (!HashUtils.compareSHA1(partial, hash)) throw new IOException("SHA-1 mismatch");
                 }
+                if (destination.exists() && !destination.delete()) throw new IOException("delete failed");
+                if (!partial.renameTo(destination)) throw new IOException("rename failed");
                 if (activity != null) activity.runOnUiThread(() -> {
                     if (!isAdded()) return;
                     reload();
                     Toast.makeText(requireContext(), R.string.nx_mods_install_done, Toast.LENGTH_SHORT).show();
                 });
             } catch (Exception e) {
+                boolean ignored = partial.delete();
                 if (activity != null) activity.runOnUiThread(() -> {
                     if (isAdded()) Tools.showError(requireContext(), e);
                 });

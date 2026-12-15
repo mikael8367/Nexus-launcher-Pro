@@ -430,65 +430,6 @@
                     </LinearLayout>
                 </LinearLayout>
 
-                <!-- NOTIFICAÇÕES -->
-                <LinearLayout
-                    android:id="@+id/nx_card_notifications"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:background="@drawable/nx_bg_card"
-                    android:orientation="vertical"
-                    android:padding="16dp">
-
-                    <TextView
-                        style="@style/NxText.SectionTitle"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/nx_settings_notifications" />
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="46dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <TextView
-                            style="@style/NxText.Body"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="@string/nx_settings_auto_updates"
-                            android:textColor="@color/nx_text" />
-
-                        <Switch
-                            android:id="@+id/nx_set_notify_updates"
-                            style="@style/NxSwitch"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="46dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <TextView
-                            style="@style/NxText.Body"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="@string/nx_settings_mod_notifications"
-                            android:textColor="@color/nx_text" />
-
-                        <Switch
-                            android:id="@+id/nx_set_notify_mods"
-                            style="@style/NxSwitch"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content" />
-                    </LinearLayout>
-                </LinearLayout>
-
                 <!-- RENDERIZAÇÃO -->
                 <LinearLayout
                     android:id="@+id/nx_card_render"

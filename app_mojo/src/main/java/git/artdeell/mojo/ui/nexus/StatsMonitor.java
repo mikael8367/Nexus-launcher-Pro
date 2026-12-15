@@ -52,6 +52,8 @@ public class StatsMonitor implements Choreographer.FrameCallback {
     public void start() {
         if (running) return;
         running = true;
+        frames = 0;
+        fpsWindowStart = 0;
         handler.post(tick);
         Choreographer.getInstance().postFrameCallback(this);
     }

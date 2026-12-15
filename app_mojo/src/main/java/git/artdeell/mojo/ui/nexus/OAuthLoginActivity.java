@@ -152,7 +152,7 @@ public final class OAuthLoginActivity extends AppCompatActivity {
                         else if (part.startsWith("error=")) error = part.substring("error=".length());
                     }
                 }
-                Log.i(TAG, "Redirect recebido: " + url);
+                Log.i(TAG, "Redirect OAuth recebido");
                 finished = true;
                 handled = true;
                 final String finalCode = code;

@@ -16,7 +16,7 @@ barra de status.
 - Mods: mods instalados na instância atual, ativar/desativar, excluir, instalar `.jar` manual,
   abrir pasta de mods.
 - Configurações: idioma, tela cheia, resolução, diretório, RAM, runtime Java, argumentos da JVM,
-  notificações e aparência dos controles.
+  e aparência dos controles.
 - Desempenho: uso de CPU/RAM, FPS da interface, GPU, modos de desempenho, otimizações e benchmark.
 - Sobre: informações de versão, motor e licença.
 
@@ -36,29 +36,24 @@ O tema visual usa a paleta roxa escura da Nexus (`res/values/nexus_colors.xml`,
 - Instance/version data and mod-loader installation backends.
 - Bundled engine components, security patches, certificates and required assets.
 
-## Removed from the old launcher
+## Removido do launcher antigo
 
-- Main launcher Activity implementation and old home screen.
-- Legacy launcher fragments for home, account selection, login, settings, version/mod browsing and installer screens.
-- Old launcher preference-screen fragments and their preference XML layouts.
-- Main launcher and fragment XML layouts.
+- Activity principal, tela inicial e fragments antigos (conta, login, configurações, versões/mods, instaladores).
+- Telas de preferências antigas e seus layouts XML.
 
-LauncherActivity is now an intentionally empty Android entry point. It does not render a replacement UI and does not start Minecraft by itself. A new Nexus interface and its explicit connections to the preserved engine APIs must be implemented before normal launching is available again.
+## Pastas de jogo
 
-## Important build/runtime notes
+- Instâncias Vanilla usam a pasta de dados compartilhada.
+- Instâncias com modloader (Fabric, Quilt, Forge, NeoForge, OptiFine) recebem pasta própria, para que
+  mods de loaders diferentes não se misturem. Instâncias criadas antes dessa mudança continuam na pasta compartilhada.
 
-- The package namespace and application ID remain unchanged to avoid breaking existing package references and user data.
-- Native source directories, CMake configuration, runtime assets and game execution classes are preserved.
-- Some reusable Android views, in-game controls and supporting resources remain because they are coupled to the game display/input path or other retained Android components. They are not the old launcher home screen.
-- This repository state has not been validated by a full Android/NDK build or a device launch test. Do not treat the current branch as a working APK.
+## Build
 
-## Next integration work
-
-1. Build the new Nexus UI independently.
-2. Connect its account, instance, runtime, renderer and installation controls to the retained engine APIs.
-3. Add a deliberate launch coordinator that prepares the selected instance and invokes the game runner.
-4. Restore any Android resources required by the new screens.
-5. Run Gradle/NDK builds and test on real ARM64 Android devices.
+- Requisitos: JDK 17, Android SDK 36, NDK `29.0.14206865`, CMake `3.22.1` e os submódulos (`git submodule update --init --recursive`).
+- APK de debug: `./gradlew :app_mojo:assembleFullDebug`.
+- O CI (`.github/workflows/build-apk.yml`) compila o APK de debug a cada push em `v3_openjdk` e em pull requests.
+- O `applicationId` (`git.artdeell.mjlaunch`) e o namespace continuam os do MojoLauncher; os dois apps não coexistem no mesmo aparelho.
+- Não há testes automatizados; valide mudanças em um aparelho ARM64 real.
 
 ## License
 

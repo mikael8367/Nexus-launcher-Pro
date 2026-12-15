@@ -89,6 +89,10 @@
     <string name="nx_mods_subtitle">Descubra, instale e gerencie seus mods favoritos</string>
     <string name="nx_mods_search">Buscar mods...</string>
     <string name="nx_mods_category">Categoria: Todos</string>
+    <string name="nx_mods_category_enabled">Categoria: Ativos</string>
+    <string name="nx_mods_category_disabled">Categoria: Desativados</string>
+    <string name="nx_settings_button_size_value">Tamanho dos botões: %1$d%%</string>
+    <string name="nx_settings_button_transparency_value">Transparência dos botões: %1$d%%</string>
     <string name="nx_mods_version">Versão: %s</string>
     <string name="nx_mods_sort_popular">Populares</string>
     <string name="nx_mods_sort_name">Nome</string>
@@ -195,7 +199,10 @@
     <string name="nx_perf_mode_turbo">Máximo FPS (Turbo)</string>
     <string name="nx_perf_cpu">Uso de CPU</string>
     <string name="nx_perf_ram">Memória RAM</string>
-    <string name="nx_perf_fps">Média de FPS</string>
+    <string name="nx_perf_fps">FPS da interface</string>
+    <string name="nx_perf_fps_sub">Medido no launcher, não no jogo</string>
+    <string name="nx_perf_cores">%1$d núcleos • Frequência dinâmica</string>
+    <string name="nx_perf_ram_available">%1$.1f GB disponíveis de %2$.0f GB</string>
     <string name="nx_perf_gpu">Uso de GPU</string>
     <string name="nx_perf_allocated">%1$s GB alocados</string>
     <string name="nx_perf_stable">Estável</string>
@@ -203,9 +210,9 @@
     <string name="nx_perf_chunk">Otimização de Renderização (Chunk Culling)</string>
     <string name="nx_perf_chunk_desc">Reduz o uso de renderização blocos ociosos</string>
     <string name="nx_perf_mem">Limpeza de Memória Automática</string>
-    <string name="nx_perf_mem_desc">Limpa a memória RAM em segundo plano</string>
-    <string name="nx_perf_priority">Prioridade de Processo Alta</string>
-    <string name="nx_perf_priority_desc">Dá prioridade máxima do sistema ao Minecraft</string>
+    <string name="nx_perf_mem_desc">Libera memória do launcher antes de iniciar o jogo</string>
+    <string name="nx_perf_priority">Afinidade com Núcleos Rápidos</string>
+    <string name="nx_perf_priority_desc">Executa o jogo nos núcleos de alto desempenho</string>
     <string name="nx_perf_bg">Otimizar FPS em Segundo Plano</string>
     <string name="nx_perf_bg_desc">Reduz consumo quando o jogo estiver minimizado</string>
     <string name="nx_perf_shaders">Shaders / Texturas Otimizadas</string>
@@ -218,8 +225,8 @@
     <string name="nx_perf_benchmark_running">Executando…</string>
     <string name="nx_perf_benchmark_result">Pontuação: %1$d\nOperações: %2$d\nTempo: %3$d ms</string>
     <string name="nx_perf_optimized_toast">Otimizações aplicadas!</string>
-    <string name="nx_perf_analyzing">Analisando dispositivo…</string>
-    <string name="nx_perf_estimated_at">Estimado para o jogo • tela %1$d Hz</string>
+    <string name="nx_opt_confirm_title">Aplicar otimizações?</string>
+    <string name="nx_opt_confirm_msg">O modo de desempenho selecionado será aplicado ao launcher e as opções gráficas do Minecraft (options.txt) da instância atual serão alteradas: limite de FPS, VSync, distância de renderização, gráficos, partículas e nuvens.</string>
     <string name="nx_opt_title">Otimizações aplicadas</string>
     <string name="nx_opt_ram">%1$d MB de RAM alocados</string>
     <string name="nx_opt_resolution">Resolução em %1$d%%</string>

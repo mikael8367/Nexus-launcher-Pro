@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - v3_openjdk
+  pull_request:
 
 permissions:
   contents: read

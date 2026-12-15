@@ -58,7 +58,7 @@
     <string name="nx_perf_subtitle">監控並改善遊戲 FPS、硬體使用情況與資源</string>
     <string name="nx_perf_cpu">CPU 使用率</string>
     <string name="nx_perf_ram">記憶體</string>
-    <string name="nx_perf_fps">平均 FPS</string>
+    <string name="nx_perf_fps">介面 FPS</string>
     <string name="nx_perf_gpu">GPU 使用率</string>
     <string name="nx_about_title">關於 Nexus Launcher</string>
     <string name="nx_about_subtitle">專注效能的開源 Android Minecraft 啟動器</string>

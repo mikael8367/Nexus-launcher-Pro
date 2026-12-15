@@ -120,14 +120,4 @@ public final class NexusOptimizer {
         NexusPrefs.reloadEngine(context);
         return result;
     }
-
-    /** Estimativa de FPS a partir da pontuação de benchmark e do hardware. */
-    public static int estimateFps(Context context, int benchmarkScore, int refreshRate) {
-        if (benchmarkScore <= 0) return 0;
-        long ramGb = Math.min(totalRamMb(context) / 1024, 8);
-        int cores = Runtime.getRuntime().availableProcessors();
-        int fps = benchmarkScore / 3 + cores * 2 + (int) ramGb;
-        // Sem teto da taxa de atualização: com VSync desligado o jogo pode passar dos Hz da tela.
-        return Math.max(20, fps);
-    }
 }

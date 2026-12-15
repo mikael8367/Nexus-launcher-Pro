@@ -58,7 +58,7 @@
     <string name="nx_perf_subtitle">Surveillez et améliorez les FPS, le matériel et les ressources du jeu</string>
     <string name="nx_perf_cpu">Utilisation du CPU</string>
     <string name="nx_perf_ram">RAM</string>
-    <string name="nx_perf_fps">FPS moyens</string>
+    <string name="nx_perf_fps">FPS de l\'interface</string>
     <string name="nx_perf_gpu">Utilisation du GPU</string>
     <string name="nx_about_title">À propos de Nexus Launcher</string>
     <string name="nx_about_subtitle">Un launcher Minecraft Android open source axé sur les performances</string>

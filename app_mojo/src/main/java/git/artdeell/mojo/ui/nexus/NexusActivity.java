@@ -523,22 +523,24 @@ public class NexusActivity extends BaseActivity {
                 Instance instance = Instances.createInstance(setter -> {
                     setter.name = instanceName;
                     setter.versionId = installedId;
-                    setter.sharedData = true;
+                    // Pasta própria: mods de loaders diferentes não podem dividir a mesma pasta "mods".
+                    setter.sharedData = false;
                 }, installedId);
                 Instances.setSelectedInstance(instance);
+                runOnUiThread(this::onInstanceChanged);
                 new MoJsonDownloader().start(getAssets(), null, installedId, new MoJsonExtras.DoneListener() {
                     @Override
                     public void onDownloadDone(File[] classpath) {
+                        runOnUiThread(() -> {
+                            if (!canTouchUi()) return;
+                            Toast.makeText(NexusActivity.this, R.string.nx_versions_installed, Toast.LENGTH_SHORT).show();
+                        });
                     }
 
                     @Override
                     public void onDownloadFailed(Throwable throwable) {
                         postLoaderError(throwable);
                     }
-                });
-                runOnUiThread(() -> {
-                    onInstanceChanged();
-                    Toast.makeText(NexusActivity.this, R.string.nx_versions_installed, Toast.LENGTH_SHORT).show();
                 });
             } catch (Exception e) {
                 postLoaderError(e);
@@ -572,7 +574,7 @@ public class NexusActivity extends BaseActivity {
                 Instance instance = Instances.createInstance(setter -> {
                     setter.name = instanceName;
                     setter.versionId = version.id;
-                    setter.sharedData = true;
+                    setter.sharedData = false;
                     setter.installer = installer;
                 }, version.id + "-" + utils.getName());
                 Instances.setSelectedInstance(instance);
@@ -618,7 +620,7 @@ public class NexusActivity extends BaseActivity {
                 Instance instance = Instances.createInstance(setter -> {
                     setter.name = instanceName;
                     setter.versionId = version.id;
-                    setter.sharedData = true;
+                    setter.sharedData = false;
                     setter.installer = installer;
                 }, version.id + "-OptiFine");
                 Instances.setSelectedInstance(instance);

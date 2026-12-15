@@ -58,7 +58,7 @@
     <string name="nx_perf_subtitle">FPS, 하드웨어 사용량 및 게임 리소스를 모니터링하고 개선하세요</string>
     <string name="nx_perf_cpu">CPU 사용량</string>
     <string name="nx_perf_ram">RAM</string>
-    <string name="nx_perf_fps">평균 FPS</string>
+    <string name="nx_perf_fps">인터페이스 FPS</string>
     <string name="nx_perf_gpu">GPU 사용량</string>
     <string name="nx_about_title">Nexus Launcher 정보</string>
     <string name="nx_about_subtitle">성능에 중점을 둔 오픈 소스 Android Minecraft 런처</string>

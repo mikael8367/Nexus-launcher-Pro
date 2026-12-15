@@ -67,8 +67,6 @@ public class SettingsFragment extends NexusFragment {
     private Switch closeLauncher;
     private Switch fullscreen;
     private Switch customArgs;
-    private Switch notifyUpdates;
-    private Switch notifyMods;
     private Switch angle;
     private Switch vsync;
     private Switch sustained;
@@ -114,8 +112,6 @@ public class SettingsFragment extends NexusFragment {
         closeLauncher = view.findViewById(R.id.nx_set_close_launcher);
         fullscreen = view.findViewById(R.id.nx_set_fullscreen);
         customArgs = view.findViewById(R.id.nx_set_custom_args);
-        notifyUpdates = view.findViewById(R.id.nx_set_notify_updates);
-        notifyMods = view.findViewById(R.id.nx_set_notify_mods);
         angle = view.findViewById(R.id.nx_set_angle);
         vsync = view.findViewById(R.id.nx_set_vsync);
         sustained = view.findViewById(R.id.nx_set_sustained);
@@ -381,8 +377,8 @@ public class SettingsFragment extends NexusFragment {
     }
 
     private void updateAppearanceLabels() {
-        buttonSizeLabel.setText("Tamanho dos botões: " + Math.max(50, buttonSize.getProgress()) + "%");
-        buttonTransparencyLabel.setText("Transparência dos botões: " + buttonTransparency.getProgress() + "%");
+        buttonSizeLabel.setText(getString(R.string.nx_settings_button_size_value, Math.max(50, buttonSize.getProgress())));
+        buttonTransparencyLabel.setText(getString(R.string.nx_settings_button_transparency_value, buttonTransparency.getProgress()));
     }
 
     private void setupToggles() {
@@ -390,8 +386,6 @@ public class SettingsFragment extends NexusFragment {
         keepScreen.setChecked(NexusPrefs.getBool(context, NexusPrefs.KEY_KEEP_SCREEN, true));
         closeLauncher.setChecked(NexusPrefs.getBool(context, NexusPrefs.KEY_CLOSE_LAUNCHER, false));
         fullscreen.setChecked(NexusPrefs.getBool(context, NexusPrefs.KEY_FULLSCREEN, true));
-        notifyUpdates.setChecked(NexusPrefs.getBool(context, NexusPrefs.KEY_NOTIFY_UPDATES, true));
-        notifyMods.setChecked(NexusPrefs.getBool(context, NexusPrefs.KEY_NOTIFY_MODS, true));
         angle.setChecked(NexusPrefs.getBool(context, "use_angle", false));
         vsync.setChecked(NexusPrefs.getBool(context, NexusPrefs.ENGINE_KEY_VSYNC, true));
         sustained.setChecked(NexusPrefs.getBool(context, NexusPrefs.ENGINE_KEY_SUSTAINED, false));
@@ -633,8 +627,6 @@ public class SettingsFragment extends NexusFragment {
         NexusPrefs.setBool(context, NexusPrefs.KEY_KEEP_SCREEN, keepScreen.isChecked());
         NexusPrefs.setBool(context, NexusPrefs.KEY_CLOSE_LAUNCHER, closeLauncher.isChecked());
         NexusPrefs.setBool(context, NexusPrefs.KEY_FULLSCREEN, fullscreen.isChecked());
-        NexusPrefs.setBool(context, NexusPrefs.KEY_NOTIFY_UPDATES, notifyUpdates.isChecked());
-        NexusPrefs.setBool(context, NexusPrefs.KEY_NOTIFY_MODS, notifyMods.isChecked());
         NexusPrefs.setInt(context, NexusPrefs.ENGINE_KEY_ALLOCATION, MIN_RAM_MB + ram.getProgress());
         NexusPrefs.setInt(context, NexusPrefs.ENGINE_KEY_RESOLUTION, RES_VALUES[resolution.getSelectedItemPosition()]);
         NexusPrefs.setInt(context, NexusPrefs.ENGINE_KEY_BUTTON_SIZE, Math.max(50, buttonSize.getProgress()));
@@ -673,8 +665,6 @@ public class SettingsFragment extends NexusFragment {
         keepScreen.setChecked(true);
         closeLauncher.setChecked(false);
         fullscreen.setChecked(true);
-        notifyUpdates.setChecked(true);
-        notifyMods.setChecked(true);
         customArgs.setChecked(false);
         javaArgsValue = "";
         ram.setProgress(Math.max(0, Math.min(1024, maxRamMb) - MIN_RAM_MB));

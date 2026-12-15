@@ -28,7 +28,7 @@ public class PerformanceFragment extends NexusFragment {
     private TextView cpuValue, cpuSub, ramValue, ramSub, fpsValue, fpsSub, gpuValue, gpuSub;
     private ProgressBar cpuBar, ramBar, fpsBar, gpuBar;
     private TextView modeSave, modeBalanced, modeTurbo;
-    private Switch switchChunk, switchMem, switchPriority, switchBg, switchShaders;
+    private Switch switchMem, switchPriority;
 
     private int mode = 1;
     private int refreshRate = 60;
@@ -56,11 +56,8 @@ public class PerformanceFragment extends NexusFragment {
         modeSave = view.findViewById(R.id.nx_perf_mode_save);
         modeBalanced = view.findViewById(R.id.nx_perf_mode_balanced);
         modeTurbo = view.findViewById(R.id.nx_perf_mode_turbo);
-        switchChunk = view.findViewById(R.id.nx_perf_switch_chunk);
         switchMem = view.findViewById(R.id.nx_perf_switch_mem);
         switchPriority = view.findViewById(R.id.nx_perf_switch_priority);
-        switchBg = view.findViewById(R.id.nx_perf_switch_bg);
-        switchShaders = view.findViewById(R.id.nx_perf_switch_shaders);
 
         refreshRate = readRefreshRate();
 
@@ -71,21 +68,11 @@ public class PerformanceFragment extends NexusFragment {
         loadSwitches();
         loadMode();
 
-        view.findViewById(R.id.nx_perf_optimize).setOnClickListener(v -> {
-            NexusOptimizer.Result result = NexusOptimizer.optimize(requireContext(), 2);
-            mode = 2;
-            updateModeChips();
-            loadSwitches();
-            new AlertDialog.Builder(requireContext())
-                    .setTitle(R.string.nx_opt_title)
-                    .setMessage(android.text.TextUtils.join("\n", result.applied))
-                    .setPositiveButton(R.string.nx_ok, null)
-                    .show();
-        });
+        view.findViewById(R.id.nx_perf_optimize).setOnClickListener(v -> confirmOptimize());
         view.findViewById(R.id.nx_perf_benchmark).setOnClickListener(v -> runBenchmark(true));
 
         loadGpuInfo();
-        updateFpsEstimate();
+        fpsSub.setText(R.string.nx_perf_fps_sub);
         monitor = new StatsMonitor(requireContext(), this::onStats);
         NexusAnim.enter(view);
     }
@@ -129,33 +116,39 @@ public class PerformanceFragment extends NexusFragment {
         return 60;
     }
 
+    /** Aplica o modo selecionado; avisa antes porque altera o options.txt do jogo. */
+    private void confirmOptimize() {
+        new AlertDialog.Builder(requireContext())
+                .setTitle(R.string.nx_opt_confirm_title)
+                .setMessage(R.string.nx_opt_confirm_msg)
+                .setNegativeButton(R.string.nx_cancel, null)
+                .setPositiveButton(R.string.nx_ok, (d, w) -> {
+                    NexusOptimizer.Result result = NexusOptimizer.optimize(requireContext(), mode);
+                    updateModeChips();
+                    loadSwitches();
+                    new AlertDialog.Builder(requireContext())
+                            .setTitle(R.string.nx_opt_title)
+                            .setMessage(android.text.TextUtils.join("\n", result.applied))
+                            .setPositiveButton(R.string.nx_ok, null)
+                            .show();
+                })
+                .show();
+    }
+
     private void onStats(StatsMonitor.Stats stats) {
         cpuValue.setText(Math.round(stats.cpuPercent) + "%");
-        cpuSub.setText(String.format(Locale.US, "%d núcleos • Frequência dinâmica", Runtime.getRuntime().availableProcessors()));
+        cpuSub.setText(getString(R.string.nx_perf_cores, Runtime.getRuntime().availableProcessors()));
+        if (stats.fps > 0) {
+            fpsValue.setText(stats.fps + " FPS");
+            NexusAnim.animateProgress(fpsBar, Math.min(100, stats.fps * 100 / Math.max(1, refreshRate)));
+        }
         NexusAnim.animateProgress(cpuBar, Math.round(stats.cpuPercent));
 
         float usedGb = stats.ramUsedMb / 1024f;
         float totalGb = stats.ramTotalMb / 1024f;
         ramValue.setText(String.format(Locale.US, "%.1f GB", usedGb));
-        ramSub.setText(String.format(Locale.US, "%.1f GB disponíveis de %.0f GB", totalGb - usedGb, totalGb));
+        ramSub.setText(getString(R.string.nx_perf_ram_available, totalGb - usedGb, totalGb));
         NexusAnim.animateProgress(ramBar, stats.ramTotalMb > 0 ? (int) (stats.ramUsedMb * 100 / stats.ramTotalMb) : 0);
-    }
-
-    /** Mostra o FPS que o jogo deve alcançar neste dispositivo (estimativa por hardware). */
-    private void updateFpsEstimate() {
-        Context context = getContext();
-        if (context == null) return;
-        int score = NexusPrefs.getInt(context, NexusOptimizer.KEY_BENCH_SCORE, 0);
-        if (score == 0) {
-            fpsValue.setText("-- FPS");
-            fpsSub.setText(R.string.nx_perf_analyzing);
-            runBenchmark(false);
-            return;
-        }
-        int fps = NexusOptimizer.estimateFps(context, score, refreshRate);
-        fpsValue.setText(fps + " FPS");
-        fpsSub.setText(getString(R.string.nx_perf_estimated_at, refreshRate));
-        NexusAnim.animateProgress(fpsBar, Math.min(100, fps));
     }
 
     private void loadGpuInfo() {
@@ -242,11 +235,8 @@ public class PerformanceFragment extends NexusFragment {
 
     private void loadSwitches() {
         Context context = requireContext();
-        switchChunk.setChecked(NexusPrefs.getBool(context, NexusPrefs.KEY_CHUNK, true));
         switchMem.setChecked(NexusPrefs.getBool(context, NexusPrefs.KEY_MEM_CLEAN, true));
         switchPriority.setChecked(NexusPrefs.getBool(context, NexusPrefs.ENGINE_KEY_BIG_CORE, false));
-        switchBg.setChecked(NexusPrefs.getBool(context, NexusPrefs.KEY_BG_FPS, true));
-        switchShaders.setChecked(NexusPrefs.getBool(context, NexusPrefs.KEY_SHADERS, false));
 
         switchPriority.setOnCheckedChangeListener((v, checked) -> {
             NexusPrefs.setBool(context, NexusPrefs.ENGINE_KEY_BIG_CORE, checked);
@@ -256,11 +246,8 @@ public class PerformanceFragment extends NexusFragment {
 
     private void persistSwitches() {
         Context context = requireContext();
-        NexusPrefs.setBool(context, NexusPrefs.KEY_CHUNK, switchChunk.isChecked());
         NexusPrefs.setBool(context, NexusPrefs.KEY_MEM_CLEAN, switchMem.isChecked());
         NexusPrefs.setBool(context, NexusPrefs.ENGINE_KEY_BIG_CORE, switchPriority.isChecked());
-        NexusPrefs.setBool(context, NexusPrefs.KEY_BG_FPS, switchBg.isChecked());
-        NexusPrefs.setBool(context, NexusPrefs.KEY_SHADERS, switchShaders.isChecked());
         NexusPrefs.reloadEngine(context);
     }
 
@@ -295,7 +282,6 @@ public class PerformanceFragment extends NexusFragment {
             if (activity == null) return;
             activity.runOnUiThread(() -> {
                 if (!isAdded()) return;
-                updateFpsEstimate();
                 if (showResult) {
                     new AlertDialog.Builder(requireContext())
                             .setTitle(R.string.nx_perf_benchmark_title)

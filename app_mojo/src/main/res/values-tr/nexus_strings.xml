@@ -58,7 +58,7 @@
     <string name="nx_perf_subtitle">FPS, donanım kullanımı ve oyun kaynaklarını izle ve iyileştir</string>
     <string name="nx_perf_cpu">CPU Kullanımı</string>
     <string name="nx_perf_ram">RAM</string>
-    <string name="nx_perf_fps">Ortalama FPS</string>
+    <string name="nx_perf_fps">Arayüz FPS</string>
     <string name="nx_perf_gpu">GPU Kullanımı</string>
     <string name="nx_about_title">Nexus Launcher Hakkında</string>
     <string name="nx_about_subtitle">Performansa odaklanan açık kaynaklı Android Minecraft başlatıcısı</string>

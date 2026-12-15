@@ -12,13 +12,8 @@ public final class NexusPrefs {
     public static final String KEY_KEEP_SCREEN = "nx_keep_screen_on";
     public static final String KEY_CLOSE_LAUNCHER = "nx_close_launcher_on_launch";
     public static final String KEY_FULLSCREEN = "nx_fullscreen";
-    public static final String KEY_NOTIFY_UPDATES = "nx_notify_updates";
-    public static final String KEY_NOTIFY_MODS = "nx_notify_mods";
     public static final String KEY_MODE = "nx_perf_mode";
-    public static final String KEY_CHUNK = "nx_chunk_culling";
     public static final String KEY_MEM_CLEAN = "nx_mem_clean";
-    public static final String KEY_BG_FPS = "nx_bg_fps";
-    public static final String KEY_SHADERS = "nx_opt_shaders";
 
     public static final String ENGINE_KEY_ALLOCATION = "allocation";
     public static final String ENGINE_KEY_RESOLUTION = "resolutionRatio";
